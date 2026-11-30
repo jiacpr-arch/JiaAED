@@ -50,8 +50,7 @@ const shortItems = [
     price: RENTAL_PRICES.eventFirstDay,
     unit: "/ วันแรก",
     lines: [`วันถัดไป ${thb(RENTAL_PRICES.eventNextDay)}/วัน (เช่าได้ 1–${SHORT_RENTAL_MAX_DAYS} วัน)`, "งานวิ่ง คอนเสิร์ต งานกีฬา กองถ่าย", "ส่ง-รับถึงงาน (คิดตามระยะทาง)"],
-    deposit: `กันวงเงินบัตร ${thb(RENTAL_DEPOSITS.eventCardHold)} (ไม่ต้องโอน) หรือเงินสด ${thb(RENTAL_DEPOSITS.eventCash)}`,
-    bookUrl: RENT_BOOKING_URL,
+    deposit: `กันวงเงินบัตร ${thb(RENTAL_DEPOSITS.eventCardHold)} เมื่อเข้าเงื่อนไข หรือเงินสด ${thb(RENTAL_DEPOSITS.eventCash)}`,
   },
   {
     id: "rent-week",
@@ -86,7 +85,7 @@ const tierBullets = (id: (typeof subscriptionTiers)[number]["id"]) =>
 const rentalFaqs = [
   {
     question: "เช่าขั้นต่ำกี่วัน และเช่ายาวได้แค่ไหน?",
-    answer: `เช่าได้ตั้งแต่ 1 วัน (${thb(RENTAL_PRICES.eventFirstDay)}) ไปจนถึงสัญญารายปี (เช่ารายวัน 1–${SHORT_RENTAL_MAX_DAYS} วัน เช็กคิวและจองออนไลน์ได้ที่ rent.jiacpr.com) มีแพ็ก 3 วัน ${thb(RENTAL_PRICES.eventWeekend)} · 14 วัน ${thb(RENTAL_PRICES.eventFortnight)} · ใช้ต่อเนื่อง ${RENTAL_PRICES.flexMinMonths}–11 เดือน ${thb(RENTAL_PRICES.flexMonthly)}/เดือน และสัญญา 3 ปีลด ${threeYearPct}%`,
+    answer: `เช่าได้ตั้งแต่ 1 วัน (${thb(RENTAL_PRICES.eventFirstDay)}) ไปจนถึงสัญญารายปี (เช่ารายวัน 1–${SHORT_RENTAL_MAX_DAYS} วัน ทัก LINE เพื่อเช็กคิวและยืนยันเงื่อนไขแพ็กอีเวนต์) มีแพ็ก 3 วัน ${thb(RENTAL_PRICES.eventWeekend)} · 14 วัน ${thb(RENTAL_PRICES.eventFortnight)} · ใช้ต่อเนื่อง ${RENTAL_PRICES.flexMinMonths}–11 เดือน ${thb(RENTAL_PRICES.flexMonthly)}/เดือน และสัญญา 3 ปีลด ${threeYearPct}%`,
   },
   { question: "เช่าสั้นแล้วอยากทำสัญญารายปีต่อ ได้ส่วนลดไหม?", answer: RENTAL_CREDIT_NOTE },
   { question: "ต้องวางมัดจำเท่าไร?", answer: `รายวัน (1–${SHORT_RENTAL_MAX_DAYS} วัน): กันวงเงินบัตร ${thb(RENTAL_DEPOSITS.eventCardHold)} หรือเงินสด ${thb(RENTAL_DEPOSITS.eventCash)} · รายสัปดาห์/14 วัน: เงินสด ${thb(RENTAL_DEPOSITS.eventCash)} · รายเดือน: ${monthPlan.deposit} · รายปี: ${plan("rent-annual").deposit} มัดจำคืนเต็มจำนวนเมื่อคืนเครื่องครบสภาพ` },
@@ -121,8 +120,9 @@ export default function RentalPage() {
     <section id="short" className="market-section market-section-cream"><div className="market-container">
       <div className="market-section-head"><div><p className="market-eyebrow">① ใช้ชั่วคราว</p><h2>งานอีเวนต์ ไซต์งาน<br /><em>หรือทดลองใช้.</em></h2></div><p>เช่าเท่าที่ใช้ ส่ง-รับถึงที่ พร้อมแนะนำการใช้งาน {RENTAL_CREDIT_NOTE}</p></div>
       <div className="market-grid-3">{shortItems.map((it) => <article className="market-card" key={it.id}>
-        <div className="market-card-body"><span className="market-card-kicker">{it.kicker}</span><h3>{it.title}</h3><div className="market-price"><strong>{thb(it.price)}</strong><span>{it.unit}</span></div><ul>{it.lines.map((l) => <li key={l}>{l}</li>)}</ul><p>มัดจำ: {it.deposit}</p><div style={{ marginTop: "auto" }}>{"bookUrl" in it && it.bookUrl && <a href={it.bookUrl} target="_blank" rel="noopener noreferrer" data-cta={`rent_book_${it.id}`} className="market-card-link">เช็กคิว & จองออนไลน์ <span aria-hidden="true">↗</span></a>}<LineLink cta={`rent_short_${it.id}`} product={it.id}>จองผ่าน LINE</LineLink></div></div>
+        <div className="market-card-body"><span className="market-card-kicker">{it.kicker}</span><h3>{it.title}</h3><div className="market-price"><strong>{thb(it.price)}</strong><span>{it.unit}</span></div><ul>{it.lines.map((l) => <li key={l}>{l}</li>)}</ul><p>มัดจำ: {it.deposit}</p><div style={{ marginTop: "auto" }}><LineLink cta={`rent_short_${it.id}`} product={it.id}>{it.id === "rent-day" ? "เช็กคิวแพ็กอีเวนต์ทาง LINE" : "จองผ่าน LINE"}</LineLink></div></div>
       </article>)}</div>
+      <p className="market-note">ต้องการเลือกเครื่องเอง? <a href={RENT_BOOKING_URL} target="_blank" rel="noopener noreferrer" data-cta="rent_catalog_aed" className="market-text-link">ดูค่าเช่าใน JIA Rental <span aria-hidden="true">↗</span></a> ระบบนี้คิดค่าเช่าและเงินประกันตามรายการและวันที่เลือก เป็นคนละช่องทางกับแพ็กอีเวนต์ด้านบน</p>
       <p className="market-note">มีแพ็กอื่นด้วย: 3 วัน (ศุกร์–อาทิตย์) {thb(RENTAL_PRICES.eventWeekend)} · 14 วัน {thb(RENTAL_PRICES.eventFortnight)} · ใช้ต่อเนื่อง {RENTAL_PRICES.flexMinMonths}–11 เดือน {thb(RENTAL_PRICES.flexMonthly)}/เดือน — <a href={LINE_OA} target="_blank" rel="noopener noreferrer" data-line-cta="rent_short_other" className="market-text-link">ทักถามได้</a> · ราคา ex VAT</p>
     </div></section>
 
