@@ -55,15 +55,14 @@ export const RENTAL_DEPOSITS = {
   flexCorporate: 7_000,
 } as const;
 
-// Owner, 16 พ.ย. 2026: short rentals (1–6 days) are booked on JIA Rental, which
-// checks the queue and works out rent + deposit. 6 days = the longest return a
-// card hold can cover (HOLD_MAX_RETURN_DAYS in rental-holds.ts, test keeps them equal).
+// JIA Rental is a separate catalog with its own prices and deposit terms.
+// The JiaAED event package uses its separately advertised rates and LINE confirmation.
 export const RENT_BOOKING_URL = "https://rent.jiacpr.com/rentals#group-aed-device";
 export const SHORT_RENTAL_MAX_DAYS = 6;
-// A card hold lapses after ~7 days, so 7-day and longer rentals take cash only.
+// Cash-only rule for the JiaAED event package, not a promise about card-network hold duration.
 export const EVENT_CASH_ONLY_NOTE = `เช่า ${SHORT_RENTAL_MAX_DAYS + 1} วันขึ้นไป มัดจำเงินสด ${thb(RENTAL_DEPOSITS.eventCash)} เท่านั้น`;
 export const EVENT_DEPOSIT_TEXT = `บัตรเครดิต hold ${thb(RENTAL_DEPOSITS.eventCardHold)} (คืนเครื่องภายใน ${SHORT_RENTAL_MAX_DAYS} วัน) หรือเงินสด ${thb(RENTAL_DEPOSITS.eventCash)} · ${EVENT_CASH_ONLY_NOTE}`;
-export const RENT_BOOKING_BOT_RULE = `เช่าระยะสั้น 1–${SHORT_RENTAL_MAX_DAYS} วัน (อีเวนต์): ส่งลิงก์ ${RENT_BOOKING_URL} ให้ลูกค้าเช็กคิวว่างและคำนวณค่าเช่า+มัดจำเองแล้วส่งคำขอเช่า · มัดจำแบบกันวงเงินบัตร (ไม่ต้องโอน) ใช้ได้เฉพาะงานที่คืนเครื่องภายใน ${SHORT_RENTAL_MAX_DAYS} วัน`;
+export const RENT_BOOKING_BOT_RULE = `แพ็กเช่า AED อีเวนต์ของ JiaAED 1–${SHORT_RENTAL_MAX_DAYS} วัน: ให้ทีมเช็กคิว ยืนยันยอดและวิธีวางประกันทาง LINE @jiaaed (การกันวงเงินบัตรขึ้นกับเงื่อนไข) · ถ้าลูกค้าต้องการเลือกเครื่องเองทางออนไลน์ ให้ส่ง ${RENT_BOOKING_URL} พร้อมแจ้งว่าราคาและเงินประกันขึ้นกับรายการและวันที่ในระบบ JIA Rental ไม่ใช่ราคาแพ็กอีเวนต์ JiaAED`;
 
 export type RentalPlan = {
   id: string;
