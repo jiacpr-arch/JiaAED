@@ -10,6 +10,7 @@ import { consumableLifetimeText, PRICE_ON_REQUEST, primedicModels, warrantyLine,
 import { acquisitionPackages } from "./packages";
 import { subscriptionTiers } from "./subscription";
 import { TRAINING_POLICY } from "./promotion";
+import type { Locale } from "@/lib/i18n/config";
 import { PRIMEDIC_REGULATORY, adLicensesLine, fdaLine } from "./regulatory";
 
 const thb = (n: number) => `฿${n.toLocaleString("th-TH")}`;
@@ -158,8 +159,27 @@ export const WEB_CHAT_ENGLISH_INSTRUCTION = `## Language: English (visitor is on
 - Use the same link paths listed above ([Request a quote](/quote), [compare models](/aed/compare), ...); the site shows them in English automatically. Add nothing that is not in that list.
 - Every restriction above still applies in full.`;
 
-/** System blocks for one web-chat request: the Thai prompt (cached), plus the English instruction for /en. */
-export function webChatSystemBlocks(lang: "th" | "en"): { type: "text"; text: string; cache_control?: { type: "ephemeral" } }[] {
+/**
+ * Appended as a second system block on the Chinese site (/zh). The page UI is still English (the Chinese
+ * translation is not done yet), but replies are in Simplified Chinese.
+ */
+export const WEB_CHAT_CHINESE_INSTRUCTION = `## Language: Simplified Chinese (visitor is on the Chinese version of the site)
+- Reply in natural Simplified Chinese (简体中文), even though the knowledge above is written in Thai. If the visitor clearly writes in another language, reply in that language instead.
+- Keep product and brand names in their original Latin form (e.g. "Yuwell HeartSave Y2", "PRIMEDIC HeartSave", "JiaAED"); translate package and page names naturally. Never leave Thai script in a reply except a name the visitor must recognise.
+- Write prices as "THB 49,900（不含增值税）" (not ฿). Keep the VAT rule above: always say the price excludes VAT, and quote the total including 7% VAT only when asked for a total or a quotation.
+- Refer to the company as "Jia Raksa" and to the registration as "Thai FDA" (อย.). Do not translate or invent any registration number, licence, price, spec or claim: use only what the knowledge above states, and say you will check with the team if you do not know.
+- Use the same link paths listed above ([Request a quote](/quote), [compare models](/aed/compare), ...); the site keeps them in the visitor's language automatically. Add nothing that is not in that list.
+- Every restriction above still applies in full.`;
+
+/** Extra language block per locale (Thai needs none: the prompt itself is Thai). */
+const LANGUAGE_INSTRUCTION: Partial<Record<Locale, string>> = {
+  en: WEB_CHAT_ENGLISH_INSTRUCTION,
+  zh: WEB_CHAT_CHINESE_INSTRUCTION,
+};
+
+/** System blocks for one web-chat request: the Thai prompt (cached), plus the language instruction for /en, /zh. */
+export function webChatSystemBlocks(lang: Locale): { type: "text"; text: string; cache_control?: { type: "ephemeral" } }[] {
   const base = { type: "text" as const, text: WEB_CHAT_SYSTEM_PROMPT, cache_control: { type: "ephemeral" as const } };
-  return lang === "en" ? [base, { type: "text" as const, text: WEB_CHAT_ENGLISH_INSTRUCTION }] : [base];
+  const extra = LANGUAGE_INSTRUCTION[lang];
+  return extra ? [base, { type: "text" as const, text: extra }] : [base];
 }

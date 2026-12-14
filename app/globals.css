@@ -37,6 +37,13 @@ body {
   line-height: 1.65;
 }
 
+/* Simplified Chinese (/zh only): --font-noto-sc (Noto Sans SC) is defined only on /zh pages, by
+   app/components/zh-font, so Thai/English pages never reference the font. Thai stays as the fallback. */
+html:lang(zh-Hans) body,
+html:lang(zh-Hans) .market {
+  font-family: var(--font-noto-sc), var(--font-noto-thai), sans-serif;
+}
+
 /* Premium editorial system for the storefront. Business logic and product
    components keep their Tailwind contracts; these styles provide the shared
    visual language and are deliberately scoped to the homepage. */

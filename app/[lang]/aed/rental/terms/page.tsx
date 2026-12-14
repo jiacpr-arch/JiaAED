@@ -1,3 +1,4 @@
+import { usesEnglishContent } from "@/lib/i18n/pick";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketButton, MarketHero, MarketLead, MarketPage } from "@/app/components/MarketShell";
@@ -23,7 +24,7 @@ export default async function RentalTermsPage() {
   const { rental } = await getDictionary();
   const d = rental.terms;
   const L = (path: string) => localizePath(path, lang);
-  const en = lang === "en";
+  const en = usesEnglishContent(lang);
   const table = en ? rentalTermsTableEn : rentalTermsTable;
   const clauses = en ? rentalContractClausesEn : rentalContractClauses;
   const replacement = en ? replacementValueLineEn : replacementValueLine;

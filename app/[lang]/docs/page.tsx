@@ -1,3 +1,4 @@
+import { usesEnglishContent } from "@/lib/i18n/pick";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketButton, MarketHero, MarketLead, MarketPage } from "@/app/components/MarketShell";
@@ -26,7 +27,7 @@ export default async function DocsPage() {
   const lang = await getLocale();
   const dict = await getDictionary();
   const t = dict.misc.docs;
-  const en = lang === "en";
+  const en = usesEnglishContent(lang);
   const L = (path: string) => localizePath(path, lang);
   const reg = PRIMEDIC_REGULATORY;
 

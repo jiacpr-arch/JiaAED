@@ -1,3 +1,4 @@
+import { usesEnglishContent } from "@/lib/i18n/pick";
 import { MarketPage } from "@/app/components/MarketShell";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -26,7 +27,7 @@ function H2({ children }: { children: React.ReactNode }) {
 export default async function PrivacyPage() {
   const lang = await getLocale();
   const t = (await getDictionary()).legal.privacy;
-  const en = lang === "en";
+  const en = usesEnglishContent(lang);
 
   return (
     <MarketPage>

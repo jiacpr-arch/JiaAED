@@ -1,6 +1,8 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import { LINE_OA_ID } from "./line";
+import { staffLangNote } from "./staff-lang";
+import type { Locale } from "@/lib/i18n/config";
 
 type LineMessage = Record<string, unknown>;
 
@@ -211,7 +213,7 @@ export async function notifyNewLead(p: {
   utmSource: string | null;
   utmCampaign: string | null;
   unitCount?: string | null;
-  lang?: "th" | "en";
+  lang?: Locale;
 }): Promise<void> {
   const adSource = p.gclid
     ? `Google Ads (gclid: ${p.gclid.slice(0, 12)}…)`
@@ -230,7 +232,8 @@ export async function notifyNewLead(p: {
   if (p.productId) rows.push(infoRow("📦 รุ่น", p.productId));
   if (p.unitCount) rows.push(infoRow("🔢 จำนวนเครื่อง", p.unitCount));
   if (p.message) rows.push(infoRow("💬 ข้อความ", p.message));
-  if (p.lang === "en") rows.push(infoRow("🌐 ภาษา", "EN — ตอบเป็นภาษาอังกฤษ"));
+  const langNote = staffLangNote(p.lang);
+  if (langNote) rows.push(infoRow("🌐 ภาษา", langNote));
   rows.push(infoRow("🌐 ที่มา", adSource));
   rows.push(infoRow("⏰ เวลา", bkkNow()));
 
@@ -441,10 +444,11 @@ export async function notifyAbandonedForm(p: {
   utmCampaign: string | null;
   pageUrl: string | null;
   unitCount?: string | null;
-  lang?: "th" | "en";
+  lang?: Locale;
 }): Promise<void> {
   const lines: string[] = [`⚠️ Form ทิ้งกลางทาง (${p.variant})`];
-  if (p.lang === "en") lines.push("🌐 EN — ตอบเป็นภาษาอังกฤษ");
+  const langNote = staffLangNote(p.lang);
+  if (langNote) lines.push(`🌐 ${langNote}`);
   if (p.fullName) lines.push(`ชื่อ: ${p.fullName}`);
   const phone = normalizeThaiPhone(p.phone);
   if (phone) lines.push(`โทร: ${phone}`);

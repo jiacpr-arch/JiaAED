@@ -5,13 +5,14 @@ import { PRIMEDIC_REGULATORY } from "@/lib/aed/regulatory";
 import { LINE_OA } from "@/lib/aed/line";
 import { jsonLd } from "@/lib/aed/json-ld";
 import { localizePath, type Locale } from "@/lib/i18n/config";
+import { usesEnglishContent } from "@/lib/i18n/pick";
 import { getDictionaryFor } from "@/lib/i18n/get-dictionary";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://jiaaed.com";
 const BRAND = "JiaAED";
 // Thai name, used by the article markup (phase-owned elsewhere); StructuredData reads the per-language name from the dictionary.
 const ORG_NAME = "เจี่ยรักษา (JiaAED)";
-const IN_LANGUAGE: Record<Locale, string> = { th: "th-TH", en: "en-US" };
+const IN_LANGUAGE: Record<Locale, string> = { th: "th-TH", en: "en-US", zh: "zh-Hans" };
 // Absolute URL of a site path in the page language.
 const siteUrl = (path: string, lang: Locale) => `${SITE}${localizePath(path, lang) === "/" ? "" : localizePath(path, lang)}`;
 
@@ -161,7 +162,7 @@ export function ArticleStructuredData({
   image: string;
   lang?: Locale;
 }) {
-  const orgName = lang === "en" ? "Jia Raksa (JiaAED)" : ORG_NAME;
+  const orgName = usesEnglishContent(lang) ? "Jia Raksa (JiaAED)" : ORG_NAME;
   const article = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -196,7 +197,7 @@ export async function ProductStructuredData({
   lang?: Locale;
 }) {
   const { common } = await getDictionaryFor(lang);
-  const en = lang === "en";
+  const en = usesEnglishContent(lang);
   const modelText = (id: string, m: { summary: string; keyDiff: string; bestFor: string }) => {
     const e = common.catalog.models[id as keyof typeof common.catalog.models];
     return en && e ? e : m;

@@ -1,3 +1,4 @@
+import { usesEnglishContent } from "@/lib/i18n/pick";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { dashboardImage } from "@/lib/aed/gps";
@@ -75,7 +76,7 @@ export default async function RentalPage() {
   const miniFormDict = dict.quote.mini;
   const L = (path: string) => localizePath(path, lang);
   const thb = (n: number) => money(n, lang);
-  const en = lang === "en";
+  const en = usesEnglishContent(lang);
 
   const creditNote = en ? RENTAL_CREDIT_NOTE_EN : RENTAL_CREDIT_NOTE;
   const expenseNote = en ? RENTAL_EXPENSE_NOTE_EN : RENTAL_EXPENSE_NOTE;

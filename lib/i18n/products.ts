@@ -1,6 +1,7 @@
 // Language-aware views of the product / package catalogue. The numbers and structure stay in lib/aed/*; the wording
 // comes from the `products` and `packages` dictionaries. With lang "th" every function reproduces the exact Thai
 // strings of its data module (pinned by products-pins.test.ts), so Thai pages are unchanged.
+import { usesEnglishContent } from "./pick";
 import {
   CONSUMABLE_LIFETIME_YEARS,
   primedicModels,
@@ -139,7 +140,7 @@ export function packageFaqs(t: K, productsShared: P["shared"], catalog: Catalog,
     .filter((tier) => trainingRow.values[tier.id] !== false)
     .map((tier) => {
       const v = String(trainingRow.values[tier.id]);
-      return `${tier.name} ${lang === "en" ? (catalog.matrixValues[v as keyof Catalog["matrixValues"]] ?? v) : v}`;
+      return `${tier.name} ${usesEnglishContent(lang) ? (catalog.matrixValues[v as keyof Catalog["matrixValues"]] ?? v) : v}`;
     })
     .join(" · ");
   const models = primedicModels

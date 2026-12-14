@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import en from "./dictionaries/en";
 import th from "./dictionaries/th";
+import zh from "./dictionaries/zh";
+import { deepMerge } from "./deep-merge";
 
 // Covers every domain automatically: it iterates the aggregators, so a new domain
 // (th/<domain>.ts + en/<domain>.ts + one line in each aggregator) is checked without touching this file.
@@ -75,5 +77,28 @@ describe("public/jia-consent.js strings", () => {
   const script = readFileSync(join(process.cwd(), "public/jia-consent.js"), "utf8");
   it.each(Object.entries(th.common.consent).filter(([k]) => k !== "dateLocale"))("default %s matches th", (_key, value) => {
     expect(script).toContain(`'${value}'`);
+  });
+});
+
+describe("Chinese partial (zh.ts)", () => {
+  const zhLeaves = leaves(zh);
+  const thPaths = new Set(thLeaves.map(([p]) => p));
+  // Arrays are replaced wholesale, so a zh array may differ in length from Thai: compare its path with indices removed.
+  const thShapes = new Set(thLeaves.map(([p]) => p.replace(/\.\d+(?=\.|$)/g, ".#")));
+
+  it("only uses key paths that exist in th (no stray keys)", () => {
+    const stray = zhLeaves
+      .map(([p]) => p)
+      .filter((p) => p !== "" && !thPaths.has(p) && !thShapes.has(p.replace(/\.\d+(?=\.|$)/g, ".#")));
+    expect(stray).toEqual([]);
+  });
+
+  it("has no empty strings", () => {
+    expect(zhLeaves.filter(([, v]) => typeof v === "string" && v.trim() === "").map(([p]) => p)).toEqual([]);
+  });
+
+  it("merged over en gives a complete dictionary with en's key paths", () => {
+    const merged = deepMerge(en, zh);
+    expect(leaves(merged).map(([p]) => p)).toEqual(leaves(en).map(([p]) => p));
   });
 });

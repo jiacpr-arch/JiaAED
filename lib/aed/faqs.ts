@@ -1,3 +1,4 @@
+import { usesEnglishContent } from "@/lib/i18n/pick";
 import { LINE_OA_ID } from "./line";
 import { consumableLifetimeText, primedicModels, warrantyLine } from "./primedic";
 import { products } from "./products";
@@ -109,7 +110,7 @@ export const faqs: FAQ[] = [
 
 /** The general FAQ in the page language (Thai default; English lives in ./faqs-en.ts). */
 export function getFaqs(lang: Locale = "th"): FAQ[] {
-  return lang === "en" ? faqsEn : faqs;
+  return usesEnglishContent(lang) ? faqsEn : faqs;
 }
 
 // ─── Categorized FAQ (packages / subscription pages) ──────────────────────────

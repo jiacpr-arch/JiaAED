@@ -3,7 +3,8 @@
 // (STRIPE_SECRET_KEY set) so the button can't appear before payments work.
 import { checkoutEnabled, findCheckoutItem, paymentMethods, paymentMethodsLabel, thbExact } from "@/lib/aed/checkout";
 import { totalLabel } from "@/lib/aed/checkout-locale";
-import type { Locale } from "@/lib/i18n/config";
+import { defaultLocale, type Locale } from "@/lib/i18n/config";
+import { usesEnglishContent } from "@/lib/i18n/pick";
 import { tpl } from "@/lib/i18n/format";
 import { checkout as enCheckout } from "@/lib/i18n/dictionaries/en/checkout";
 
@@ -19,19 +20,20 @@ export function BuyOnlineButton({
   noteClassName?: string;
   /** Overrides the default button label (Thai: "ซื้อออนไลน์ · ชำระทันที"; English: "Buy online · pay now"). */
   label?: string;
-  /** Page language: posted to /api/checkout so Stripe opens in it and returns to /en pages. Default Thai. */
+  /** Page language: posted to /api/checkout so Stripe opens in it and returns to /en, /zh pages. Default Thai. */
   lang?: Locale;
 }) {
   const item = findCheckoutItem(productId);
   if (!item || !checkoutEnabled()) return null;
   const buy = enCheckout.buy;
+  const english = usesEnglishContent(lang);
   const note =
-    lang === "en"
+    english
       ? tpl(buy.note, {
           methods: paymentMethods()
             .map((m) => (m === "card" ? buy.methodCard : buy.methodPromptPay))
             .join(buy.methodJoiner),
-          price: totalLabel(item.gross, "en"),
+          price: totalLabel(item.gross, lang),
         })
       : `${paymentMethodsLabel()} · รวม VAT ${thbExact(item.gross)} · ออกใบกำกับภาษีได้`;
   return (
@@ -39,9 +41,9 @@ export function BuyOnlineButton({
     // Stripe Checkout refuses to load inside a frame — open it in the full window.
     <form action="/api/checkout" method="post" target="_top" className="contents">
       <input type="hidden" name="productId" value={item.id} />
-      {lang === "en" && <input type="hidden" name="lang" value="en" />}
+      {lang !== defaultLocale && <input type="hidden" name="lang" value={lang} />}
       <button type="submit" className={className} data-cta={`buy_online_${item.id}`} data-product={item.id}>
-        {label ?? (lang === "en" ? buy.label : "ซื้อออนไลน์ · ชำระทันที")}
+        {label ?? (english ? buy.label : "ซื้อออนไลน์ · ชำระทันที")}
       </button>
       <p className={noteClassName}>{note}</p>
     </form>

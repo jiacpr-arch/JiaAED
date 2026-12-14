@@ -68,3 +68,22 @@ describe("sendOrderConfirmation", () => {
     expect(m.html).toContain("THB 53,393");
   });
 });
+
+describe("Chinese visitors get the English customer mails (until a Chinese template exists)", () => {
+  it("lead auto-reply", async () => {
+    await sendLeadAutoReply({ to: "a@b.co", fullName: "Alex", productName: "HeartSave Y2", lang: "en" });
+    const en = sent();
+    send.mockClear();
+    await sendLeadAutoReply({ to: "a@b.co", fullName: "Alex", productName: "HeartSave Y2", lang: "zh" });
+    expect(sent()).toEqual(en);
+  });
+
+  it("order confirmation", async () => {
+    const p = { to: "a@b.co", name: "Alex", item: "HeartSave Y2", total: "THB 53,393", orderRef: "ABCDE12345" };
+    await sendOrderConfirmation({ ...p, lang: "en" });
+    const en = sent();
+    send.mockClear();
+    await sendOrderConfirmation({ ...p, lang: "zh" });
+    expect(sent()).toEqual(en);
+  });
+});

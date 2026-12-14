@@ -1,3 +1,4 @@
+import { usesEnglishContent } from "@/lib/i18n/pick";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -79,7 +80,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLocale();
   const { gps } = await getDictionary();
   const m = gps.meta;
-  const vars = { price: lang === "en" ? PRICE_FROM_EN : PRICE_FROM, product: PRODUCT_NAME, brand: BRAND, id: LINE_DISPLAY_ID };
+  const vars = { price: usesEnglishContent(lang) ? PRICE_FROM_EN : PRICE_FROM, product: PRODUCT_NAME, brand: BRAND, id: LINE_DISPLAY_ID };
   return {
     title: tpl(m.title, vars),
     description: tpl(m.description, vars),
@@ -156,7 +157,7 @@ export default async function GpsRentalPage() {
   const dict = await getDictionary();
   const d = dict.gps;
   const L = (path: string) => localizePath(path, lang);
-  const en = lang === "en";
+  const en = usesEnglishContent(lang);
   const snapshotDate = en ? formatDate(CLOUD_SNAPSHOT.date, "en") : thaiDate(CLOUD_SNAPSHOT.date, "long");
   const snapshotBadge = tpl(d.snapshotBadge, { date: snapshotDate });
   const reg = dict.common.regulatory;

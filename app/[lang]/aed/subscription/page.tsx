@@ -1,3 +1,4 @@
+import { usesEnglishContent } from "@/lib/i18n/pick";
 import { MarketPage, MarketHero, MarketButton } from "@/app/components/MarketShell";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -57,7 +58,7 @@ export default async function SubscriptionPage() {
   const miniFormDict = dict.quote.mini;
   const L = (path: string) => localizePath(path, lang);
   const thb = (n: number) => money(n, lang);
-  const en = lang === "en";
+  const en = usesEnglishContent(lang);
   const tiers = subscriptionTiers.map((t) => (en ? { ...t, ...subscriptionTierEn[t.id] } : t));
   const matrix = en ? subscriptionMatrixEn : subscriptionMatrix;
   const snapshotDate = en ? formatDate(CLOUD_SNAPSHOT.date, "en") : thaiDate(CLOUD_SNAPSHOT.date, "long");

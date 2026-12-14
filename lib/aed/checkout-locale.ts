@@ -1,15 +1,15 @@
 // Language handling for Stripe Checkout sessions started from the site. Pure (no Stripe import) so the route,
 // the session builders and the tests share it. Thai is the default and its output must stay exactly as it was.
-import { localizePath, type Locale } from "@/lib/i18n/config";
+import { LOCALE_META, contentLocale, localizePath, type Locale } from "@/lib/i18n/config";
 import { parseLang } from "./lead-validation";
 
-/** Only the literal "en" means English (same rule as the lead form); everything else is Thai. */
+/** Only a literal non-default locale code ("en", "zh") selects that language (same rule as the lead form); everything else is Thai. */
 export const parseCheckoutLang = (v: unknown): Locale => parseLang(v);
 
-/** Stripe Checkout `locale`: Thai sessions have always sent "th", English sends "en". */
-export const stripeLocale = (lang: Locale): "th" | "en" => (lang === "en" ? "en" : "th");
+/** Stripe Checkout `locale`: Thai sessions have always sent "th", English sends "en", Chinese "zh". */
+export const stripeLocale = (lang: Locale): "th" | "en" | "zh" => LOCALE_META[lang].stripe;
 
-/** Success/cancel URLs: Thai is byte-identical to the old unprefixed URLs, English lives under /en. */
+/** Success/cancel URLs: Thai is byte-identical to the old unprefixed URLs, other locales live under /<locale>. */
 export function checkoutReturnUrls(site: string, returnPath: string, lang: Locale): { success: string; cancel: string } {
   const base = site.replace(/\/$/, "");
   return {
@@ -26,7 +26,7 @@ export function langMetadata(lang: Locale): Record<string, string> {
 /** Exact amount for customer copy: Thai "฿53,393" (as thbExact), English "THB 53,393" / "THB 42,798.93". */
 export function totalLabel(n: number, lang: Locale): string {
   const digits = n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
-  return lang === "en" ? `THB ${digits}` : `฿${digits}`;
+  return contentLocale(lang) === "en" ? `THB ${digits}` : `฿${digits}`;
 }
 
 /** Language recorded on a Stripe session (absent → Thai, which covers every session created before this change). */
@@ -44,7 +44,8 @@ export function orderLineCopy(
   item: { name: string },
   bundle: { name: string; parts: { label: string }[] } | null,
 ): LineCopy {
-  if (lang === "en") {
+  // Chinese uses the English copy until it is translated.
+  if (contentLocale(lang) === "en") {
     return {
       name: bundle ? `AED set — ${bundle.name}` : `AED ${item.name}`,
       description: bundle ? "Price ex VAT" : "Price ex VAT per unit",

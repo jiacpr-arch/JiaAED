@@ -1,14 +1,14 @@
-import type { Locale } from "./config";
+import { contentLocale, type Locale } from "./config";
 
 /** Fill `{name}` placeholders. Dictionary strings use these instead of functions so they can cross the server/client boundary. */
 export function tpl(template: string, vars: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
 }
 
-/** Price label: Thai pages use the baht sign (as always), English pages spell out THB. */
+/** Price label: Thai pages use the baht sign (as always), English pages spell out THB (Chinese: English format for now). */
 export function money(n: number, lang: Locale): string {
   const digits = n.toLocaleString("en-US");
-  return lang === "en" ? `THB ${digits}` : `฿${digits}`;
+  return contentLocale(lang) === "en" ? `THB ${digits}` : `฿${digits}`;
 }
 
 const EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -17,5 +17,5 @@ const TH_MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.�
 /** "2031-12-31" → "31 Dec 2031" (English, Gregorian) or "31 ธ.ค. 2574" (Thai, Buddhist era). No Intl, so server and client agree. */
 export function formatDate(iso: string, lang: Locale): string {
   const [y, m, d] = iso.split("-").map(Number);
-  return lang === "en" ? `${d} ${EN_MONTHS[m - 1]} ${y}` : `${d} ${TH_MONTHS[m - 1]} ${y + 543}`;
+  return contentLocale(lang) === "en" ? `${d} ${EN_MONTHS[m - 1]} ${y}` : `${d} ${TH_MONTHS[m - 1]} ${y + 543}`;
 }

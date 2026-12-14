@@ -1,5 +1,9 @@
 import type { NextConfig } from "next";
 import path from "path";
+import { prefixedLocales } from "./lib/i18n/config";
+
+// Locale prefixes (en|zh): the embeddable page exists in every language.
+const LOCALE_ALT = prefixedLocales.join("|");
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -30,7 +34,7 @@ const nextConfig: NextConfig = {
         // /aed/yuwell-y2 is embedded via <iframe> on www.jia1669.com — scope
         // frame-ancestors to that origin instead of the site-wide
         // clickjacking protection below.
-        source: "/:lang(en)?/aed/yuwell-y2",
+        source: `/:lang(${LOCALE_ALT})?/aed/yuwell-y2`,
         headers: [
           {
             key: "Content-Security-Policy",
@@ -42,7 +46,7 @@ const nextConfig: NextConfig = {
         // /embed/* is intentionally frameable by any site (it sets its own
         // CSP frame-ancestors *) and /aed/yuwell-y2 is scoped above, so
         // clickjacking protection applies to everything else.
-        source: "/((?!embed/|aed/yuwell-y2$|en/aed/yuwell-y2$).*)",
+        source: `/((?!embed/|aed/yuwell-y2$|${prefixedLocales.map((l) => `${l}/aed/yuwell-y2$`).join("|")}).*)`,
         headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }],
       },
     ];

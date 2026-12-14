@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 import { articles } from "@/lib/aed/articles";
-import { articlesEn } from "@/lib/aed/articles-en";
+import { getArticles } from "@/lib/aed/articles-en";
 import { PRIMEDIC_REGULATORY } from "@/lib/aed/regulatory";
 import { MONITORING_PATH } from "@/lib/aed/monitoring-page";
 import { GPS_RENTAL_PATH } from "@/lib/aed/gps-rental-page";
-import { EN_PUBLISHED, localizePath } from "@/lib/i18n/config";
+import { LOCALE_META, defaultLocale, localizePath, publishedAlternateLocales, type Locale } from "@/lib/i18n/config";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://jiaaed.com";
 
@@ -144,26 +144,28 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   const entries = [...sectionEntries, ...docsEntry, ...articleEntries];
-  // English is a single switch: while EN_PUBLISHED is false the output is exactly the Thai list above.
-  // Once true, every Thai URL gets hreflang alternates and a matching /en entry — except articles that have
-  // no English translation (they stay Thai-only: no /en entry, no alternates).
-  if (!EN_PUBLISHED) return entries;
-  const englishSlugs = new Set(articlesEn.map((a) => a.slug));
-  const hasEnglish = (path: string) => {
+  // Other locales are a switch each (PUBLISHED in lib/i18n/config.ts): while none is published the output is
+  // exactly the Thai list above. Once one is, every Thai URL gets hreflang alternates and a matching entry per
+  // published locale — except articles with no version in that locale's content (they get no entry there).
+  const published = publishedAlternateLocales();
+  if (published.length === 0) return entries;
+  const hasPage = (path: string, lang: Locale) => {
     const m = path.match(/^\/articles\/(.+)$/);
-    return !m || englishSlugs.has(m[1]);
+    return !m || getArticles(lang).some((a) => a.slug === m[1]);
   };
   const out: MetadataRoute.Sitemap = [];
   for (const e of entries) {
     const path = e.url.slice(SITE.length) || "/";
-    if (!hasEnglish(path)) {
+    const variants = published.filter((l) => hasPage(path, l)).map((l) => [l, `${SITE}${localizePath(path, l)}`] as const);
+    if (variants.length === 0) {
       out.push(e);
       continue;
     }
-    const en = `${SITE}${localizePath(path, "en")}`;
-    const languages = { th: e.url, en, "x-default": e.url };
+    const languages: Record<string, string> = { [LOCALE_META[defaultLocale].hreflang]: e.url };
+    for (const [l, url] of variants) languages[LOCALE_META[l].hreflang] = url;
+    languages["x-default"] = e.url;
     out.push({ ...e, alternates: { languages } });
-    out.push({ ...e, url: en, alternates: { languages } });
+    for (const [, url] of variants) out.push({ ...e, url, alternates: { languages } });
   }
   return out;
 }

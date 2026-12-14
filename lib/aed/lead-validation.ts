@@ -4,6 +4,7 @@
 
 import { createHash } from "crypto";
 import { products, accessories } from "@/lib/aed/products";
+import { defaultLocale, hasLocale, type Locale } from "@/lib/i18n/config";
 
 // Sellable ids the quote/lead forms may reference. Beyond the homepage product
 // grid (`products`) this also accepts accessories and the package/subscription
@@ -35,11 +36,12 @@ export const VALID_PRODUCT_IDS = new Set<string>([
   ...EXTRA_PRODUCT_IDS,
 ]);
 
-// Language of the page the visitor submitted from. Only the literal "en" counts as English; anything else
-// (missing, wrong type, "th") is Thai — the site default and the language staff reply in unless told otherwise.
-export type LeadLang = "th" | "en";
+// Language of the page the visitor submitted from. Only a literal non-default locale code ("en", "zh") counts;
+// anything else (missing, wrong type, "th", "fr") is Thai — the site default and the language staff reply in
+// unless told otherwise. Stored as-is (aed_leads.lang is free text).
+export type LeadLang = Locale;
 export function parseLang(v: unknown): LeadLang {
-  return v === "en" ? "en" : "th";
+  return typeof v === "string" && v !== defaultLocale && hasLocale(v) ? v : defaultLocale;
 }
 
 // True when an insert failed only because aed_leads has no `lang` column yet (supabase/aed_leads_lang.sql not run):

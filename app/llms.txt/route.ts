@@ -14,8 +14,9 @@ import { acquisitionPackages, SAFETY_CARE_DEPOSIT } from "@/lib/aed/packages";
 import { rentalKnowledgeBlock } from "@/lib/aed/rental";
 import { subscriptionTiers } from "@/lib/aed/subscription";
 import { articles } from "@/lib/aed/articles";
-import { articlesEn } from "@/lib/aed/articles-en";
-import { EN_PUBLISHED, localizePath } from "@/lib/i18n/config";
+import { getArticles } from "@/lib/aed/articles-en";
+import { localizePath, publishedAlternateLocales, type Locale } from "@/lib/i18n/config";
+import { pick, type PerLocale } from "@/lib/i18n/pick";
 import { faqs } from "@/lib/aed/faqs";
 import {
   PRIMEDIC_REGULATORY,
@@ -44,7 +45,7 @@ const PAGES: { path: string; label: string; note: string }[] = [
   { path: "/quote", label: "ขอใบเสนอราคา", note: "ฟอร์มขอใบเสนอราคา ตอบกลับไว" },
 ];
 
-// English pages (listed only once EN_PUBLISHED is true). Paths are the Thai ones; links are localised below.
+// English pages (listed only once English is published — PUBLISHED.en). Paths are the Thai ones; links are localised below.
 const PAGES_EN: { path: string; label: string; note: string }[] = [
   { path: "/", label: "Home", note: "Overview of products, prices and FAQ" },
   { path: "/aed/yuwell-y2", label: "Yuwell HeartSave Y2 AED", note: "Recommended model, colour EKG display" },
@@ -58,6 +59,26 @@ const PAGES_EN: { path: string; label: string; note: string }[] = [
   { path: "/about", label: "About us", note: "Company information for Jia Raksa" },
   { path: "/quote", label: "Request a quotation", note: "Quotation request form, quick reply" },
 ];
+
+// Section heading and page list per non-Thai locale. A locale without its own entry uses its content
+// fallback's (Chinese → English labels, with a Chinese heading) until it is translated.
+const LOCALE_SECTIONS: PerLocale<{ heading: string; articlesHeading: string; pages: typeof PAGES }> = {
+  th: { heading: "", articlesHeading: "", pages: [] },
+  en: { heading: "English (convenience translation — the Thai pages prevail)", articlesHeading: "English articles", pages: PAGES_EN },
+  zh: { heading: "中文 / Simplified Chinese (convenience translation — the Thai pages prevail)", articlesHeading: "中文 articles", pages: PAGES_EN },
+};
+
+function localeSection(lang: Locale): string {
+  const { heading, articlesHeading, pages } = pick(LOCALE_SECTIONS, lang);
+  return `\n## ${heading}\n\n${pages.map(
+    (p) => `- [${p.label}](${SITE}${localizePath(p.path, lang)}): ${p.note}`,
+  ).join("\n")}\n\n### ${articlesHeading}\n\n${getArticles(lang)
+    .map(
+      (a) =>
+        `- [${a.title}](${SITE}${localizePath(`/articles/${a.slug}`, lang)}): ${a.description} (${a.publishedAt})`,
+    )
+    .join("\n")}\n`;
+}
 
 export function GET() {
   const reg = PRIMEDIC_REGULATORY;
@@ -124,17 +145,8 @@ export function GET() {
     )
     .join("\n");
 
-  // English section: appended only when English is published, so today's output is unchanged.
-  const englishSection = EN_PUBLISHED
-    ? `\n## English (convenience translation — the Thai pages prevail)\n\n${PAGES_EN.map(
-        (p) => `- [${p.label}](${SITE}${localizePath(p.path, "en")}): ${p.note}`,
-      ).join("\n")}\n\n### English articles\n\n${articlesEn
-        .map(
-          (a) =>
-            `- [${a.title}](${SITE}${localizePath(`/articles/${a.slug}`, "en")}): ${a.description} (${a.publishedAt})`,
-        )
-        .join("\n")}\n`
-    : "";
+  // One section per published non-Thai locale, appended in config order; none today, so the output is unchanged.
+  const englishSection = publishedAlternateLocales().map(localeSection).join("");
 
   const body = `# JiaAED — เจี่ยรักษา
 

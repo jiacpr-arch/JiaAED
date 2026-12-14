@@ -14,7 +14,7 @@ import { PRIMEDIC_REGULATORY } from "@/lib/aed/regulatory";
 import { lineOaUrl, LINE_DISPLAY_ID } from "@/lib/aed/line";
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/aed/contact";
 import { alternatesFor } from "@/lib/i18n/alternates";
-import { EN_PUBLISHED, localizePath, type Locale } from "@/lib/i18n/config";
+import { LOCALE_META, defaultLocale, isPublished, localizePath, type Locale } from "@/lib/i18n/config";
 import { money, tpl } from "@/lib/i18n/format";
 import { getDictionary, getDictionaryFor, getLocale } from "@/lib/i18n/get-dictionary";
 import { certifications, packageText, regLineText, sharedSpecs } from "@/lib/i18n/products";
@@ -42,7 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: tpl(m.description, vars),
     alternates: alternatesFor("/aed/yuwell-y2", lang),
     // Indexing follows the PRIMEDIC registration gate; English also stays out of the index until it is published.
-    robots: lang === "en" && !EN_PUBLISHED ? { index: false, follow: true } : { index: PRIMEDIC_REGULATORY.published, follow: true },
+    robots: !isPublished(lang) ? { index: false, follow: true } : { index: PRIMEDIC_REGULATORY.published, follow: true },
     // A page-level openGraph replaces the layout's, so it keeps its own image (as the Thai page always did).
     openGraph: {
       title: tpl(m.ogTitle, vars),
@@ -50,7 +50,7 @@ export async function generateMetadata(): Promise<Metadata> {
       url: localizePath("/aed/yuwell-y2", lang),
       images: [{ url: "/images/primedic-y2-open.jpg", width: 1254, height: 1254 }],
       type: "website",
-      ...(lang === "en" ? { locale: "en_US", siteName: "JiaAED" } : {}),
+      ...(lang !== defaultLocale ? { locale: LOCALE_META[lang].ogLocale, siteName: "JiaAED" } : {}),
     },
     twitter: { card: "summary_large_image" },
   };

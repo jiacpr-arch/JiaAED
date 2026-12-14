@@ -17,7 +17,7 @@ export const revalidate = 3600;
 
 import { LINE_OA } from "@/lib/aed/line";
 import { alternatesFor } from "@/lib/i18n/alternates";
-import { EN_PUBLISHED, localizePath } from "@/lib/i18n/config";
+import { isPublished, localizePath, type Locale } from "@/lib/i18n/config";
 import { money, tpl } from "@/lib/i18n/format";
 import { getDictionary, getLocale } from "@/lib/i18n/get-dictionary";
 import { certifications, regLineText } from "@/lib/i18n/products";
@@ -30,7 +30,7 @@ import {
 // Indexing follows the PRIMEDIC registration gate (PRIMEDIC_REGULATORY.published).
 // Live under อย. 65-2-2-2-0013415 + ฆพ.2475/2569 (Y0/Y2) / ฆพ.287/2567 (Y8) —
 // numbers live in lib/aed/regulatory.ts.
-const modelPrice = (lang: "th" | "en") =>
+const modelPrice = (lang: Locale) =>
   Object.fromEntries(primedicModels.map((m) => [m.id, money(m.price, lang)])) as Record<(typeof primedicModels)[number]["id"], string>;
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -42,7 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: m.title,
     description: tpl(m.description, { y2: price["primedic-y2"], y0: price["primedic-y0"] }),
     alternates: alternatesFor("/aed/primedic", lang),
-    robots: lang === "en" && !EN_PUBLISHED ? { index: false, follow: true } : { index: PRIMEDIC_REGULATORY.published, follow: true },
+    robots: !isPublished(lang) ? { index: false, follow: true } : { index: PRIMEDIC_REGULATORY.published, follow: true },
   };
 }
 

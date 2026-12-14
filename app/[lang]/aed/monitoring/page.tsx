@@ -1,3 +1,4 @@
+import { usesEnglishContent } from "@/lib/i18n/pick";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -46,7 +47,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const m = monitoring.meta;
   return {
     title: m.title,
-    description: tpl(m.description, { interval: lang === "en" ? SELF_TEST_INTERVAL_EN : SELF_TEST_INTERVAL }),
+    description: tpl(m.description, { interval: usesEnglishContent(lang) ? SELF_TEST_INTERVAL_EN : SELF_TEST_INTERVAL }),
     alternates: alternatesFor(MONITORING_PATH, lang),
     openGraph: {
       title: m.ogTitle,
@@ -77,7 +78,7 @@ export default async function MonitoringPage() {
   const dict = await getDictionary();
   const miniFormDict = dict.quote.mini;
   const d = dict.monitoring;
-  const en = lang === "en";
+  const en = usesEnglishContent(lang);
   const L = (path: string) => localizePath(path, lang);
   const reg = dict.common.regulatory;
   const snapshotDate = en ? formatDate(CLOUD_SNAPSHOT.date, "en") : thaiDate(CLOUD_SNAPSHOT.date, "long");

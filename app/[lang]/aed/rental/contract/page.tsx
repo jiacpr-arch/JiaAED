@@ -1,3 +1,4 @@
+import { usesEnglishContent } from "@/lib/i18n/pick";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketButton, MarketHero, MarketLead, MarketPage } from "@/app/components/MarketShell";
@@ -31,7 +32,7 @@ export default async function RentToOwnContractPage() {
   const { rental } = await getDictionary();
   const d = rental.contract;
   const L = (path: string) => localizePath(path, lang);
-  const en = lang === "en";
+  const en = usesEnglishContent(lang);
   const thb = (n: number) => money(n, lang);
   const withVat = (n: number) => thb(Math.round(n * (1 + VAT) * 100) / 100);
   const clauses = en ? sampleContractClausesEn : sampleContractClauses;

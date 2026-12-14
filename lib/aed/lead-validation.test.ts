@@ -83,6 +83,10 @@ describe("parseLang (lead language)", () => {
     expect(parseLang("th")).toBe("th");
     for (const v of [undefined, null, "", "EN", "fr", 1, true, {}, ["en"]]) expect(parseLang(v)).toBe("th");
   });
+  it('accepts "zh" (stored as-is); other Chinese spellings default to th', () => {
+    expect(parseLang("zh")).toBe("zh");
+    for (const v of ["ZH", "zh-Hans", "zh-CN", "cn", ["zh"]]) expect(parseLang(v)).toBe("th");
+  });
 });
 
 describe("isMissingLangColumn (insert falls back before aed_leads_lang.sql is run)", () => {
