@@ -90,7 +90,7 @@ describe("web chat system prompt by language", () => {
   });
 });
 
-describe("checkout language: Chinese (structural, English copy for now)", () => {
+describe("checkout language: Chinese", () => {
   it("parses 'zh'; Stripe locale is 'zh'", () => {
     expect(parseCheckoutLang("zh")).toBe("zh");
     expect(parseCheckoutLang("ZH")).toBe("th");
@@ -106,10 +106,36 @@ describe("checkout language: Chinese (structural, English copy for now)", () => 
     expect(langFromMetadata(langMetadata("zh"))).toBe("zh");
   });
 
-  it("uses the English line copy and THB totals", () => {
+  it("Chinese line copy: no Thai script, catalogue model name, 泰铢 totals", () => {
     const y2 = findCheckoutItem("primedic-y2")!;
-    expect(orderLineCopy("zh", y2, null)).toEqual(orderLineCopy("en", y2, null));
-    expect(totalLabel(53_393, "zh")).toBe("THB 53,393");
+    const c = orderLineCopy("zh", y2, null);
+    expect(c).toEqual({
+      name: `AED ${y2.name}`,
+      description: "单台价格，不含增值税",
+      vat: "增值税 7%",
+      branchLabel: "分支机构（用于开具税务发票）",
+    });
+    expect(totalLabel(53_393, "zh")).toBe("53,393 泰铢");
+    expect(totalLabel(42_798.93, "zh")).toBe("42,798.93 泰铢");
+  });
+
+  it("Chinese set name comes from the packages dictionary, never the Thai catalogue name", () => {
+    for (const id of ["set-y0-start", "set-y2-ready", "set-y2-org"]) {
+      const b = findBundle(id)!;
+      const c = orderLineCopy("zh", { name: b.name }, b);
+      expect(JSON.stringify(c)).not.toMatch(/[฀-๿]/);
+      expect(c.name).toMatch(/^AED /);
+      expect(c.description).toBe("套装价格，不含增值税");
+    }
+  });
+
+  it("Thai and English line copy ignore the set id (unchanged output)", () => {
+    const b = findBundle("set-y2-ready")!;
+    const { id: _id, ...noId } = b;
+    void _id;
+    expect(orderLineCopy("th", { name: b.name }, b)).toEqual(orderLineCopy("th", { name: b.name }, noId));
+    expect(orderLineCopy("en", { name: b.name }, b)).toEqual(orderLineCopy("en", { name: b.name }, noId));
+    expect(orderLineCopy("en", { name: b.name }, b).name).toBe(`AED set — ${b.name}`);
   });
 });
 

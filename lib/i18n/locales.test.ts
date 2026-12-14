@@ -94,10 +94,12 @@ describe("metadata helpers with zh", () => {
     expect(robotsFor("th")).toEqual({});
   });
 
-  it("money/date use the English format for zh (for now)", () => {
-    expect(money(39_900, "zh")).toBe("THB 39,900");
+  it("money/date have Chinese formats for zh (th/en unchanged)", () => {
+    expect(money(39_900, "zh")).toBe("39,900 泰铢");
     expect(money(39_900, "th")).toBe("฿39,900");
-    expect(formatDate("2031-12-31", "zh")).toBe("31 Dec 2031");
+    expect(money(39_900, "en")).toBe("THB 39,900");
+    expect(formatDate("2031-12-31", "zh")).toBe("2031年12月31日");
+    expect(formatDate("2026-11-05", "zh")).toBe("2026年11月5日");
   });
 });
 

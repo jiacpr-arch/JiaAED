@@ -1,4 +1,4 @@
-import { usesEnglishContent } from "@/lib/i18n/pick";
+import { pick } from "@/lib/i18n/pick";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketButton, MarketHero, MarketLead, MarketPage } from "@/app/components/MarketShell";
@@ -9,6 +9,8 @@ import { SAMPLE_CONTRACT_MODEL_EN, sampleContractClausesEn, sampleContractDocume
 import { LINE_OA, LINE_DISPLAY_ID } from "@/lib/aed/line";
 import { PACKAGE_TRAINING_PERK } from "@/lib/aed/promotion";
 import { PACKAGE_TRAINING_PERK_EN, RENT_TO_OWN_ELIGIBILITY_EN } from "@/lib/aed/rental-en";
+import { SAMPLE_CONTRACT_MODEL_ZH, sampleContractClausesZh, sampleContractDocumentsZh } from "@/lib/aed/rent-to-own-contract-zh";
+import { PACKAGE_TRAINING_PERK_ZH, RENT_TO_OWN_ELIGIBILITY_ZH } from "@/lib/aed/rental-zh";
 import { alternatesFor, robotsFor } from "@/lib/i18n/alternates";
 import { localizePath } from "@/lib/i18n/config";
 import { money, tpl } from "@/lib/i18n/format";
@@ -32,21 +34,22 @@ export default async function RentToOwnContractPage() {
   const { rental } = await getDictionary();
   const d = rental.contract;
   const L = (path: string) => localizePath(path, lang);
-  const en = usesEnglishContent(lang);
+  // Translations show a "Thai prevails" notice and link back to the Thai original.
+  const translated = lang !== "th";
   const thb = (n: number) => money(n, lang);
   const withVat = (n: number) => thb(Math.round(n * (1 + VAT) * 100) / 100);
-  const clauses = en ? sampleContractClausesEn : sampleContractClauses;
-  const documents = en ? sampleContractDocumentsEn : sampleContractDocuments;
+  const clauses = pick({ th: sampleContractClauses, en: sampleContractClausesEn, zh: sampleContractClausesZh }, lang);
+  const documents = pick({ th: sampleContractDocuments, en: sampleContractDocumentsEn, zh: sampleContractDocumentsZh }, lang);
 
   const summary: [string, string][] = [
-    [d.summary.asset.k, tpl(d.summary.asset.v, { model: en ? SAMPLE_CONTRACT_MODEL_EN : s.model, cabinet: thb(RENT_TO_OWN_CABINET_ADDON) })],
+    [d.summary.asset.k, tpl(d.summary.asset.v, { model: pick<string>({ th: s.model, en: SAMPLE_CONTRACT_MODEL_EN, zh: SAMPLE_CONTRACT_MODEL_ZH }, lang), cabinet: thb(RENT_TO_OWN_CABINET_ADDON) })],
     [d.summary.down.k, tpl(d.summary.down.v, { deposit: thb(s.deposit) })],
     [d.summary.monthly.k, tpl(d.summary.monthly.v, { monthly: thb(s.monthly), months: s.months })],
     [d.summary.total.k, tpl(d.summary.total.v, { total: thb(s.total), withVat: withVat(s.total) })],
     [d.summary.ownership.k, d.summary.ownership.v],
     [d.summary.warranty.k, tpl(d.summary.warranty.v, { years: s.warrantyYears })],
     [d.summary.care.k, d.summary.care.v],
-    [d.summary.training.k, en ? PACKAGE_TRAINING_PERK_EN : PACKAGE_TRAINING_PERK],
+    [d.summary.training.k, pick({ th: PACKAGE_TRAINING_PERK, en: PACKAGE_TRAINING_PERK_EN, zh: PACKAGE_TRAINING_PERK_ZH }, lang)],
     [d.summary.guarantor.k, d.summary.guarantor.v],
   ];
 
@@ -56,10 +59,10 @@ export default async function RentToOwnContractPage() {
       <MarketButton href={LINE_OA} lineCta="contract_hero_line">{tpl(d.hero.line, { id: LINE_DISPLAY_ID })}</MarketButton>
       <MarketButton href="/aed/rental#own" secondary>{d.hero.prices}</MarketButton>
     </MarketHero>
-    {en && <div className="market-container"><p className="market-note" role="note" data-testid="english-notice"><strong>{rental.englishNotice}</strong> <Link href="/aed/rental/contract" className="market-text-link" hrefLang="th">{rental.thaiOriginal}</Link></p></div>}
+    {translated && <div className="market-container"><p className="market-note" role="note" data-testid="english-notice"><strong>{rental.englishNotice}</strong> <Link href="/aed/rental/contract" className="market-text-link" hrefLang="th">{rental.thaiOriginal}</Link></p></div>}
 
     <section className="market-section"><div className="market-container">
-      <div className="market-section-head"><div><p className="market-eyebrow">{d.glance.eyebrow}</p><h2>{d.glance.title1}<br /><em>{d.glance.title2}</em></h2></div><p>{en ? RENT_TO_OWN_ELIGIBILITY_EN : RENT_TO_OWN_ELIGIBILITY}</p></div>
+      <div className="market-section-head"><div><p className="market-eyebrow">{d.glance.eyebrow}</p><h2>{d.glance.title1}<br /><em>{d.glance.title2}</em></h2></div><p>{pick({ th: RENT_TO_OWN_ELIGIBILITY, en: RENT_TO_OWN_ELIGIBILITY_EN, zh: RENT_TO_OWN_ELIGIBILITY_ZH }, lang)}</p></div>
       <div className="overflow-x-auto"><table className="w-full border-collapse text-sm bg-white border border-[#dfe5df]"><tbody>
         {summary.map(([k, v]) => <tr key={k} className="border-b border-[#dfe5df]"><th scope="row" className="text-left font-bold p-3 w-2/5 align-top text-[#26352b]">{k}</th><td className="p-3 text-[#48584e]">{v}</td></tr>)}
       </tbody></table></div>

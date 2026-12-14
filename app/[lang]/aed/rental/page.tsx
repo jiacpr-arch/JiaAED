@@ -1,4 +1,4 @@
-import { usesEnglishContent } from "@/lib/i18n/pick";
+import { pick } from "@/lib/i18n/pick";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { dashboardImage } from "@/lib/aed/gps";
@@ -36,6 +36,18 @@ import {
   subscriptionMatrixEn,
   subscriptionTierEn,
 } from "@/lib/aed/rental-en";
+import {
+  PACKAGE_TRAINING_PERK_ZH,
+  RENTAL_CREDIT_NOTE_ZH,
+  RENTAL_EXPENSE_NOTE_ZH,
+  RENT_TO_OWN_ELIGIBILITY_ZH,
+  RENT_TO_OWN_OWNERSHIP_NOTE_ZH,
+  SISTER_LABELS_ZH,
+  rentalAdvantagesZh,
+  rtoCashPriceLabelZh,
+  subscriptionMatrixZh,
+  subscriptionTierZh,
+} from "@/lib/aed/rental-zh";
 import { alternatesFor, robotsFor } from "@/lib/i18n/alternates";
 import { localizePath } from "@/lib/i18n/config";
 import { money, tpl } from "@/lib/i18n/format";
@@ -76,13 +88,12 @@ export default async function RentalPage() {
   const miniFormDict = dict.quote.mini;
   const L = (path: string) => localizePath(path, lang);
   const thb = (n: number) => money(n, lang);
-  const en = usesEnglishContent(lang);
 
-  const creditNote = en ? RENTAL_CREDIT_NOTE_EN : RENTAL_CREDIT_NOTE;
-  const expenseNote = en ? RENTAL_EXPENSE_NOTE_EN : RENTAL_EXPENSE_NOTE;
-  const eligibility = en ? RENT_TO_OWN_ELIGIBILITY_EN : RENT_TO_OWN_ELIGIBILITY;
-  const ownershipNote = en ? RENT_TO_OWN_OWNERSHIP_NOTE_EN : RENT_TO_OWN_OWNERSHIP_NOTE;
-  const trainingPerk = en ? PACKAGE_TRAINING_PERK_EN : PACKAGE_TRAINING_PERK;
+  const creditNote = pick({ th: RENTAL_CREDIT_NOTE, en: RENTAL_CREDIT_NOTE_EN, zh: RENTAL_CREDIT_NOTE_ZH }, lang);
+  const expenseNote = pick({ th: RENTAL_EXPENSE_NOTE, en: RENTAL_EXPENSE_NOTE_EN, zh: RENTAL_EXPENSE_NOTE_ZH }, lang);
+  const eligibility = pick({ th: RENT_TO_OWN_ELIGIBILITY, en: RENT_TO_OWN_ELIGIBILITY_EN, zh: RENT_TO_OWN_ELIGIBILITY_ZH }, lang);
+  const ownershipNote = pick({ th: RENT_TO_OWN_OWNERSHIP_NOTE, en: RENT_TO_OWN_OWNERSHIP_NOTE_EN, zh: RENT_TO_OWN_OWNERSHIP_NOTE_ZH }, lang);
+  const trainingPerk = pick({ th: PACKAGE_TRAINING_PERK, en: PACKAGE_TRAINING_PERK_EN, zh: PACKAGE_TRAINING_PERK_ZH }, lang);
 
   const deposits = {
     flex: tpl(dict.rental.deposits.flex, { flex: thb(RENTAL_DEPOSITS.flex), corporate: thb(RENTAL_DEPOSITS.flexCorporate) }),
@@ -105,15 +116,19 @@ export default async function RentalPage() {
     { id: "rent-month", ...d.short.month, deposit: deposits.flex, lines: d.short.month.lines.map((l) => tpl(l, vars)), price: RENTAL_PRICES.oneMonth },
   ];
 
-  const tiers = subscriptionTiers.map((t) => (en ? { ...t, ...subscriptionTierEn[t.id] } : t));
-  const matrix = en ? subscriptionMatrixEn : subscriptionMatrix;
+  const tierCopy = pick<Record<string, Partial<(typeof subscriptionTiers)[number]>>>({ th: {}, en: subscriptionTierEn, zh: subscriptionTierZh }, lang);
+  const tiers = subscriptionTiers.map((t) => ({ ...t, ...tierCopy[t.id] }));
+  const matrix = pick({ th: subscriptionMatrix, en: subscriptionMatrixEn, zh: subscriptionMatrixZh }, lang);
+  const featureSep = lang === "zh" ? "：" : ": ";
   const tierBullets = (id: (typeof subscriptionTiers)[number]["id"]) =>
     matrix
       .filter((row) => row.values[id] !== false)
-      .map((row) => (row.values[id] === true ? row.feature : `${row.feature.replace(/ \((ครั้ง|visits|sessions)\/(ปี|year)\)$/, "")}: ${row.values[id]}`));
+      .map((row) => (row.values[id] === true ? row.feature : `${row.feature.replace(/(?: \((ครั้ง|visits|sessions)\/(ปี|year)\)|（次\/年）)$/, "")}${featureSep}${row.values[id]}`));
 
-  const advantages = en ? rentalAdvantagesEn.map((r) => ({ item: r.item, jiaaed: r.jiaaed })) : rentalAdvantages.map((r) => ({ item: r.item, jiaaed: r.jiaaed }));
-  const sister = (k: keyof typeof SISTER_LABELS_EN) => (en ? SISTER_LABELS_EN[k] : SISTER_SITES[k].label);
+  const advantages = pick({ th: rentalAdvantages, en: rentalAdvantagesEn, zh: rentalAdvantagesZh }, lang).map((r) => ({ item: r.item, jiaaed: r.jiaaed }));
+  const sister = (k: keyof typeof SISTER_LABELS_EN) => pick({ th: SISTER_SITES[k].label as string, en: SISTER_LABELS_EN[k] as string, zh: SISTER_LABELS_ZH[k] }, lang);
+  const cashLabel = (p: (typeof rentToOwnBreakdowns)[number]) =>
+    pick({ th: p.cashPriceLabel, en: rtoCashPriceLabelEn(p.packageId, p.cashPrice), zh: rtoCashPriceLabelZh(p.packageId, p.cashPrice) }, lang);
 
   const rentalFaqs = [
     { question: d.faqs.minDays.question, answer: tpl(d.faqs.minDays.answer, { ...vars, firstDay: thb(RENTAL_PRICES.eventFirstDay), pct: threeYearPct }) },
@@ -180,7 +195,7 @@ export default async function RentalPage() {
     <section id="own" className="market-section"><div className="market-container">
       <div className="market-section-head"><div><p className="market-eyebrow">{d.own.eyebrow}</p><h2>{d.own.title1}<br /><em>{d.own.title2}</em></h2></div><p>{d.own.lead}</p></div>
       <div className="market-grid-3">
-        {rentToOwnBreakdowns.map((p) => <article className="market-card" key={p.packageId}><div className="market-card-body"><span className="market-card-kicker">{d.own.kicker}</span><h3>{p.model}</h3><div className="market-price"><small>{d.own.perMonthLabel}</small><strong>{thb(p.monthly)}</strong><span>{tpl(d.own.times, { months: p.months })}</span></div><ul><li>{tpl(d.own.down, { deposit: thb(p.deposit) })}</li><li>{tpl(d.own.total, { total: thb(rentToOwnTotal(p)), cashLabel: en ? rtoCashPriceLabelEn(p.packageId, p.cashPrice) : p.cashPriceLabel })}</li><li>{tpl(d.own.cabinet, { price: thb(RENT_TO_OWN_CABINET_ADDON) })}</li><li>{tpl(d.own.training, { perk: trainingPerk })}</li><li>{d.own.owner}</li></ul><LineLink cta={`rent_own_${p.packageId}`} product={p.packageId}>{d.own.cta}</LineLink></div></article>)}
+        {rentToOwnBreakdowns.map((p) => <article className="market-card" key={p.packageId}><div className="market-card-body"><span className="market-card-kicker">{d.own.kicker}</span><h3>{p.model}</h3><div className="market-price"><small>{d.own.perMonthLabel}</small><strong>{thb(p.monthly)}</strong><span>{tpl(d.own.times, { months: p.months })}</span></div><ul><li>{tpl(d.own.down, { deposit: thb(p.deposit) })}</li><li>{tpl(d.own.total, { total: thb(rentToOwnTotal(p)), cashLabel: cashLabel(p) })}</li><li>{tpl(d.own.cabinet, { price: thb(RENT_TO_OWN_CABINET_ADDON) })}</li><li>{tpl(d.own.training, { perk: trainingPerk })}</li><li>{d.own.owner}</li></ul><LineLink cta={`rent_own_${p.packageId}`} product={p.packageId}>{d.own.cta}</LineLink></div></article>)}
         <article className="market-card"><div className="market-card-body"><span className="market-card-kicker">{d.own.buyKicker}</span><h3>{d.own.buyTitle}</h3><div className="market-price"><small>{d.own.buyFrom}</small><strong>{thb(cheapestBuy)}</strong><span>{d.own.buyUnit}</span></div><ul>{d.own.buyLines.map((l) => <li key={l}>{l}</li>)}</ul><Link href={L("/aed")} className="market-card-link" data-cta="rent_own_buy">{d.own.buyCta} <span aria-hidden="true">↗</span></Link></div></article>
       </div>
       <p className="market-note">{eligibility} · {ownershipNote}{d.own.notePost}<Link href={L("/aed/rental/contract")} className="market-text-link" data-cta="rent_own_contract">{d.own.noteLink}</Link></p>

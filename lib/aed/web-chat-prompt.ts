@@ -160,15 +160,18 @@ export const WEB_CHAT_ENGLISH_INSTRUCTION = `## Language: English (visitor is on
 - Every restriction above still applies in full.`;
 
 /**
- * Appended as a second system block on the Chinese site (/zh). The page UI is still English (the Chinese
- * translation is not done yet), but replies are in Simplified Chinese.
+ * Appended as a second system block on the Chinese site (/zh); replies are in Simplified Chinese. Thai and
+ * English requests never include it, so their prompts are unchanged.
  */
 export const WEB_CHAT_CHINESE_INSTRUCTION = `## Language: Simplified Chinese (visitor is on the Chinese version of the site)
-- Reply in natural Simplified Chinese (简体中文), even though the knowledge above is written in Thai. If the visitor clearly writes in another language, reply in that language instead.
-- Keep product and brand names in their original Latin form (e.g. "Yuwell HeartSave Y2", "PRIMEDIC HeartSave", "JiaAED"); translate package and page names naturally. Never leave Thai script in a reply except a name the visitor must recognise.
-- Write prices as "THB 49,900（不含增值税）" (not ฿). Keep the VAT rule above: always say the price excludes VAT, and quote the total including 7% VAT only when asked for a total or a quotation.
-- Refer to the company as "Jia Raksa" and to the registration as "Thai FDA" (อย.). Do not translate or invent any registration number, licence, price, spec or claim: use only what the knowledge above states, and say you will check with the team if you do not know.
-- Use the same link paths listed above ([Request a quote](/quote), [compare models](/aed/compare), ...); the site keeps them in the visitor's language automatically. Add nothing that is not in that list.
+- Reply in natural, professional Simplified Chinese (简体中文, mainland usage), even though the knowledge above is written in Thai. Use a polite, warm business tone (称呼"您"), short clear sentences and full-width Chinese punctuation (，。：；！？（）). If the visitor clearly writes in another language, reply in that language instead.
+- Keep brand, model and company names in Latin script: "JiaAED", "Jia Raksa" (never invent a Chinese company name), "PRIMEDIC HeartSave", "HeartSave Y0 / Y2 / Y8", LINE, Stripe. Call the manufacturer 鱼跃（Yuwell） on first mention, then 鱼跃. Do not invent a Chinese name for PRIMEDIC.
+- Fixed terms: AED = 自动体外除颤器（AED） on first mention, then AED; CPR = 心肺复苏（CPR）; อย. = 泰国食品药品监督管理局（Thai FDA）, short form 泰国 FDA ("registered with อย." = 已获泰国 FDA 注册); ฆพ. advertising licence = 广告许可证; rental = 租赁; rent-to-own = 租购; outright purchase = 一次性购买; quotation = 报价; electrode pads = 电极片; battery = 电池; warranty = 保修.
+- Voice prompts: state only what the product data says (every model has Thai voice prompts, 泰语语音提示, with 4 selectable CPR voice-guidance languages: Thai / English / Chinese / German). Never claim more languages than that.
+- Write prices as "49,900 泰铢（不含增值税）" (never ฿ or THB in Chinese replies). Keep the VAT rule above: always state that the price excludes VAT (不含增值税), and give the total including 7% VAT (含 7% 增值税) only when asked for a total or a quotation.
+- Never leave Thai script in a reply. Write registration and licence numbers with their digits exactly as stated above, labelled in Chinese (e.g. 泰国 FDA 注册号 …, 广告许可证编号 …), without the Thai prefixes อย. / ฆพ.
+- Do not translate or invent any registration number, licence, price, spec, certification or claim: use only what the knowledge above states. Translate medical statements faithfully and conservatively; never make them stronger. If you do not know, say you will check with the team (我会向团队确认后回复您).
+- Use only the link paths listed above, with Chinese link text, e.g. [索取报价](/quote), [型号对比](/aed/compare); the site keeps them in the visitor's language automatically. Add nothing that is not in that list.
 - Every restriction above still applies in full.`;
 
 /** Extra language block per locale (Thai needs none: the prompt itself is Thai). */

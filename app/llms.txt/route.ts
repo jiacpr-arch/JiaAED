@@ -60,12 +60,27 @@ const PAGES_EN: { path: string; label: string; note: string }[] = [
   { path: "/quote", label: "Request a quotation", note: "Quotation request form, quick reply" },
 ];
 
+// Chinese pages (listed only once Chinese is published — PUBLISHED.zh). Same paths as PAGES_EN; links are localised below.
+const PAGES_ZH: typeof PAGES = [
+  { path: "/", label: "首页", note: "产品、价格及常见问题概览" },
+  { path: "/aed/yuwell-y2", label: "Yuwell HeartSave Y2 AED", note: "推荐机型，彩色EKG显示屏" },
+  { path: "/aed/primedic", label: "Yuwell / PRIMEDIC HeartSave全系列", note: "对比Y0 / Y8 / Y2 / GPS" },
+  { path: "/aed/packages", label: "套餐", note: "获得AED的三种方式：一次性购买、租购、全方位租赁" },
+  { path: "/aed/rental", label: "AED租赁与租购", note: "按天、按月、按年租赁，以及18期分期租购" },
+  { path: "/aed/subscription", label: "全方位维护租赁服务", note: "STANDARD / PRO / ELITE方案" },
+  { path: "/training", label: "心肺复苏与AED培训", note: "由BLS Instructor团队上门授课" },
+  { path: "/articles", label: "知识文章", note: "什么是AED、使用方法、相关法规等" },
+  { path: "/docs", label: "文件下载", note: "规格书及采购文件（文件为泰文）" },
+  { path: "/about", label: "关于我们", note: "Jia Raksa公司信息" },
+  { path: "/quote", label: "获取报价", note: "报价申请表，快速回复" },
+];
+
 // Section heading and page list per non-Thai locale. A locale without its own entry uses its content
-// fallback's (Chinese → English labels, with a Chinese heading) until it is translated.
+// fallback's until it is translated.
 const LOCALE_SECTIONS: PerLocale<{ heading: string; articlesHeading: string; pages: typeof PAGES }> = {
   th: { heading: "", articlesHeading: "", pages: [] },
   en: { heading: "English (convenience translation — the Thai pages prevail)", articlesHeading: "English articles", pages: PAGES_EN },
-  zh: { heading: "中文 / Simplified Chinese (convenience translation — the Thai pages prevail)", articlesHeading: "中文 articles", pages: PAGES_EN },
+  zh: { heading: "中文页面（参考译文，以泰文页面为准）", articlesHeading: "中文文章", pages: PAGES_ZH },
 };
 
 function localeSection(lang: Locale): string {

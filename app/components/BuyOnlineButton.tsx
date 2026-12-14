@@ -7,6 +7,7 @@ import { defaultLocale, type Locale } from "@/lib/i18n/config";
 import { usesEnglishContent } from "@/lib/i18n/pick";
 import { tpl } from "@/lib/i18n/format";
 import { checkout as enCheckout } from "@/lib/i18n/dictionaries/en/checkout";
+import { checkout as zhCheckout } from "@/lib/i18n/dictionaries/zh/checkout";
 
 export function BuyOnlineButton({
   productId,
@@ -18,14 +19,15 @@ export function BuyOnlineButton({
   productId: string;
   className: string;
   noteClassName?: string;
-  /** Overrides the default button label (Thai: "ซื้อออนไลน์ · ชำระทันที"; English: "Buy online · pay now"). */
+  /** Overrides the default button label (Thai: "ซื้อออนไลน์ · ชำระทันที"; English: "Buy online · pay now"; Chinese: from the zh checkout dictionary). */
   label?: string;
   /** Page language: posted to /api/checkout so Stripe opens in it and returns to /en, /zh pages. Default Thai. */
   lang?: Locale;
 }) {
   const item = findCheckoutItem(productId);
   if (!item || !checkoutEnabled()) return null;
-  const buy = enCheckout.buy;
+  // Chinese labels over the English ones (any key not yet translated keeps its English text).
+  const buy = lang === "zh" ? { ...enCheckout.buy, ...zhCheckout.buy } : enCheckout.buy;
   const english = usesEnglishContent(lang);
   const note =
     english

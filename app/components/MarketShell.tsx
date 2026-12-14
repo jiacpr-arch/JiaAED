@@ -72,5 +72,5 @@ export function MarketButton({ href, children, secondary = false, lineCta, produ
 export async function MarketLead({ title, description }: { title?: string; description?: string }) {
   const { common } = await getDictionary();
   const t = common.lead;
-  return <section className="market-lead"><div className="market-container market-lead-inner"><div><p className="market-eyebrow">LET’S GET READY</p><h2>{title ?? t.title}</h2><p>{description ?? t.description}</p></div><div className="market-lead-actions"><MarketButton href="/quote" lineCta="market_lead_quote">{t.quote}</MarketButton><MarketButton href={LINE_OA} lineCta="market_lead_line" secondary>{tpl(t.line, { id: LINE_DISPLAY_ID })}</MarketButton></div></div></section>;
+  return <section className="market-lead"><div className="market-container market-lead-inner"><div><p className="market-eyebrow">{t.eyebrow}</p><h2>{title ?? t.title}</h2><p>{description ?? t.description}</p></div><div className="market-lead-actions"><MarketButton href="/quote" lineCta="market_lead_quote">{t.quote}</MarketButton><MarketButton href={LINE_OA} lineCta="market_lead_line" secondary>{tpl(t.line, { id: LINE_DISPLAY_ID })}</MarketButton></div></div></section>;
 }

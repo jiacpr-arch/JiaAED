@@ -1,4 +1,4 @@
-import { usesEnglishContent } from "@/lib/i18n/pick";
+import { pick } from "@/lib/i18n/pick";
 import { MarketPage, MarketHero, MarketButton } from "@/app/components/MarketShell";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -18,9 +18,12 @@ import { SAFETY_CARE_DEPOSIT } from "@/lib/aed/packages";
 import { rentVsBuy, subscriptionMatrix, subscriptionTiers, tiersWith } from "@/lib/aed/subscription";
 import { RENTAL_PRICES } from "@/lib/aed/rental-prices";
 import { subscriptionFaqCategoriesEn, subscriptionMatrixEn, subscriptionTierEn, rentVsBuyEn } from "@/lib/aed/rental-en";
+import { subscriptionFaqCategoriesZh, subscriptionMatrixZh, subscriptionTierZh, rentVsBuyZh } from "@/lib/aed/rental-zh";
 import { dashboardFeatures, gpsFeatures } from "@/lib/aed/gps";
 import { dashboardFeaturesEn, gpsFeaturesEn } from "@/lib/aed/gps-en";
+import { dashboardFeaturesZh, gpsFeaturesZh } from "@/lib/aed/gps-zh";
 import { CLOUD_DEVICE_SCREENSHOT_ALT_EN, CLOUD_SCREENSHOT_ALT_EN } from "@/lib/aed/monitoring-page-en";
+import { CLOUD_DEVICE_SCREENSHOT_ALT_ZH, CLOUD_SCREENSHOT_ALT_ZH } from "@/lib/aed/monitoring-page-zh";
 import { CLOUD_SCREENSHOT } from "@/lib/aed/monitoring-page";
 import { alternatesFor, robotsFor } from "@/lib/i18n/alternates";
 import { localizePath } from "@/lib/i18n/config";
@@ -58,10 +61,10 @@ export default async function SubscriptionPage() {
   const miniFormDict = dict.quote.mini;
   const L = (path: string) => localizePath(path, lang);
   const thb = (n: number) => money(n, lang);
-  const en = usesEnglishContent(lang);
-  const tiers = subscriptionTiers.map((t) => (en ? { ...t, ...subscriptionTierEn[t.id] } : t));
-  const matrix = en ? subscriptionMatrixEn : subscriptionMatrix;
-  const snapshotDate = en ? formatDate(CLOUD_SNAPSHOT.date, "en") : thaiDate(CLOUD_SNAPSHOT.date, "long");
+  const tierCopy = pick<Record<string, Partial<(typeof subscriptionTiers)[number]>>>({ th: {}, en: subscriptionTierEn, zh: subscriptionTierZh }, lang);
+  const tiers = subscriptionTiers.map((t) => ({ ...t, ...tierCopy[t.id] }));
+  const matrix = pick({ th: subscriptionMatrix, en: subscriptionMatrixEn, zh: subscriptionMatrixZh }, lang);
+  const snapshotDate = lang === "th" ? thaiDate(CLOUD_SNAPSHOT.date, "long") : formatDate(CLOUD_SNAPSHOT.date, lang);
   return (
     <MarketPage>
       <MarketHero eyebrow={d.hero.eyebrow} title={d.hero.title} description={d.hero.description}><MarketButton href="/quote" lineCta="inner_hero_quote">{d.hero.quote}</MarketButton><MarketButton href="/aed" secondary>{d.hero.compare}</MarketButton></MarketHero>
@@ -84,7 +87,7 @@ export default async function SubscriptionPage() {
           <figure className="m-0 rounded-2xl overflow-hidden border border-gray-800 bg-white">
             <Image
               src={CLOUD_DEVICE_SCREENSHOT.src}
-              alt={en ? CLOUD_DEVICE_SCREENSHOT_ALT_EN : CLOUD_DEVICE_SCREENSHOT.alt}
+              alt={pick({ th: CLOUD_DEVICE_SCREENSHOT.alt, en: CLOUD_DEVICE_SCREENSHOT_ALT_EN, zh: CLOUD_DEVICE_SCREENSHOT_ALT_ZH }, lang)}
               width={CLOUD_DEVICE_SCREENSHOT.width}
               height={CLOUD_DEVICE_SCREENSHOT.height}
               className="w-full h-auto"
@@ -119,16 +122,16 @@ export default async function SubscriptionPage() {
 
       {/* GPS */}
       <div className="py-6">
-        <GpsBundleSection features={en ? gpsFeaturesEn : gpsFeatures} copy={d.gps} />
+        <GpsBundleSection features={pick({ th: gpsFeatures, en: gpsFeaturesEn, zh: gpsFeaturesZh }, lang)} copy={d.gps} />
       </div>
 
       {/* Cloud dashboard */}
       <div className="py-6">
         <CloudDashboardSection
-          features={en ? dashboardFeaturesEn : dashboardFeatures}
+          features={pick({ th: dashboardFeatures, en: dashboardFeaturesEn, zh: dashboardFeaturesZh }, lang)}
           copy={d.cloud}
           monitoringHref={L("/aed/monitoring")}
-          shotAlt={en ? CLOUD_SCREENSHOT_ALT_EN : CLOUD_SCREENSHOT.alt}
+          shotAlt={pick({ th: CLOUD_SCREENSHOT.alt, en: CLOUD_SCREENSHOT_ALT_EN, zh: CLOUD_SCREENSHOT_ALT_ZH }, lang)}
           caption={tpl(d.cloud.caption, { date: snapshotDate })}
         />
       </div>
@@ -140,7 +143,7 @@ export default async function SubscriptionPage() {
         />
         <div className="mt-6">
           <RentVsBuyTableLocalized
-            rows={en ? rentVsBuyEn : rentVsBuy}
+            rows={pick({ th: rentVsBuy, en: rentVsBuyEn, zh: rentVsBuyZh }, lang)}
             labels={{ dimension: d.rentVsBuy.colDimension, rent: d.rentVsBuy.colRent, buy: d.rentVsBuy.colBuy, rentShort: d.rentVsBuy.rentLabel, buyShort: d.rentVsBuy.buyLabel }}
           />
         </div>
@@ -173,7 +176,7 @@ export default async function SubscriptionPage() {
       <section className="max-w-3xl mx-auto px-4 py-10">
         <SectionHeading title={d.faqTitle} />
         <div className="mt-6">
-          <FaqAccordion categories={en ? subscriptionFaqCategoriesEn : subscriptionFaqCategories} />
+          <FaqAccordion categories={pick({ th: subscriptionFaqCategories, en: subscriptionFaqCategoriesEn, zh: subscriptionFaqCategoriesZh }, lang)} />
         </div>
       </section>
 

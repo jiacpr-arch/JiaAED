@@ -1,4 +1,3 @@
-import { usesEnglishContent } from "@/lib/i18n/pick";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketButton, MarketHero, MarketLead, MarketPage } from "@/app/components/MarketShell";
@@ -27,20 +26,21 @@ export default async function DocsPage() {
   const lang = await getLocale();
   const dict = await getDictionary();
   const t = dict.misc.docs;
-  const en = usesEnglishContent(lang);
+  // Thai copy comes from the catalogue; other languages read the dictionary.
+  const translated = lang !== "th";
   const L = (path: string) => localizePath(path, lang);
   const reg = PRIMEDIC_REGULATORY;
 
   // Thai titles/descriptions come straight from the catalogue; English ones are in the dictionary (same document ids).
   const copy = (d: DocumentItem): { title: string; description: string } => {
-    if (!en) return { title: d.title, description: d.description };
+    if (!translated) return { title: d.title, description: d.description };
     if (d.id === "fda-yuwell-aed") {
       const it = t.items["fda-yuwell-aed"];
       return {
         title: tpl(it.title, { fda: reg.fda ?? "" }),
         description: tpl(it.description, {
           importer: dict.common.regulatory.importer,
-          validity: reg.fdaValidUntil ? tpl(it.validity, { date: formatDate(reg.fdaValidUntil, "en") }) : "",
+          validity: reg.fdaValidUntil ? tpl(it.validity, { date: formatDate(reg.fdaValidUntil, lang) }) : "",
         }),
       };
     }
@@ -50,7 +50,7 @@ export default async function DocsPage() {
 
   return <MarketPage>
     <MarketHero eyebrow={t.hero.eyebrow} title={t.hero.title} description={t.hero.description} image="/images/primedic-y2-open.jpg"><MarketButton href="#downloads">{t.hero.view}</MarketButton><MarketButton href="/quote" secondary>{t.hero.quote}</MarketButton></MarketHero>
-    <section className="market-section market-section-cream" id="downloads"><div className="market-container"><div className="market-section-head"><div><p className="market-eyebrow">{t.downloads.eyebrow}</p><h2>{t.downloads.title}</h2></div><p>{t.downloads.description}{en ? ` ${t.downloads.thaiNote}` : ""}</p></div><div className="market-doc-list">{currentDocuments.map((d) => { const c = copy(d); return <a className="market-doc" href={d.href} key={d.id} target="_blank" rel="noopener noreferrer" data-doc-download={d.id} data-doc-category={d.category}><b>{c.title}</b><p>{c.description}</p><span>{tpl(t.downloads.meta, { type: d.mime === "application/pdf" ? "PDF" : "DOCX", size: d.sizeLabel })}</span></a>; })}</div></div></section>
+    <section className="market-section market-section-cream" id="downloads"><div className="market-container"><div className="market-section-head"><div><p className="market-eyebrow">{t.downloads.eyebrow}</p><h2>{t.downloads.title}</h2></div><p>{t.downloads.description}{translated ? `${lang === "zh" ? "" : " "}${t.downloads.thaiNote}` : ""}</p></div><div className="market-doc-list">{currentDocuments.map((d) => { const c = copy(d); return <a className="market-doc" href={d.href} key={d.id} target="_blank" rel="noopener noreferrer" data-doc-download={d.id} data-doc-category={d.category}><b>{c.title}</b><p>{c.description}</p><span>{tpl(t.downloads.meta, { type: d.mime === "application/pdf" ? "PDF" : "DOCX", size: d.sizeLabel })}</span></a>; })}</div></div></section>
     <section className="market-section"><div className="market-container market-faq"><div><p className="market-eyebrow">{t.more.eyebrow}</p><h2>{t.more.title}</h2></div><div><p className="market-muted">{t.more.description}</p><div className="market-mini-nav"><Link href={L("/quote")}>{t.more.request}</Link><Link href={L("/aed")}>{t.more.compare}</Link></div></div></div></section>
     <MarketLead title={t.lead.title} description={t.lead.description} />
   </MarketPage>;

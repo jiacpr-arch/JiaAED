@@ -2,6 +2,8 @@
 // the session builders and the tests share it. Thai is the default and its output must stay exactly as it was.
 import { LOCALE_META, contentLocale, localizePath, type Locale } from "@/lib/i18n/config";
 import { parseLang } from "./lead-validation";
+import { packages as enPackages } from "@/lib/i18n/dictionaries/en/packages";
+import { packages as zhPackages } from "@/lib/i18n/dictionaries/zh/packages";
 
 /** Only a literal non-default locale code ("en", "zh") selects that language (same rule as the lead form); everything else is Thai. */
 export const parseCheckoutLang = (v: unknown): Locale => parseLang(v);
@@ -23,9 +25,10 @@ export function langMetadata(lang: Locale): Record<string, string> {
   return { lang };
 }
 
-/** Exact amount for customer copy: Thai "฿53,393" (as thbExact), English "THB 53,393" / "THB 42,798.93". */
+/** Exact amount for customer copy: Thai "฿53,393" (as thbExact), English "THB 53,393" / "THB 42,798.93", Chinese "53,393 泰铢". */
 export function totalLabel(n: number, lang: Locale): string {
   const digits = n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
+  if (lang === "zh") return `${digits} 泰铢`;
   return contentLocale(lang) === "en" ? `THB ${digits}` : `฿${digits}`;
 }
 
@@ -36,15 +39,24 @@ type LineCopy = { name: string; description: string; vat: string; branchLabel: s
 
 /**
  * Customer-visible text on the Stripe page. Thai values are the strings the checkout has always sent.
- * English product names stay as in the catalogue (machine names are already Latin); set names are Thai-only
- * in the data today, so they pass through unchanged until English set names exist.
+ * English product names stay as in the catalogue (machine names are already Latin); English set names pass
+ * the Thai catalogue name through unchanged (kept as it was). Chinese takes the set name from the packages
+ * dictionary (zh, else en), so no Thai reaches a Chinese buyer.
  */
 export function orderLineCopy(
   lang: Locale,
   item: { name: string },
-  bundle: { name: string; parts: { label: string }[] } | null,
+  bundle: { id?: string; name: string; parts: { label: string }[] } | null,
 ): LineCopy {
-  // Chinese uses the English copy until it is translated.
+  if (lang === "zh") {
+    const setName = bundle ? zhSetName(bundle) : "";
+    return {
+      name: bundle ? (setName.endsWith("套装") ? `AED ${setName}` : `AED 套装 — ${setName}`) : `AED ${item.name}`,
+      description: bundle ? "套装价格，不含增值税" : "单台价格，不含增值税",
+      vat: "增值税 7%",
+      branchLabel: "分支机构（用于开具税务发票）",
+    };
+  }
   if (contentLocale(lang) === "en") {
     return {
       name: bundle ? `AED set — ${bundle.name}` : `AED ${item.name}`,
@@ -59,4 +71,13 @@ export function orderLineCopy(
     vat: "ภาษีมูลค่าเพิ่ม 7%",
     branchLabel: "สาขา (สำหรับใบกำกับภาษี)",
   };
+}
+
+type SetId = keyof typeof enPackages.sets.bundles;
+
+/** Chinese set name: zh packages dictionary, then the English one, then the catalogue name. */
+function zhSetName(bundle: { id?: string; name: string }): string {
+  const id = bundle.id as SetId | undefined;
+  if (!id || !(id in enPackages.sets.bundles)) return bundle.name;
+  return zhPackages.sets?.bundles?.[id]?.name || enPackages.sets.bundles[id].name;
 }

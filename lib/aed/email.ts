@@ -5,6 +5,7 @@ const REPLY_TO = process.env.RESEND_REPLY_TO || "sales@jiaaed.com";
 import { LINE_OA } from "@/lib/aed/line";
 import { PRIMEDIC_REGULATORY, regLine } from "./regulatory";
 import { leadAutoReplyEn, orderConfirmationEn, type BuiltMail } from "./email-en";
+import { leadAutoReplyZh, orderConfirmationZh } from "./email-zh";
 import { staffLangNote, staffLangTag } from "./staff-lang";
 import { contentLocale, type Locale } from "@/lib/i18n/config";
 
@@ -29,7 +30,7 @@ function getClient(): Resend | null {
   return new Resend(key);
 }
 
-/** Send a prebuilt (English) customer mail; same error handling as the Thai senders below. */
+/** Send a prebuilt (English/Chinese) customer mail; same error handling as the Thai senders below. */
 async function sendBuilt(client: Resend, to: string, mail: BuiltMail, what: string): Promise<{ ok: boolean; reason?: string }> {
   const res = await client.emails.send({ from: FROM, to: [to], replyTo: REPLY_TO, ...mail });
   if (res.error) {
@@ -43,7 +44,7 @@ export async function sendLeadAutoReply(p: {
   to: string;
   fullName: string | null;
   productName: string | null;
-  /** Language of the page the visitor submitted from; English-content locales (en, zh for now) get the English mail, anything else Thai. */
+  /** Language of the page the visitor submitted from; Chinese gets the Chinese mail, other English-content locales English, anything else Thai. */
   lang?: Locale;
 }): Promise<{ ok: boolean; reason?: string }> {
   const client = getClient();
@@ -54,6 +55,9 @@ export async function sendLeadAutoReply(p: {
   // becomes a phishing relay signed by our domain. Escape it, and fall back to a
   // generic greeting for anything that looks like a URL or domain.
   const safeName = p.fullName && !looksLikeLink(p.fullName) ? p.fullName : null;
+  if (p.lang === "zh") {
+    return sendBuilt(client, p.to, leadAutoReplyZh({ safeName, productName: p.productName }), "resend send");
+  }
   if (p.lang && contentLocale(p.lang) === "en") {
     return sendBuilt(client, p.to, leadAutoReplyEn({ safeName, productName: p.productName }), "resend send");
   }
@@ -217,12 +221,15 @@ export async function sendOrderConfirmation(p: {
   item: string;
   total: string;
   orderRef: string;
-  /** From the Stripe session metadata; English-content locales (en, zh for now) get the English mail, anything else Thai. */
+  /** From the Stripe session metadata; Chinese gets the Chinese mail, other English-content locales English, anything else Thai. */
   lang?: Locale;
 }): Promise<{ ok: boolean; reason?: string }> {
   const client = getClient();
   if (!client) return { ok: false, reason: "RESEND_API_KEY not set" };
   const safeName = p.name && !looksLikeLink(p.name) ? p.name : null;
+  if (p.lang === "zh") {
+    return sendBuilt(client, p.to, orderConfirmationZh({ safeName, item: p.item, total: p.total, orderRef: p.orderRef }), "order confirmation");
+  }
   if (p.lang && contentLocale(p.lang) === "en") {
     return sendBuilt(client, p.to, orderConfirmationEn({ safeName, item: p.item, total: p.total, orderRef: p.orderRef }), "order confirmation");
   }

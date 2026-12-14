@@ -44,6 +44,35 @@ html:lang(zh-Hans) .market {
   font-family: var(--font-noto-sc), var(--font-noto-thai), sans-serif;
 }
 
+/* Chinese line breaking and typography (/zh only; every rule is scoped to :lang(zh-Hans), so Thai/English
+   are untouched). Strict kinsoku keeps closing punctuation off line starts; balanced headings and "pretty"
+   paragraphs avoid one-character orphans such as a lone "忧。" on the last line. */
+html:lang(zh-Hans) body {
+  line-break: strict;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+html:lang(zh-Hans) :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+html:lang(zh-Hans) :is(p, li, summary, dd, figcaption) {
+  text-wrap: pretty;
+}
+/* Wide tracking and uppercase are Latin eyebrow styles; on Han characters they read as gaps. */
+html:lang(zh-Hans) :is(.tracking-wide, .tracking-wider, .tracking-widest, [class*="tracking-["]) {
+  letter-spacing: 0.04em;
+}
+html:lang(zh-Hans) :is(
+    .premium-hero-copy > span:first-child,
+    .premium-space-copy > span,
+    .cookie-consent-label,
+    .rental-story-heading > div:first-child,
+    .premium-section-heading > div:first-child,
+    .premium-scroll-cue
+  ) {
+  letter-spacing: 0.04em;
+}
+
 /* Premium editorial system for the storefront. Business logic and product
    components keep their Tailwind contracts; these styles provide the shared
    visual language and are deliberately scoped to the homepage. */

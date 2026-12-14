@@ -141,7 +141,7 @@ export default async function YuwellY2Landing() {
           <div><p className="market-eyebrow">{t.eyebrow}</p>
             <h1>{t.h1a}<br /><em>{t.h1b}</em></h1>
             <p>{tpl(t.lead, { keyDiff: y2Text.keyDiff })}</p>
-            <div className="market-product-price">{wasPrice != null && <span className="market-was">{p.shared.wasPrice} <WasPriceI18n amount={wasPrice} lang={lang} label={p.shared.wasPrice} /></span>}<strong>{y2Price}</strong><span>{p.shared.exVat}</span></div>
+            <div className="market-product-price">{wasPrice != null && <span className="market-was">{p.shared.wasPrice} <WasPriceI18n amount={wasPrice} lang={lang} label={p.shared.wasPrice} /></span>}<strong style={lang === "zh" ? { whiteSpace: "nowrap" } : undefined}>{y2Price}</strong><span>{p.shared.exVat}</span></div>
             <p>{tpl(t.installment, { priceLabel: installment.priceLabel, months: y2InstallmentTerms.months, deposit: $(y2InstallmentTerms.deposit) })}</p>
             <BuyOnlineButton productId="primedic-y2" className="market-button market-button-primary market-buy" noteClassName="market-buy-note" lang={lang} />
             <div className="market-actions"><MarketButton href={LINE_Y2} lineCta="y2_hero" product="primedic-y2">{t.ctaAsk}</MarketButton><MarketButton href={PHONE_HREF} secondary>{tpl(t.call, { phone: PHONE_DISPLAY })}</MarketButton></div>

@@ -69,21 +69,50 @@ describe("sendOrderConfirmation", () => {
   });
 });
 
-describe("Chinese visitors get the English customer mails (until a Chinese template exists)", () => {
-  it("lead auto-reply", async () => {
-    await sendLeadAutoReply({ to: "a@b.co", fullName: "Alex", productName: "HeartSave Y2", lang: "en" });
-    const en = sent();
-    send.mockClear();
-    await sendLeadAutoReply({ to: "a@b.co", fullName: "Alex", productName: "HeartSave Y2", lang: "zh" });
-    expect(sent()).toEqual(en);
+describe("Chinese customer mails", () => {
+  const noThai = (m: { subject: string; html: string; text: string }) => expect(`${m.subject}${m.html}${m.text}`).not.toMatch(/[฀-๿]/);
+
+  it("lead auto-reply is pinned and fully Chinese", async () => {
+    await sendLeadAutoReply({ to: "a@b.co", fullName: "张伟", productName: "HeartSave Y2", lang: "zh" });
+    const m = sent();
+    expect(m).toMatchSnapshot();
+    expect(m.html).toContain('<html lang="zh-Hans">');
+    expect(m.html).toContain("尊敬的张伟，您好");
+    expect(m.subject).toMatch(/^JiaAED — /);
+    noThai(m);
   });
 
-  it("order confirmation", async () => {
+  it("lead auto-reply generic greeting is pinned and never echoes a link-looking name", async () => {
+    await sendLeadAutoReply({ to: "a@b.co", fullName: "evil.com", productName: null, lang: "zh" });
+    const m = sent();
+    expect(m).toMatchSnapshot();
+    expect(m.html).not.toContain("evil.com");
+    expect(m.html).toContain("尊敬的客户，您好");
+    expect(m.html).toContain("鱼跃（Yuwell）");
+    noThai(m);
+  });
+
+  it("lead auto-reply escapes markup in the name", async () => {
+    await sendLeadAutoReply({ to: "a@b.co", fullName: "<b>王</b>", productName: null, lang: "zh" });
+    expect(sent().html).not.toContain("<b>王</b>");
+  });
+
+  it("order confirmation is pinned and fully Chinese (apart from the data passed in)", async () => {
+    await sendOrderConfirmation({ to: "a@b.co", name: "张伟", item: "HeartSave Y2", total: "53,393 泰铢", orderRef: "ABCDE12345", lang: "zh" });
+    const m = sent();
+    expect(m).toMatchSnapshot();
+    expect(m.html).toContain('<html lang="zh-Hans">');
+    expect(m.html).toContain("53,393 泰铢");
+    expect(m.text).toContain("参考编号：ABCDE12345");
+    noThai(m);
+  });
+
+  it("differs from the English mail", async () => {
     const p = { to: "a@b.co", name: "Alex", item: "HeartSave Y2", total: "THB 53,393", orderRef: "ABCDE12345" };
     await sendOrderConfirmation({ ...p, lang: "en" });
     const en = sent();
     send.mockClear();
     await sendOrderConfirmation({ ...p, lang: "zh" });
-    expect(sent()).toEqual(en);
+    expect(sent().subject).not.toBe(en.subject);
   });
 });

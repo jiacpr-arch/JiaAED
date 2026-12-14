@@ -54,6 +54,8 @@ export const home = {
     compareAll: "เทียบทุกรุ่น ↗",
     priceNote: "ราคาเริ่มต้น ex VAT ขึ้นอยู่กับชุดอุปกรณ์และเงื่อนไขจัดซื้อ",
     specsLink: "ดูตารางเทียบรุ่นและสเปก ↗",
+    // Small label above each buy card's name (kept in English on the Thai page as a design accent).
+    kickers: { "primedic-y2": "RECOMMENDED", "primedic-y0": "ESSENTIAL", "yuwell-gps": "MULTI-SITE" } as Record<string, string>,
     fits: {
       "primedic-y0": "เหมาะกับออฟฟิศ ร้านค้า และพื้นที่ส่วนกลาง — รุ่นกึ่งอัตโนมัติ มีเสียงนำทาง",
       "yuwell-gps": "เหมาะกับองค์กรหลายสาขาที่ต้องการติดตามตำแหน่งและสถานะเครื่องผ่านระบบออนไลน์",

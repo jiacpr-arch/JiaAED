@@ -109,7 +109,7 @@ export default async function ComparePage() {
                 <tr>
                   <th>{t.table.head}</th>
                   <th>HeartSave Y0</th>
-                  <th style={{ opacity: 0.5 }}>HeartSave Y8 ({p.shared.y8Status})</th>
+                  <th style={{ opacity: 0.5 }}>{lang === "zh" ? <>HeartSave Y8（{p.shared.y8Status}）</> : <>HeartSave Y8 ({p.shared.y8Status})</>}</th>
                   <th>{t.table.y2Head}</th>
                   <th>HeartSave Y8 GPS</th>
                 </tr>

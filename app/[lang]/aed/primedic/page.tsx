@@ -96,7 +96,7 @@ export default async function PrimedicPage() {
               ).map((m) => (
                 <li key={m.model} className="flex items-start gap-3 rounded-xl border border-gray-800 bg-gray-900 px-4 py-3">
                   <span className="flex-shrink-0 font-black text-yellow-400 w-20">{m.model}</span>
-                  <span className="flex-shrink-0 font-bold text-white w-20">{m.price}</span>
+                  <span className={`flex-shrink-0 font-bold text-white ${lang === "zh" ? "w-28 whitespace-nowrap" : "w-20"}`}>{m.price}</span>
                   <span className="text-sm text-gray-300">
                     {m.diff}
                     {m.href && (
