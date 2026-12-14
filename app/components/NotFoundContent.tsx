@@ -4,7 +4,7 @@ import { LINE_OA, LINE_DISPLAY_ID } from "@/lib/aed/line";
 
 // Branded 404 — before this, dead links landed on Next's bare white default
 // with no nav and no way back into the site.
-export default function NotFound() {
+export function NotFoundContent() {
   return (
     <MarketPage>
       <div className="market-content">

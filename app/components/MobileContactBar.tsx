@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { LINE_OA, LINE_DISPLAY_ID } from "@/lib/aed/line";
 import { PHONE_HREF } from "@/lib/aed/contact";
+import { stripLocale } from "@/lib/i18n/config";
 
 /**
  * Mobile-only sticky bottom bar: LINE (primary) + phone, one tap away on every
@@ -20,7 +21,7 @@ const QUOTE_CTA_PATHS: Record<string, string> = { "/aed/gps-rental": "#quote" };
 
 export function MobileContactBar() {
   const [shown, setShown] = useState(false);
-  const quoteHref = QUOTE_CTA_PATHS[usePathname() ?? ""];
+  const quoteHref = QUOTE_CTA_PATHS[stripLocale(usePathname() ?? "")];
 
   useEffect(() => {
     const update = () => setShown(window.scrollY > window.innerHeight * 0.6);

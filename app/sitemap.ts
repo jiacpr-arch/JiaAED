@@ -3,6 +3,7 @@ import { articles } from "@/lib/aed/articles";
 import { PRIMEDIC_REGULATORY } from "@/lib/aed/regulatory";
 import { MONITORING_PATH } from "@/lib/aed/monitoring-page";
 import { GPS_RENTAL_PATH } from "@/lib/aed/gps-rental-page";
+import { EN_PUBLISHED, localizePath } from "@/lib/i18n/config";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://jiaaed.com";
 
@@ -141,5 +142,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
-  return [...sectionEntries, ...docsEntry, ...articleEntries];
+  const entries = [...sectionEntries, ...docsEntry, ...articleEntries];
+  // hreflang alternates only once English is published (see EN_PUBLISHED);
+  // /en URLs are never listed as separate entries until then.
+  if (!EN_PUBLISHED) return entries;
+  return entries.map((e) => {
+    const path = e.url.slice(SITE.length) || "/";
+    return { ...e, alternates: { languages: { th: e.url, en: `${SITE}${localizePath(path, "en")}` } } };
+  });
 }

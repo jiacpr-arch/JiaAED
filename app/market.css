@@ -103,3 +103,5 @@
 .market-free{color:#2f7d4c;font-size:11px}
 .market-buy-block{width:100%;justify-content:center;margin-top:6px}
 .market-buy-note-dark{font-size:11px;color:#68776d;margin:6px 0 12px;text-align:center}
+.market-lang{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;white-space:nowrap;color:#e8eee8}.market-lang i{font-style:normal;color:#78867c}.market-lang a{color:#9faaa0}.market-lang a:hover{color:#ff9c83}.market-lang b{color:#fff}
+@media(max-width:700px){.market-lang{margin-left:12px;font-size:11px}}
