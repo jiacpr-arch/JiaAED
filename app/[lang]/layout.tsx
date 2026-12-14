@@ -43,7 +43,11 @@ export function generateStaticParams() {
 
 // Thai (the default, unprefixed) metadata is byte-identical to the previous
 // static `metadata` export; English gets equivalents from its dictionary.
-export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
+// Explicit prop types: CI runs `tsc` before `next build`, so the generated
+// global LayoutProps helper does not exist yet there.
+type LangParams = { params: Promise<{ lang: string }> };
+
+export async function generateMetadata({ params }: LangParams): Promise<Metadata> {
   const lang = await resolveLang(params);
   const t = (await getDictionaryFor(lang)).meta;
   const url = lang === "en" ? `${SITE_URL}/en` : SITE_URL;
@@ -93,7 +97,10 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
 // fab:false — the footer's "ตั้งค่าคุกกี้" reopens settings; no extra floating button.
 const JIA_CONSENT_CONFIG = `window.JIA_CONSENT={color:'#eb624b',onColor:'#ffffff',simple:true,compact:true,fab:false,bannerBottom:84,policyUrl:'/privacy',compactText:'ใช้คุกกี้เพื่อพัฒนาบริการ JIA AED'};`;
 
-export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
+export default async function RootLayout({
+  children,
+  params,
+}: LangParams & { children: React.ReactNode }) {
   const lang = await resolveLang(params);
   return (
     <html lang={lang}>
