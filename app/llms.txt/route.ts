@@ -14,6 +14,8 @@ import { acquisitionPackages, SAFETY_CARE_DEPOSIT } from "@/lib/aed/packages";
 import { rentalKnowledgeBlock } from "@/lib/aed/rental";
 import { subscriptionTiers } from "@/lib/aed/subscription";
 import { articles } from "@/lib/aed/articles";
+import { articlesEn } from "@/lib/aed/articles-en";
+import { EN_PUBLISHED, localizePath } from "@/lib/i18n/config";
 import { faqs } from "@/lib/aed/faqs";
 import {
   PRIMEDIC_REGULATORY,
@@ -40,6 +42,21 @@ const PAGES: { path: string; label: string; note: string }[] = [
   { path: "/docs", label: "เอกสารดาวน์โหลด", note: "สเปกชีต ใบเสนอราคา เอกสารจัดซื้อ" },
   { path: "/about", label: "เกี่ยวกับเรา", note: "ข้อมูลบริษัท เจี่ยรักษา" },
   { path: "/quote", label: "ขอใบเสนอราคา", note: "ฟอร์มขอใบเสนอราคา ตอบกลับไว" },
+];
+
+// English pages (listed only once EN_PUBLISHED is true). Paths are the Thai ones; links are localised below.
+const PAGES_EN: { path: string; label: string; note: string }[] = [
+  { path: "/", label: "Home", note: "Overview of products, prices and FAQ" },
+  { path: "/aed/yuwell-y2", label: "Yuwell HeartSave Y2 AED", note: "Recommended model, colour EKG display" },
+  { path: "/aed/primedic", label: "Yuwell / PRIMEDIC HeartSave line-up", note: "Compare Y0 / Y8 / Y2 / GPS" },
+  { path: "/aed/packages", label: "Packages", note: "3 ways to get an AED: buy, rent-to-own, managed rental" },
+  { path: "/aed/rental", label: "AED rental and rent-to-own", note: "Daily, monthly, yearly, and 18-month instalments" },
+  { path: "/aed/subscription", label: "Managed all-inclusive rental (care plans)", note: "STANDARD / PRO / ELITE plans" },
+  { path: "/training", label: "CPR & AED training", note: "On-site courses by a BLS Instructor team" },
+  { path: "/articles", label: "Knowledge articles", note: "What an AED is, how to use it, the law and more" },
+  { path: "/docs", label: "Downloadable documents", note: "Specification sheets and procurement documents (files are in Thai)" },
+  { path: "/about", label: "About us", note: "Company information for Jia Raksa" },
+  { path: "/quote", label: "Request a quotation", note: "Quotation request form, quick reply" },
 ];
 
 export function GET() {
@@ -106,6 +123,18 @@ export function GET() {
         `- [${a.title}](${SITE}/articles/${a.slug}): ${a.description} (${a.publishedAt})`,
     )
     .join("\n");
+
+  // English section: appended only when English is published, so today's output is unchanged.
+  const englishSection = EN_PUBLISHED
+    ? `\n## English (convenience translation — the Thai pages prevail)\n\n${PAGES_EN.map(
+        (p) => `- [${p.label}](${SITE}${localizePath(p.path, "en")}): ${p.note}`,
+      ).join("\n")}\n\n### English articles\n\n${articlesEn
+        .map(
+          (a) =>
+            `- [${a.title}](${SITE}${localizePath(`/articles/${a.slug}`, "en")}): ${a.description} (${a.publishedAt})`,
+        )
+        .join("\n")}\n`
+    : "";
 
   const body = `# JiaAED — เจี่ยรักษา
 
@@ -186,7 +215,7 @@ ${faqBlock}
 ## Articles
 
 ${articleList}
-
+${englishSection}
 ## How to buy
 
 1. ทักเข้า LINE Official Account ${LINE_OA_ID} (${LINE_OA}) — AI ตอบ 24 ชั่วโมง ออกใบเสนอราคาทันที

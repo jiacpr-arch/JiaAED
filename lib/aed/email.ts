@@ -4,6 +4,7 @@ const FROM = process.env.RESEND_FROM_EMAIL || "JiaAED <noreply@jiaaed.com>";
 const REPLY_TO = process.env.RESEND_REPLY_TO || "sales@jiaaed.com";
 import { LINE_OA } from "@/lib/aed/line";
 import { PRIMEDIC_REGULATORY, regLine } from "./regulatory";
+import { leadAutoReplyEn, orderConfirmationEn, type BuiltMail } from "./email-en";
 
 export function escapeHtml(s: string): string {
   return s
@@ -26,10 +27,22 @@ function getClient(): Resend | null {
   return new Resend(key);
 }
 
+/** Send a prebuilt (English) customer mail; same error handling as the Thai senders below. */
+async function sendBuilt(client: Resend, to: string, mail: BuiltMail, what: string): Promise<{ ok: boolean; reason?: string }> {
+  const res = await client.emails.send({ from: FROM, to: [to], replyTo: REPLY_TO, ...mail });
+  if (res.error) {
+    console.error(`[AED] ${what} failed:`, res.error);
+    return { ok: false, reason: String(res.error.message || res.error) };
+  }
+  return { ok: true };
+}
+
 export async function sendLeadAutoReply(p: {
   to: string;
   fullName: string | null;
   productName: string | null;
+  /** Language of the page the visitor submitted from; anything but "en" gets the Thai mail. */
+  lang?: "th" | "en";
 }): Promise<{ ok: boolean; reason?: string }> {
   const client = getClient();
   if (!client) return { ok: false, reason: "RESEND_API_KEY not set" };
@@ -39,6 +52,9 @@ export async function sendLeadAutoReply(p: {
   // becomes a phishing relay signed by our domain. Escape it, and fall back to a
   // generic greeting for anything that looks like a URL or domain.
   const safeName = p.fullName && !looksLikeLink(p.fullName) ? p.fullName : null;
+  if (p.lang === "en") {
+    return sendBuilt(client, p.to, leadAutoReplyEn({ safeName, productName: p.productName }), "resend send");
+  }
   const greeting = safeName ? `คุณ${safeName}` : "ลูกค้า";
   const product = p.productName ? `รุ่น ${p.productName}` : "AED Yuwell / PRIMEDIC HeartSave";
 
@@ -106,6 +122,7 @@ export async function sendLeadOwnerNotification(p: {
   message: string | null;
   adSource: string;
   pageUrl: string | null;
+  lang?: "th" | "en";
 }): Promise<{ ok: boolean; reason?: string }> {
   const client = getClient();
   if (!client) return { ok: false, reason: "RESEND_API_KEY not set" };
@@ -121,6 +138,7 @@ export async function sendLeadOwnerNotification(p: {
     ["รุ่นที่สนใจ", p.productName],
     ["จำนวนเครื่อง", p.unitCount],
     ["ข้อความ", p.message],
+    ["ภาษา", p.lang === "en" ? "🌐 EN — ตอบเป็นภาษาอังกฤษ" : null],
     ["ฟอร์ม", p.source],
     ["ที่มา", p.adSource],
     ["หน้าเว็บ", p.pageUrl],
@@ -130,7 +148,7 @@ export async function sendLeadOwnerNotification(p: {
   const filled = rows.filter((r): r is [string, string] => !!r[1]);
 
   const who = p.company || p.fullName || p.phone || p.email || "ลูกค้า";
-  const subject = `🎯 Lead ใหม่ (${p.source}) — ${who}`;
+  const subject = `🎯 Lead ใหม่ (${p.source}) — ${who}${p.lang === "en" ? " · 🌐 EN" : ""}`;
   const html = `<!DOCTYPE html>
 <html lang="th">
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width:560px; margin:0 auto; padding:24px; color:#1a1a1a;">
@@ -197,10 +215,15 @@ export async function sendOrderConfirmation(p: {
   item: string;
   total: string;
   orderRef: string;
+  /** From the Stripe session metadata; anything but "en" gets the Thai mail. */
+  lang?: "th" | "en";
 }): Promise<{ ok: boolean; reason?: string }> {
   const client = getClient();
   if (!client) return { ok: false, reason: "RESEND_API_KEY not set" };
   const safeName = p.name && !looksLikeLink(p.name) ? p.name : null;
+  if (p.lang === "en") {
+    return sendBuilt(client, p.to, orderConfirmationEn({ safeName, item: p.item, total: p.total, orderRef: p.orderRef }), "order confirmation");
+  }
   const greeting = safeName ? `คุณ${safeName}` : "ลูกค้า";
   const steps = [
     "ทีมงานโทรยืนยันคำสั่งซื้อและนัดวันส่ง/ติดตั้งภายใน 1 วันทำการ",

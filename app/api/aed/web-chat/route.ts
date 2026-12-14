@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
-import { WEB_CHAT_SYSTEM_PROMPT } from "@/lib/aed/web-chat-prompt";
+import { webChatSystemBlocks } from "@/lib/aed/web-chat-prompt";
+import { parseLang } from "@/lib/aed/lead-validation";
 import { countWebChatInbound, logWebChatMessage, parseSessionId } from "@/lib/aed/web-chat-log";
 import { DAY, MINUTE, overLimit } from "@/lib/aed/rate-limit";
 import { sanitizeChatHistory } from "@/lib/aed/web-chat-guard";
@@ -89,6 +90,8 @@ type Body = {
   messages?: unknown;
   /** Random per-browser UUID from WebChat.tsx; keys the transcript in the DB. */
   sessionId?: unknown;
+  /** "en" from the /en site; anything else is Thai. */
+  lang?: unknown;
 };
 
 
@@ -171,13 +174,7 @@ export async function POST(req: Request) {
     const res = await client.messages.create({
       model: MODEL,
       max_tokens: 600,
-      system: [
-        {
-          type: "text",
-          text: WEB_CHAT_SYSTEM_PROMPT,
-          cache_control: { type: "ephemeral" },
-        },
-      ],
+      system: webChatSystemBlocks(parseLang(body.lang)),
       messages,
     });
 

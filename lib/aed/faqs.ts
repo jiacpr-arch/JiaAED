@@ -5,6 +5,8 @@ import { TRAINING_POLICY } from "./promotion";
 import { subscriptionMatrix, subscriptionTiers } from "./subscription";
 import { RENT_TO_OWN_OWNERSHIP_NOTE } from "./packages";
 import { PRIMEDIC_REGULATORY, adLicensesLine, fdaLine } from "./regulatory";
+import { faqsEn } from "./faqs-en";
+import type { Locale } from "@/lib/i18n/config";
 
 export type FAQ = {
   question: string;
@@ -104,6 +106,11 @@ export const faqs: FAQ[] = [
       "ควรติดตั้งในสถานที่ที่มีคนชุมนุม เช่น สำนักงาน โรงเรียน โรงงาน ห้างสรรพสินค้า ฟิตเนส สนามกีฬา หมู่บ้าน คอนโด สถานที่ราชการ และโรงพยาบาล โดยติดในจุดที่หยิบใช้ได้ภายใน 3 นาที — ทีมเจี่ยรักษาให้คำแนะนำการเลือกตำแหน่งติดตั้งฟรี",
   },
 ];
+
+/** The general FAQ in the page language (Thai default; English lives in ./faqs-en.ts). */
+export function getFaqs(lang: Locale = "th"): FAQ[] {
+  return lang === "en" ? faqsEn : faqs;
+}
 
 // ─── Categorized FAQ (packages / subscription pages) ──────────────────────────
 // The flat `faqs` export above stays unchanged (homepage + StructuredData depend

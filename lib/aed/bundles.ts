@@ -8,7 +8,13 @@ import { primedicModels, type PrimedicModelId } from "./primedic";
 import { accessories } from "./products";
 import { AED_PRODUCTS } from "./pricing";
 
-export type BundlePart = { label: string; price: number | null }; // null = free extra
+// `ref` says what the part is, so the page can word it in the visitor's language (label stays the Thai text).
+export type BundlePartRef =
+  | { type: "machine"; model: PrimedicModelId }
+  | { type: "accessory"; id: string }
+  | { type: "online"; seats: number }
+  | { type: "sign" };
+export type BundlePart = { label: string; price: number | null; ref: BundlePartRef }; // price null = free extra
 export type Bundle = {
   id: "set-y0-start" | "set-y2-ready" | "set-y2-org";
   name: string;
@@ -26,10 +32,18 @@ const model = (id: PrimedicModelId) => primedicModels.find((m) => m.id === id)!;
 const acc = (id: string) => {
   const a = accessories.find((x) => x.id === id);
   if (!a || a.price == null) throw new Error(`accessory ${id} has no price`);
-  return { label: a.name, price: a.price };
+  return { label: a.name, price: a.price, ref: { type: "accessory", id } as BundlePartRef };
 };
-const machine = (id: PrimedicModelId) => ({ label: `เครื่อง AED ${model(id).name} (แผ่น + แบตเตอรี่)`, price: model(id).price });
-const onlineSeats = (n: number) => ({ label: `คอร์ส CPR & AED ออนไลน์ ${n} คน (cpr.morroo.com)`, price: null });
+const machine = (id: PrimedicModelId) => ({
+  label: `เครื่อง AED ${model(id).name} (แผ่น + แบตเตอรี่)`,
+  price: model(id).price as number | null,
+  ref: { type: "machine", model: id } as BundlePartRef,
+});
+const onlineSeats = (n: number) => ({
+  label: `คอร์ส CPR & AED ออนไลน์ ${n} คน (cpr.morroo.com)`,
+  price: null as number | null,
+  ref: { type: "online", seats: n } as BundlePartRef,
+});
 
 export const bundles: Bundle[] = [
   {
@@ -68,7 +82,7 @@ export const bundles: Bundle[] = [
       acc("cabinet-wall"),
       acc("training-course"),
       onlineSeats(30),
-      { label: "ป้ายบอกจุดติดตั้ง AED", price: null },
+      { label: "ป้ายบอกจุดติดตั้ง AED", price: null, ref: { type: "sign" } },
     ],
     bestFor: "โรงงาน · บริษัท · หน่วยงาน ที่ต้องให้พนักงานใช้เป็นจริง",
     note: "อบรมถึงที่ในกรุงเทพฯ และปริมณฑล · ต่างจังหวัดคิดค่าเดินทางเพิ่ม",

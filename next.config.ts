@@ -17,6 +17,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Scope file tracing to this project only (prevents crawling parent dirs)
   outputFileTracingRoot: path.join(__dirname),
+  // app/global-not-found.tsx renders unmatched URLs: the root layout sits under
+  // app/[lang], so there is no single layout to compose a 404 from.
+  experimental: { globalNotFound: true },
   async headers() {
     return [
       {
@@ -27,7 +30,7 @@ const nextConfig: NextConfig = {
         // /aed/yuwell-y2 is embedded via <iframe> on www.jia1669.com — scope
         // frame-ancestors to that origin instead of the site-wide
         // clickjacking protection below.
-        source: "/aed/yuwell-y2",
+        source: "/:lang(en)?/aed/yuwell-y2",
         headers: [
           {
             key: "Content-Security-Policy",
@@ -39,7 +42,7 @@ const nextConfig: NextConfig = {
         // /embed/* is intentionally frameable by any site (it sets its own
         // CSP frame-ancestors *) and /aed/yuwell-y2 is scoped above, so
         // clickjacking protection applies to everything else.
-        source: "/((?!embed/|aed/yuwell-y2$).*)",
+        source: "/((?!embed/|aed/yuwell-y2$|en/aed/yuwell-y2$).*)",
         headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }],
       },
     ];

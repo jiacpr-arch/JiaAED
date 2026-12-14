@@ -7,6 +7,10 @@ import { fireLeadConversions } from "@/lib/aed/lead-conversions-client";
 import { hasMarketingConsent } from "@/lib/aed/consent";
 import { readGaClientId } from "@/lib/aed/ga4";
 import { LINE_OA, LINE_DISPLAY_ID } from "@/lib/aed/line";
+import { localeFromPathname } from "@/lib/i18n/config";
+import { tpl } from "@/lib/i18n/format";
+import type { Dictionary } from "@/lib/i18n/dictionaries/th";
+import { LocaleLink } from "./LocaleLink";
 
 type State = "idle" | "submitting" | "success" | "error";
 
@@ -61,16 +65,19 @@ const THEMES = {
 } as const;
 
 export function MiniLeadForm({
+  t: dict,
   variant = "mini",
-  title = "📞 ฝากเบอร์ ทีมงานโทรกลับ",
-  subtitle = "ใช้เวลา 5 วินาที · ตอบใน 24 ชั่วโมง",
+  title = dict.title,
+  subtitle = dict.subtitle,
   theme = "dark",
   source,
   productId,
   askCompany = false,
   messageTag,
-  submitLabel = "📨 ส่ง",
+  submitLabel = dict.submit,
 }: {
+  // Dictionary slice from the server parent: `t={dict.quote.mini}`.
+  t: Dictionary["quote"]["mini"];
   variant?: string;
   title?: string;
   subtitle?: string;
@@ -84,7 +91,7 @@ export function MiniLeadForm({
   // Prefixed to aed_leads.message so the team sees what was asked for.
   messageTag?: string;
   submitLabel?: string;
-} = {}) {
+}) {
   const t = THEMES[theme];
   const [state, setState] = useState<State>("idle");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -140,6 +147,7 @@ export function MiniLeadForm({
         gclid,
         utm,
         pageUrl: window.location.href,
+        lang: localeFromPathname(window.location.pathname),
       });
       try {
         navigator.sendBeacon(
@@ -182,7 +190,7 @@ export function MiniLeadForm({
     const company = String(fd.get("company") || "").trim();
 
     if (!phone) {
-      setErrorMsg("กรุณากรอกเบอร์โทร");
+      setErrorMsg(dict.errPhone);
       setState("error");
       return;
     }
@@ -193,6 +201,7 @@ export function MiniLeadForm({
     const { gclid, utm } = readTracking();
     const fb = readFbTracking();
     const eventId = newEventId();
+    const lang = localeFromPathname(window.location.pathname);
 
     try {
       const res = await fetch("/api/aed/lead", {
@@ -212,6 +221,7 @@ export function MiniLeadForm({
           fbp: fb.fbp,
           eventId,
           pageUrl: typeof window !== "undefined" ? window.location.href : null,
+          lang,
           hp,
           // Lets the server skip Meta CAPI / Google enhanced matching without consent.
           marketingConsent: hasMarketingConsent(),
@@ -229,11 +239,12 @@ export function MiniLeadForm({
         const errCode = json.error ?? "unknown";
         trackEvent("lead_form_error", { variant, error: errCode });
         const msgs: Record<string, string> = {
-          invalid_phone: "เบอร์โทรไม่ถูกต้อง กรุณาใส่เบอร์ 10 หลัก เช่น 0812345678",
-          missing_contact: "กรุณากรอกเบอร์โทร",
-          store_failed: "ส่งไม่สำเร็จ กรุณาลองอีกครั้ง",
+          invalid_phone: dict.errInvalidPhone,
+          missing_contact: dict.errPhone,
+          store_failed: dict.errStore,
         };
-        setErrorMsg(msgs[errCode] ?? json.message ?? "ส่งไม่สำเร็จ ลองใหม่หรือทักทาง LINE");
+        // The API's own messages are Thai, so English visitors get the dictionary text instead.
+        setErrorMsg(msgs[errCode] ?? (lang === "th" ? json.message : undefined) ?? dict.errDefault);
         setState("error");
         return;
       }
@@ -253,7 +264,7 @@ export function MiniLeadForm({
       form.reset();
     } catch (err) {
       console.error("[mini lead form] failed:", err);
-      setErrorMsg("เครือข่ายขัดข้อง ลองใหม่อีกครั้ง");
+      setErrorMsg(dict.errNetwork);
       setState("error");
     }
   }
@@ -261,7 +272,7 @@ export function MiniLeadForm({
   if (state === "success") {
     return (
       <div className={`rounded-2xl border px-5 py-4 text-center ${t.success}`}>
-        <p className={`font-semibold ${t.successText}`}>✅ ได้รับเบอร์แล้ว — ทีมงานจะโทรกลับภายใน 24 ชม.</p>
+        <p className={`font-semibold ${t.successText}`}>{dict.success}</p>
       </div>
     );
   }
@@ -285,17 +296,17 @@ export function MiniLeadForm({
       {askCompany && (
         <input
           name="company"
-          placeholder="ชื่อหน่วยงาน / องค์กร"
+          placeholder={dict.company}
           autoComplete="organization"
-          aria-label="ชื่อหน่วยงาน / องค์กร"
+          aria-label={dict.company}
           className={`mb-2 w-full rounded-xl border px-4 py-3 focus:outline-none ${t.input}`}
         />
       )}
       <div className="flex flex-col sm:flex-row gap-2">
         <input
           name="fullName"
-          aria-label="ชื่อ"
-          placeholder="ชื่อ (ไม่บังคับ)"
+          aria-label={dict.nameAria}
+          placeholder={dict.namePlaceholder}
           autoComplete="name"
           className={`min-w-0 flex-1 rounded-xl border px-4 py-3 focus:outline-none ${t.input}`}
         />
@@ -304,8 +315,8 @@ export function MiniLeadForm({
           type="tel"
           inputMode="tel"
           required
-          placeholder="เบอร์โทร *"
-          aria-label="เบอร์โทร"
+          placeholder={dict.phonePlaceholder}
+          aria-label={dict.phoneAria}
           autoComplete="tel"
           className={`min-w-0 flex-1 rounded-xl border px-4 py-3 focus:outline-none ${t.input}`}
         />
@@ -314,7 +325,7 @@ export function MiniLeadForm({
           disabled={state === "submitting"}
           className={`shrink-0 whitespace-nowrap font-bold px-6 py-3 rounded-xl transition-colors disabled:opacity-60 ${t.submit}`}
         >
-          {state === "submitting" ? "กำลังส่ง…" : submitLabel}
+          {state === "submitting" ? dict.submitting : submitLabel}
         </button>
       </div>
       {state === "error" && errorMsg && (
@@ -327,7 +338,7 @@ export function MiniLeadForm({
           signal (data-line-cta), and it beats a bounce. */}
       <div className="mt-4 flex items-center gap-3" aria-hidden="true">
         <span className={`h-px flex-1 ${t.divider}`} />
-        <span className={`text-[11px] ${t.footer}`}>หรือ</span>
+        <span className={`text-[11px] ${t.footer}`}>{dict.or}</span>
         <span className={`h-px flex-1 ${t.divider}`} />
       </div>
       <a
@@ -337,12 +348,12 @@ export function MiniLeadForm({
         data-line-cta={`${variant}_form_alt`}
         className="mt-2 flex items-center justify-center gap-1.5 rounded-xl bg-[#06C755] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#05a847]"
       >
-        💬 ทัก LINE {LINE_DISPLAY_ID} — ตอบทันที
+        {tpl(dict.line, { id: LINE_DISPLAY_ID })}
       </a>
 
       <p className={`text-[11px] mt-3 text-center ${t.footer}`}>
-        ใช้ข้อมูลเพื่อติดต่อเรื่อง AED เท่านั้น ·{" "}
-        <a href="/privacy" className={`underline ${t.footerLink}`}>นโยบายความเป็นส่วนตัว</a>
+        {dict.footer}{" "}
+        <LocaleLink href="/privacy" className={`underline ${t.footerLink}`}>{dict.privacy}</LocaleLink>
       </p>
     </form>
   );

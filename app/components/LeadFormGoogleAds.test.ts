@@ -2,6 +2,7 @@ import type { FormEvent, ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MiniLeadForm } from "./MiniLeadForm";
 import { QuoteForm } from "./QuoteForm";
+import th from "@/lib/i18n/dictionaries/th";
 
 // Exercise the real submit handlers without a DOM or any provider/network calls.
 vi.mock("react", async (importOriginal) => ({
@@ -52,8 +53,8 @@ function submit(render: () => ReactElement) {
 }
 
 describe.each([
-  ["MiniLeadForm", () => MiniLeadForm()],
-  ["QuoteForm", () => QuoteForm({})],
+  ["MiniLeadForm", () => MiniLeadForm({ t: th.quote.mini })],
+  ["QuoteForm", () => QuoteForm({ t: th.quote.form })],
 ] as const)("%s Google Ads form conversion", (_name, render) => {
   it("waits for successful persistence, then sends the verified zero-value action once", async () => {
     let resolve!: (response: unknown) => void;

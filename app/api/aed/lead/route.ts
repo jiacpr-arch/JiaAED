@@ -11,6 +11,8 @@ import {
   hashIp,
   isValidPhone,
   isValidEmail,
+  isMissingLangColumn,
+  parseLang,
   VALID_PRODUCT_IDS,
 } from "@/lib/aed/lead-validation";
 import {
@@ -60,6 +62,8 @@ type LeadBody = {
   fbp?: string;
   eventId?: string;
   pageUrl?: string;
+  /** Language of the page the form was on: "th" (default) or "en". */
+  lang?: string;
   hp?: string;
   /** True only when the visitor accepted the cookie banner (lib/aed/consent.ts). */
   marketingConsent?: boolean;
@@ -99,6 +103,7 @@ export async function POST(req: Request) {
   const eventId = clean(body.eventId, 64);
   const pageUrl = clean(body.pageUrl, 500);
   const source = clean(body.source, 30) || "lead_form";
+  const lang = parseLang(body.lang);
   // PDPA: without consent the lead is stored and the team is notified as
   // usual, but nothing about this visitor is handed to Google or Meta.
   const marketingConsent = body.marketingConsent === true;
@@ -159,9 +164,7 @@ export async function POST(req: Request) {
   }
 
   const supabase = createAdminClient();
-  const { data, error } = await supabase
-    .from("aed_leads")
-    .insert({
+  const leadRow = {
       source,
       full_name: fullName,
       phone,
@@ -184,11 +187,19 @@ export async function POST(req: Request) {
       ga_client_id: gaClientId,
       fbc: marketingConsent ? fbc : null,
       fbp: marketingConsent ? fbp : null,
-    })
-    .select("id")
-    .single();
+      lang,
+    };
+  let { data, error } = await supabase.from("aed_leads").insert(leadRow).select("id").single();
+  if (isMissingLangColumn(error)) {
+    // supabase/aed_leads_lang.sql hasn't been run yet: store the lead without the language
+    // rather than losing it. The owner notification below still says which language to reply in.
+    console.warn("[AED] aed_leads.lang column missing — run supabase/aed_leads_lang.sql");
+    const { lang: _lang, ...withoutLang } = leadRow;
+    void _lang;
+    ({ data, error } = await supabase.from("aed_leads").insert(withoutLang).select("id").single());
+  }
 
-  if (error) {
+  if (error || !data) {
     console.error("[AED] lead insert failed:", error);
     return NextResponse.json({ ok: false, error: "store_failed" }, { status: 500 });
   }
@@ -219,6 +230,7 @@ export async function POST(req: Request) {
         gclid,
         utmSource,
         utmCampaign,
+        lang,
       }).catch((e) => console.error("[AED] notify failed:", e)),
     );
   }
@@ -241,6 +253,7 @@ export async function POST(req: Request) {
         ? `${utmSource}${utmCampaign ? ` / ${utmCampaign}` : ""}`
         : "organic / direct",
       pageUrl,
+      lang,
     })
       .then((r) => {
         if (!r.ok) console.warn("[AED] owner lead email skipped:", r.reason);
@@ -287,7 +300,7 @@ export async function POST(req: Request) {
     const sentToday = await countRecent("aed_leads", [["email", email]], DAY, { excludePartial: true });
     if (!overLimit(sentToday, 2)) {
       waitUntil(
-        sendLeadAutoReply({ to: email, fullName, productName }).catch((e) =>
+        sendLeadAutoReply({ to: email, fullName, productName, lang }).catch((e) =>
           console.error("[AED] auto-reply failed:", e),
         ),
       );

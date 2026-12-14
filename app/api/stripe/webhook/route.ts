@@ -28,7 +28,9 @@ import { RENTAL_EVENTS, finalizeConversion, handleRentalCheckout, handleRentalEv
 import { handleHoldCanceled, handleHoldCheckout } from "@/lib/aed/rental-holds-webhook";
 import { isJiaAedOrderSession, orderAlertText, orderFromSession, type OrderRow, type OrderStatus, type SessionLike } from "@/lib/aed/orders";
 import { sendOrderConfirmation, sendOwnerTextEmail } from "@/lib/aed/email";
-import { findCheckoutItem, thbExact } from "@/lib/aed/checkout";
+import { findCheckoutItem } from "@/lib/aed/checkout";
+import type { Locale } from "@/lib/i18n/config";
+import { langFromMetadata, totalLabel } from "@/lib/aed/checkout-locale";
 
 export const runtime = "nodejs";
 
@@ -148,16 +150,16 @@ async function recordOrder(stripe: Stripe, session: Stripe.Checkout.Session, sta
   if (status !== "pending") {
     const alert = orderAlertText(order);
     await pushToOwner(alert);
-    if (status === "paid") await sendOrderEmails(db, order, alert);
+    if (status === "paid") await sendOrderEmails(db, order, alert, langFromMetadata(session.metadata));
   }
   return NextResponse.json({ received: true, status });
 }
 
 /**
- * Buyer confirmation + owner backup of the LINE alert. Never fails the webhook:
+ * Buyer confirmation (in the language the buyer ordered in — session metadata.lang) + owner backup of the LINE alert (always Thai). Never fails the webhook:
  * the order is stored and the team already has the LINE message.
  */
-async function sendOrderEmails(db: ReturnType<typeof createAdminClient>, order: OrderRow, alert: string): Promise<void> {
+async function sendOrderEmails(db: ReturnType<typeof createAdminClient>, order: OrderRow, alert: string, lang: Locale): Promise<void> {
   try {
     const item = findCheckoutItem(order.product_id);
     const itemText = `${item?.name ?? order.product_id}${order.units > 1 ? ` × ${order.units}` : ""}`;
@@ -167,8 +169,9 @@ async function sendOrderEmails(db: ReturnType<typeof createAdminClient>, order: 
         to: order.customer_email,
         name: order.customer_name,
         item: itemText,
-        total: thbExact(order.total_thb),
+        total: totalLabel(order.total_thb, lang),
         orderRef: order.stripe_session_id.slice(-10).toUpperCase(),
+        lang,
       });
       if (r.ok) {
         await db.from("aed_orders").update({ confirmation_emailed_at: new Date().toISOString() }).eq("stripe_session_id", order.stripe_session_id);

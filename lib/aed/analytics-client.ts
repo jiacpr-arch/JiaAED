@@ -1,5 +1,6 @@
 import { track as vercelTrack } from "@vercel/analytics";
 import { capturePostHog } from "./posthog-client";
+import { localeFromPathname } from "@/lib/i18n/config";
 
 const SESSION_KEY = "jiaaed_session_id";
 const UTM_KEYS = ["source", "medium", "campaign", "term", "content"] as const;
@@ -38,9 +39,15 @@ type Primitive = string | number | boolean | null;
 
 export function trackEvent(
   name: string,
-  properties: Record<string, Primitive> = {},
+  eventProperties: Record<string, Primitive> = {},
   options: { beacon?: boolean } = {},
 ) {
+  // Every event carries the page language ("th" | "en", from the URL: /en/... is English) so
+  // funnels can be split by language. An explicit `lang` from the caller wins.
+  const properties: Record<string, Primitive> = {
+    lang: typeof window === "undefined" ? "th" : localeFromPathname(window.location.pathname),
+    ...eventProperties,
+  };
   const vercelProps: Record<string, Exclude<Primitive, null>> = {};
   for (const [k, v] of Object.entries(properties)) {
     if (v !== null) vercelProps[k] = v;

@@ -211,6 +211,7 @@ export async function notifyNewLead(p: {
   utmSource: string | null;
   utmCampaign: string | null;
   unitCount?: string | null;
+  lang?: "th" | "en";
 }): Promise<void> {
   const adSource = p.gclid
     ? `Google Ads (gclid: ${p.gclid.slice(0, 12)}…)`
@@ -229,6 +230,7 @@ export async function notifyNewLead(p: {
   if (p.productId) rows.push(infoRow("📦 รุ่น", p.productId));
   if (p.unitCount) rows.push(infoRow("🔢 จำนวนเครื่อง", p.unitCount));
   if (p.message) rows.push(infoRow("💬 ข้อความ", p.message));
+  if (p.lang === "en") rows.push(infoRow("🌐 ภาษา", "EN — ตอบเป็นภาษาอังกฤษ"));
   rows.push(infoRow("🌐 ที่มา", adSource));
   rows.push(infoRow("⏰ เวลา", bkkNow()));
 
@@ -439,8 +441,10 @@ export async function notifyAbandonedForm(p: {
   utmCampaign: string | null;
   pageUrl: string | null;
   unitCount?: string | null;
+  lang?: "th" | "en";
 }): Promise<void> {
   const lines: string[] = [`⚠️ Form ทิ้งกลางทาง (${p.variant})`];
+  if (p.lang === "en") lines.push("🌐 EN — ตอบเป็นภาษาอังกฤษ");
   if (p.fullName) lines.push(`ชื่อ: ${p.fullName}`);
   const phone = normalizeThaiPhone(p.phone);
   if (phone) lines.push(`โทร: ${phone}`);

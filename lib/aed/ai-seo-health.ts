@@ -12,6 +12,8 @@
 import { listedPrimedicModels, yuwellGpsAed } from "./primedic";
 import { PRIMEDIC_REGULATORY } from "./regulatory";
 import { articles } from "./articles";
+import { articlesEn } from "./articles-en";
+import { EN_PUBLISHED, localizePath } from "@/lib/i18n/config";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://jiaaed.com";
 
@@ -64,12 +66,22 @@ export function checkPageSignals(
 
 /** Pages whose structured data the weekly check asserts, with expected @types. */
 export function pagesToCheck(): { path: string; jsonLd: string[] }[] {
-  return [
+  const pages = [
     { path: "/", jsonLd: ["Organization", "Product", "FAQPage"] },
     { path: "/aed/yuwell-y2", jsonLd: ["Product", "BreadcrumbList"] },
     { path: "/aed/rental", jsonLd: ["FAQPage", "BreadcrumbList"] },
     // First article stands in for the whole /articles/[slug] template.
     { path: `/articles/${articles[0].slug}`, jsonLd: ["Article", "BreadcrumbList"] },
+  ];
+  // English counterparts are checked only once English is published (EN_PUBLISHED); the English article is the
+  // first translated one, which may differ from the first Thai article.
+  if (!EN_PUBLISHED) return pages;
+  return [
+    ...pages,
+    ...pages
+      .filter((p) => !p.path.startsWith("/articles/"))
+      .map((p) => ({ ...p, path: localizePath(p.path, "en") })),
+    { path: localizePath(`/articles/${articlesEn[0].slug}`, "en"), jsonLd: ["Article", "BreadcrumbList"] },
   ];
 }
 

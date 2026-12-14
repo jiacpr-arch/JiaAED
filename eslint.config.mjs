@@ -12,6 +12,8 @@ export default defineConfig([
     rules: {
       "react-hooks/set-state-in-effect": "off",
       "@next/next/no-location-assign-relative-destination": "off",
+      // Re-enabled once every internal link goes through LocaleLink/localizePath (i18n link migration done).
+      "@next/next/no-html-link-for-pages": "error",
     },
   },
   globalIgnores([

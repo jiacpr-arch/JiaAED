@@ -1,6 +1,11 @@
-import { rentVsBuy } from "@/lib/aed/subscription";
+import { getDictionary, getLocale } from "@/lib/i18n/get-dictionary";
+import { rentVsBuyRows } from "@/lib/i18n/products";
 
-export function RentVsBuyTable() {
+export async function RentVsBuyTable() {
+  const lang = await getLocale();
+  const { packages } = await getDictionary();
+  const t = packages.rentVsBuy;
+  const rentVsBuy = rentVsBuyRows(t, lang);
   return (
     <>
       {/* Phones: one card per dimension — the 3-column table forced a
@@ -11,14 +16,14 @@ export function RentVsBuyTable() {
             <p className="font-semibold text-gray-300 text-sm">{r.dimension}</p>
             <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
               <div className="rent-buy-cards-rent rounded-xl bg-yellow-400/[0.06] p-3">
-                <dt className="text-xs font-bold text-yellow-400">เช่า AED</dt>
+                <dt className="text-xs font-bold text-yellow-400">{t.rentShort}</dt>
                 <dd className="mt-1 text-gray-200">
                   <span className="text-green-400 mr-1" aria-hidden="true">✓</span>
                   {r.subscribe}
                 </dd>
               </div>
               <div className="rent-buy-cards-buy rounded-xl p-3">
-                <dt className="text-xs font-bold text-gray-400">ซื้อขาด</dt>
+                <dt className="text-xs font-bold text-gray-400">{t.buyShort}</dt>
                 <dd className="mt-1 text-gray-400">{r.buy}</dd>
               </div>
             </dl>
@@ -30,11 +35,11 @@ export function RentVsBuyTable() {
         <table className="w-full min-w-[560px] text-sm">
           <thead>
             <tr className="bg-gray-900">
-              <th scope="col" className="text-left p-4 text-gray-400 font-semibold">หัวข้อ</th>
+              <th scope="col" className="text-left p-4 text-gray-400 font-semibold">{t.dimensionHead}</th>
               <th scope="col" className="p-4 text-center text-white font-bold bg-yellow-400/5">
-                เช่า AED (Subscription)
+                {t.rentHead}
               </th>
-              <th scope="col" className="p-4 text-center text-gray-300 font-bold">ซื้อขาดเครื่อง AED</th>
+              <th scope="col" className="p-4 text-center text-gray-300 font-bold">{t.buyHead}</th>
             </tr>
           </thead>
           <tbody>

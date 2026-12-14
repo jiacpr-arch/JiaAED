@@ -1,10 +1,13 @@
 import type { Promotion } from "@/lib/aed/promotion";
 
 import { LINE_OA } from "@/lib/aed/line";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 
 // Highlighted promo callout. Reused on the homepage, /aed/primedic and
 // /aed/packages. Yellow-on-dark to match the existing accent system.
-export function PromoBanner({ promo }: { promo: Promotion }) {
+export async function PromoBanner({ promo }: { promo: Promotion }) {
+  const { common } = await getDictionary();
+  const t = common.promo;
   const [titleBefore, titleAfter = ""] = promo.title.split("฿10,000");
 
   return (
@@ -13,7 +16,7 @@ export function PromoBanner({ promo }: { promo: Promotion }) {
       <div className="promo-banner-grid relative">
         <div className="promo-banner-copy">
           <span className="promo-banner-badge inline-block bg-yellow-400 text-yellow-900 text-xs font-bold px-3 py-1 rounded-full">
-            {promo.badge} · สำหรับลูกค้า JIA CPR
+            {promo.badge} · {t.forCustomers}
           </span>
           <h3 id={`${promo.id}-title`} className="promo-banner-title mt-3 text-2xl sm:text-3xl font-black text-white">
             <span>{titleBefore}</span>
@@ -40,16 +43,16 @@ export function PromoBanner({ promo }: { promo: Promotion }) {
               data-product={promo.id}
               className="inline-block bg-[#06C755] text-white font-bold px-6 py-3 rounded-full hover:bg-[#05a847] shadow-lg shadow-[#06C755]/30"
             >
-              💬 รับสิทธิ์และสอบถามทาง LINE
+              {t.cta}
             </a>
             <p className="text-xs text-gray-500 max-w-xs">{promo.conditionNote}</p>
           </div>
         </div>
 
         <div className="promo-banner-prize" aria-hidden="true">
-          <span>รางวัล</span>
+          <span>{t.prize}</span>
           <strong><small>฿</small>10,000</strong>
-          <em>เมื่อช่วยชีวิตสำเร็จ</em>
+          <em>{t.prizeNote}</em>
         </div>
       </div>
     </aside>

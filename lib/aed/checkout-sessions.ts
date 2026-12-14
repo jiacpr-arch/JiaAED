@@ -7,6 +7,8 @@ import { getVatTaxRateId } from "./stripe";
 import { firstInstalmentAnchor, quoteSummary, type RentalBillingPlan } from "./rental-billing";
 import { holdQuote, holdSummary, type HoldPackage } from "./rental-holds";
 import { findBundle } from "./bundles";
+import { checkoutReturnUrls, langMetadata, orderLineCopy, stripeLocale } from "./checkout-locale";
+import type { Locale } from "@/lib/i18n/config";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.jiaaed.com").replace(/\/$/, "");
 const SUCCESS_URL = `${SITE}/aed/checkout/success?session_id={CHECKOUT_SESSION_ID}`;
@@ -55,16 +57,19 @@ export async function createOrderSession(
     metadata?: Record<string, string>;
     email?: string;
     adminLink?: boolean;
+    /** Language of the page the buyer came from (default Thai). Admin links stay Thai. */
+    lang?: Locale;
   },
 ): Promise<Stripe.Checkout.Session> {
   const { item } = opts;
   const units = opts.units ?? 1;
+  const lang = opts.lang ?? "th";
   const bundle = findBundle(item.id);
-  const lineName = bundle ? `ชุด AED — ${bundle.name}` : `AED ${item.name}`;
-  const lineDesc = bundle ? `ราคา ex VAT · ในชุด: ${bundle.parts.map((p) => p.label).join(" · ")}`.slice(0, 500) : "ราคา ex VAT ต่อเครื่อง";
+  const copy = orderLineCopy(lang, item, bundle ?? null);
+  const urls = checkoutReturnUrls(SITE, item.returnPath, lang);
   return stripe.checkout.sessions.create({
     mode: "payment",
-    locale: "th",
+    locale: stripeLocale(lang),
     currency: "thb",
     payment_method_types: paymentMethods(),
     ...(opts.email ? { customer_email: opts.email } : {}),
@@ -74,12 +79,12 @@ export async function createOrderSession(
         price_data: {
           currency: "thb",
           unit_amount: satang(item.net),
-          product_data: { name: lineName, description: lineDesc },
+          product_data: { name: copy.name, description: copy.description },
         },
       },
       {
         quantity: units,
-        price_data: { currency: "thb", unit_amount: satang(item.vat), product_data: { name: "ภาษีมูลค่าเพิ่ม 7%" } },
+        price_data: { currency: "thb", unit_amount: satang(item.vat), product_data: { name: copy.vat } },
       },
     ],
     ...(opts.couponId ? { discounts: [{ coupon: opts.couponId }] } : {}),
@@ -89,19 +94,20 @@ export async function createOrderSession(
     // Buyers that need a ใบกำกับภาษี enter their 13-digit tax ID + company name.
     tax_id_collection: { enabled: true },
     custom_fields: [
-      { key: "tax_branch", label: { type: "custom", custom: "สาขา (สำหรับใบกำกับภาษี)" }, type: "text", optional: true },
+      { key: "tax_branch", label: { type: "custom", custom: copy.branchLabel }, type: "text", optional: true },
     ],
     metadata: {
       product_id: item.id,
       units: String(units),
       net_thb: String(item.net * units),
       vat_thb: String(Math.round(item.vat * units * 100) / 100),
+      ...langMetadata(lang),
       ...opts.metadata,
     },
     payment_intent_data: { metadata: { product_id: item.id }, description: `JiaAED — ${item.name}${units > 1 ? ` × ${units}` : ""}` },
     ...(opts.adminLink ? { expires_at: linkExpiry() } : {}),
-    success_url: SUCCESS_URL,
-    cancel_url: `${SITE}${item.returnPath}?checkout=cancelled`,
+    success_url: urls.success,
+    cancel_url: urls.cancel,
   });
 }
 
