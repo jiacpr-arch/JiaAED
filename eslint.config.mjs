@@ -12,13 +12,8 @@ export default defineConfig([
     rules: {
       "react-hooks/set-state-in-effect": "off",
       "@next/next/no-location-assign-relative-destination": "off",
-      // With every page under app/[lang], the rule's route matcher treats the
-      // root /[lang] page as matching any single-segment href (e.g. "/privacy"),
-      // so it flags plain <a> links that are fine. Re-enable after the i18n
-      // link migration, when internal links go through LocaleLink. (Phase 2: with the false positive gone the
-      // rule only flags real plain <a> links left in other phases' files — docs/page.tsx, GpsQuoteForm.tsx,
-      // WebChat.tsx. Turn it back on once those use LocaleLink/localizePath.)
-      "@next/next/no-html-link-for-pages": "off",
+      // Re-enabled once every internal link goes through LocaleLink/localizePath (i18n link migration done).
+      "@next/next/no-html-link-for-pages": "error",
     },
   },
   globalIgnores([

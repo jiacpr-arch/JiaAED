@@ -1,9 +1,4 @@
-import {
-  subscriptionTiers,
-  subscriptionMatrix,
-  type FeatureMatrixRow,
-  type SubscriptionTierId,
-} from "@/lib/aed/subscription";
+import type { FeatureMatrixRow, SubscriptionTier, SubscriptionTierId } from "@/lib/aed/subscription";
 
 import { LINE_OA } from "@/lib/aed/line";
 
@@ -13,14 +8,27 @@ function Cell({ value }: { value: FeatureMatrixRow["values"][SubscriptionTierId]
   return <span className="text-gray-200 text-xs">{value}</span>;
 }
 
-export function FeatureMatrix() {
+export type FeatureMatrixLabels = { item: string; perMonth: string; choose: string };
+
+/** Tiers/matrix/labels are passed in so the page can render them in the visitor's language. */
+export function FeatureMatrix({
+  tiers: subscriptionTiers,
+  matrix: subscriptionMatrix,
+  labels,
+  money,
+}: {
+  tiers: SubscriptionTier[];
+  matrix: Pick<FeatureMatrixRow, "feature" | "values">[];
+  labels: FeatureMatrixLabels;
+  money: (n: number) => string;
+}) {
   return (
     <div className="overflow-x-auto rounded-2xl border border-gray-800">
       <table className="w-full min-w-[640px] text-sm">
         <thead>
           <tr className="bg-gray-900">
             <th className="sticky left-0 z-10 bg-gray-900 text-left p-4 text-gray-400 font-semibold">
-              รายการ
+              {labels.item}
             </th>
             {subscriptionTiers.map((t) => (
               <th
@@ -31,8 +39,8 @@ export function FeatureMatrix() {
               >
                 <div className="font-black text-white text-base">{t.name}</div>
                 <div className="text-yellow-400 font-bold mt-1">
-                  ฿{t.pricePerMonth.toLocaleString()}
-                  <span className="text-gray-500 text-xs font-normal">/เดือน</span>
+                  {money(t.pricePerMonth)}
+                  <span className="text-gray-500 text-xs font-normal">{labels.perMonth}</span>
                 </div>
                 {t.badge && (
                   <div className="mt-1 inline-block bg-yellow-400 text-yellow-900 text-[10px] font-bold px-2 py-0.5 rounded-full">
@@ -71,7 +79,7 @@ export function FeatureMatrix() {
                   data-product={t.id}
                   className="inline-block bg-[#06C755] text-white text-xs font-bold px-4 py-2 rounded-full hover:bg-[#05a847]"
                 >
-                  เลือกแพ็กนี้
+                  {labels.choose}
                 </a>
               </td>
             ))}

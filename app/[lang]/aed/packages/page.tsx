@@ -12,54 +12,65 @@ import { PromoBanner } from "@/app/components/PromoBanner";
 import { PhotoStrip } from "@/app/components/PhotoStrip";
 import { BreadcrumbStructuredData } from "@/app/components/StructuredData";
 import { acquisitionPackages } from "@/lib/aed/packages";
-import { packageFaqCategories } from "@/lib/aed/faqs";
 import { SURVIVOR_REWARD_ENABLED, survivorReward } from "@/lib/aed/promotion";
+import { LINE_OA, LINE_DISPLAY_ID } from "@/lib/aed/line";
+import { alternatesFor, robotsFor } from "@/lib/i18n/alternates";
+import { localizePath } from "@/lib/i18n/config";
+import { tpl } from "@/lib/i18n/format";
+import { getDictionary, getLocale } from "@/lib/i18n/get-dictionary";
+import { packageFaqs } from "@/lib/i18n/products";
 
 export const revalidate = 3600;
 
-import { LINE_OA, LINE_DISPLAY_ID } from "@/lib/aed/line";
-import { getDictionary } from "@/lib/i18n/get-dictionary";
-
-export const metadata: Metadata = {
-  title: "แพ็กเกจ AED + GPS — ซื้อขาด / เช่าได้ซื้อ / เช่าบริการ",
-  description:
-    "3 วิธีได้ AED มาใช้สำหรับองค์กร: Safety Premium (ซื้อขาด), Safety Start (เช่าแล้วได้ซื้อ), Safety Care (เช่าบริการครบวงจร) พร้อมระบบ GPS ตู้จัดเก็บ และการอบรม — ปรึกษาฟรี",
-  alternates: { canonical: "/aed/packages" },
-  openGraph: {
-    title: "แพ็กเกจ AED + GPS สำหรับองค์กร | JiaAED",
-    description: "เลือกแพ็กเกจความปลอดภัย AED ที่เหมาะกับธุรกิจคุณ — ซื้อขาด เช่าแล้วได้ซื้อ หรือเช่าบริการครบวงจร",
-    url: "/aed/packages",
-    images: ["/images/og-cover.png"],
-    type: "website",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLocale();
+  const m = (await getDictionary()).packages.meta.packages;
+  return {
+    title: m.title,
+    description: m.description,
+    alternates: alternatesFor("/aed/packages", lang),
+    ...robotsFor(lang),
+    // A page-level openGraph replaces the layout's, so it keeps its own image (as the Thai page always did).
+    openGraph: {
+      title: m.ogTitle,
+      description: m.ogDescription,
+      url: localizePath("/aed/packages", lang),
+      images: ["/images/og-cover.png"],
+      type: "website",
+      ...(lang === "en" ? { locale: "en_US", siteName: "JiaAED" } : {}),
+    },
+  };
+}
 
 export default async function PackagesPage() {
-  const miniFormDict = (await getDictionary()).quote.mini;
+  const lang = await getLocale();
+  const dict = await getDictionary();
+  const { packages, products, common } = dict;
+  const t = packages.page;
+  const L = (path: string) => localizePath(path, lang);
+  const photoSrc = ["/images/training-bls-3.jpg", "/images/yuwell-gps-aed.webp", dashboardImage];
   return (
     <MarketPage>
-      <MarketHero eyebrow="แพ็กเกจมาตรฐาน" title={"3 วิธีได้ AED มาใช้\nสำหรับองค์กรของคุณ."} description="ทั้งแบบขายขาด, เช่าแล้วได้ซื้อ (Rent-to-Own) และบริการเช่าครบวงจร พร้อมระบบ GPS ในแพ็กเกจเดียว"><MarketButton href="/quote" lineCta="inner_hero_quote">ขอใบเสนอราคา</MarketButton><MarketButton href="/aed" secondary>เทียบรุ่นและราคา</MarketButton></MarketHero>
+      <MarketHero eyebrow={t.hero.eyebrow} title={t.hero.title} description={t.hero.description}><MarketButton href="/quote" lineCta="inner_hero_quote">{products.shared.askQuote}</MarketButton><MarketButton href="/aed" secondary>{t.hero.ctaCompare}</MarketButton></MarketHero>
       <div className="market-content">
       <BreadcrumbStructuredData
         items={[
-          { name: "หน้าแรก", path: "/" },
-          { name: "แพ็กเกจ AED", path: "/aed/packages" },
+          { name: products.shared.home, path: L("/") },
+          { name: t.breadcrumb, path: L("/aed/packages") },
         ]}
       />
-
-
 
       <section className="max-w-6xl mx-auto px-4 py-10">
 
         <PriceViewTracker targetId="packages-price" />
-        <p className="text-center text-gray-500 text-sm mt-6 mb-6">ราคา ex VAT · ออกใบกำกับภาษีได้</p>
+        <p className="text-center text-gray-500 text-sm mt-6 mb-6">{t.priceNote}</p>
         <div id="packages-price" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {acquisitionPackages.map((pkg) => (
             <PackageCard key={pkg.id} pkg={pkg} />
           ))}
         </div>
         <p className="text-center text-gray-600 text-xs mt-4">
-          * ราคาเป็นราคาเริ่มต้น อาจปรับตามจำนวนเครื่องและรูปแบบบริการ — ขอใบเสนอราคาเฉพาะองค์กรได้
+          {t.footnote}
         </p>
       </section>
 
@@ -72,65 +83,61 @@ export default async function PackagesPage() {
 
       {/* Rent vs buy */}
       <section className="max-w-6xl mx-auto px-4 py-6">
-        <SectionHeading title="เช่า หรือ ซื้อขาด แบบไหนคุ้มกว่า?" />
+        <SectionHeading title={t.rentVsBuyTitle} />
         <div className="mt-6">
           <RentVsBuyTable />
         </div>
         <div className="text-center mt-6">
           <Link
-            href="/aed/subscription"
+            href={L("/aed/subscription")}
             className="inline-block bg-yellow-400/10 text-yellow-400 font-bold px-6 py-3 rounded-full border border-yellow-400/30 hover:bg-yellow-400/20"
           >
-            ดูแพ็กเกจ ดูแลครบ (STANDARD / PRO / ELITE) →
+            {t.careLink}
           </Link>
         </div>
       </section>
 
       {/* What the packages offer — shown in photos, not another list. Inclusion
-          differs per package/tier (see the cards + FAQ), so no "ทุกแพ็กเกจ" claims. */}
+          differs per package/tier (see the cards + FAQ), so no "every package" claims. */}
       <section className="max-w-6xl mx-auto px-4 py-6">
         <PhotoStrip
           heightClass="h-44 md:h-56"
-          photos={[
-            { src: "/images/training-bls-3.jpg", alt: "อบรม CPR และการใช้ AED ถึงองค์กร", caption: "อบรมโดยทีม BLS Instructor สอนถึงที่" },
-            { src: "/images/yuwell-gps-aed.webp", alt: "เครื่อง AED HeartSave Y8 GPS", caption: "HeartSave Y8 GPS — ส่งตำแหน่งและสถานะเข้าระบบ" },
-            { src: dashboardImage, alt: "หน้าจอ PRIMEDIC CLOUD ภาพรวมสถานะเครื่อง AED (เบลอข้อมูลลูกค้าและตำแหน่งแล้ว)", caption: "หน้าจอระบบจริง — ทีมงานเห็นสถานะทุกเครื่อง" },
-          ]}
+          photos={t.photos.map((p, i) => ({ src: photoSrc[i], alt: p.alt, caption: p.caption }))}
         />
       </section>
 
       {/* Equipment details */}
       <section className="max-w-3xl mx-auto px-4 py-6">
-        <SectionHeading title="แพ็กเกจเหล่านี้ใช้เครื่องรุ่นไหน?" subtitle="เช่าและเช่าซื้อใช้ HeartSave Y8 GPS (HeartSave Y8 รุ่นมีระบบเชื่อมต่อเครือข่าย + แผ่น CPR feedback) · เช่าซื้อรุ่นมีจอเลือก HeartSave Y2" />
-        <p className="text-center mt-3 text-sm"><Link href="/aed/compare" className="text-yellow-400 hover:text-yellow-300 font-semibold">ดูเปรียบเทียบทุกรุ่นแบบละเอียด →</Link></p>
+        <SectionHeading title={t.equipment.title} subtitle={t.equipment.subtitle} />
+        <p className="text-center mt-3 text-sm"><Link href={L("/aed/compare")} className="text-yellow-400 hover:text-yellow-300 font-semibold">{t.equipment.link}</Link></p>
       </section>
 
 
       {/* Lead form */}
       <section className="max-w-2xl mx-auto px-4 py-6">
-        <SectionHeading title="ขอใบเสนอราคา / ปรึกษาผู้เชี่ยวชาญฟรี" subtitle="ทีมงานติดต่อกลับภายใน 24 ชม." />
+        <SectionHeading title={t.lead.title} subtitle={t.lead.subtitle} />
         <div className="mt-6">
-          <MiniLeadForm t={miniFormDict} variant="packages_mini" />
+          <MiniLeadForm t={dict.quote.mini} variant="packages_mini" />
         </div>
         <p className="text-center text-gray-500 text-sm mt-4">
-          ต้องการกรอกรายละเอียดองค์กร?{" "}
-          <Link href="/quote" className="text-yellow-400 hover:text-yellow-300 font-medium">
-            ขอใบเสนอราคาแบบเต็ม →
+          {t.lead.fullQuestion}{" "}
+          <Link href={L("/quote")} className="text-yellow-400 hover:text-yellow-300 font-medium">
+            {t.lead.fullLink}
           </Link>
         </p>
       </section>
 
       {/* FAQ */}
       <section className="max-w-3xl mx-auto px-4 py-10">
-        <SectionHeading title="คำถามที่พบบ่อย" />
+        <SectionHeading title={packages.faq.title} />
         <div className="mt-6">
-          <FaqAccordion categories={packageFaqCategories} />
+          <FaqAccordion categories={packageFaqs(packages, products.shared, common.catalog, lang)} />
         </div>
       </section>
 
       {/* Final CTA */}
       <section className="text-center py-10 px-4">
-        <p className="text-gray-400 text-sm mb-4">สนใจแพ็กเกจไหน หรืออยากให้ช่วยเลือก — ทักได้เลย</p>
+        <p className="text-gray-400 text-sm mb-4">{t.final.text}</p>
         <a
           href={LINE_OA}
           target="_blank"
@@ -138,7 +145,7 @@ export default async function PackagesPage() {
           data-line-cta="packages_footer"
           className="inline-block bg-[#06C755] text-white font-bold text-lg px-10 py-4 rounded-full hover:bg-[#05a847] shadow-2xl shadow-[#06C755]/40"
         >
-          💬 ปรึกษาฟรี LINE {LINE_DISPLAY_ID}
+          {tpl(t.final.line, { id: LINE_DISPLAY_ID })}
         </a>
       </section>
 

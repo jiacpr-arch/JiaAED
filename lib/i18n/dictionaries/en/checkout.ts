@@ -1,3 +1,36 @@
 import type { checkout as Th } from "../th/checkout";
 
-export const checkout: typeof Th = {};
+export const checkout: typeof Th = {
+  buy: {
+    label: "Buy online · pay now",
+    note: "{methods} · incl. VAT {price} · tax invoice available",
+    methodCard: "Credit / debit card",
+    methodPromptPay: "PromptPay",
+    methodJoiner: " / ",
+  },
+  success: {
+    metaTitle: "Thank you for your order",
+    eyebrowPaid: "PAYMENT RECEIVED",
+    eyebrowReceived: "ORDER RECEIVED",
+    titleHold: "Card hold placed. Thank you",
+    titlePaid: "Payment received. Thank you",
+    titlePending: "Order received. Awaiting payment confirmation",
+    titleDefault: "Thank you for your order",
+    holdProductFallback: "AED event rental",
+    holdFallback: "Card hold placed",
+    holdProduct: "{label} {days} days",
+    paidToday: "Paid today",
+    inclVat: "(incl. VAT)",
+    holdFollowUp: "The team will contact you to arrange delivery",
+    rentalLinked: "Card linked.",
+    rentalReceipts: "Receipts are emailed for every instalment and the team will send your tax invoice",
+    orderLine: "Amount paid",
+    nextSteps: "The team will call to confirm your order, arrange delivery or installation and send your tax invoice",
+    stripeReceipt: "Your Stripe receipt was sent to {email}",
+    reference: "Reference: {ref}",
+    lineButton: "Contact the team on LINE",
+    callButton: "Call {phone}",
+    lineMessage: "I have placed an online AED order{ref} and would like to track the delivery.",
+    lineMessageRef: " (reference {ref})",
+  },
+};

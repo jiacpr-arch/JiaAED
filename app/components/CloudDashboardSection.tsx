@@ -1,17 +1,28 @@
 import Image from "next/image";
 import Link from "next/link";
-import { dashboardFeatures, dashboardShot } from "@/lib/aed/gps";
-import { CLOUD_SNAPSHOT } from "@/lib/aed/monitoring-page";
-import { thaiDate } from "@/lib/aed/regulatory";
+import { dashboardShot } from "@/lib/aed/gps";
 import { SectionHeading } from "./SectionHeading";
 
-export function CloudDashboardSection() {
+export function CloudDashboardSection({
+  features: dashboardFeatures,
+  copy,
+  monitoringHref,
+  shotAlt,
+  caption,
+}: {
+  features: string[];
+  copy: { badge: string; title: string; subtitle: string; link: string };
+  monitoringHref: string;
+  shotAlt: string;
+  /** Already filled in with the snapshot date. */
+  caption: string;
+}) {
   return (
     <section className="max-w-6xl mx-auto px-4">
       <SectionHeading
-        badge="☁️ Cloud Monitoring"
-        title="เช่า AED พร้อมระบบ Cloud Dashboard"
-        subtitle="ทีมงานดูผล Self-test และสถานะแบต/แผ่นของทุกเครื่องผ่านระบบออนไลน์ แล้วนัดแก้ไขก่อนถึงวันที่ต้องใช้"
+        badge={copy.badge}
+        title={copy.title}
+        subtitle={copy.subtitle}
       />
 
       <div className="grid md:grid-cols-2 gap-8 items-center mt-8">
@@ -24,8 +35,8 @@ export function CloudDashboardSection() {
               </li>
             ))}
           </ul>
-          <Link href="/aed/monitoring" data-cta="cloud_section_monitoring" className="mt-5 inline-block text-sm font-bold underline underline-offset-4">
-            ดูหน้าจอระบบจริงที่ทีมงานใช้ตรวจเครื่อง →
+          <Link href={monitoringHref} data-cta="cloud_section_monitoring" className="mt-5 inline-block text-sm font-bold underline underline-offset-4">
+            {copy.link}
           </Link>
         </div>
 
@@ -34,12 +45,12 @@ export function CloudDashboardSection() {
             src={dashboardShot.src}
             width={dashboardShot.width}
             height={dashboardShot.height}
-            alt={dashboardShot.alt}
+            alt={shotAlt}
             className="h-auto w-full"
             sizes="(max-width: 768px) 100vw, 50vw"
           />
           <figcaption className="bg-gray-900 px-4 py-2 text-[11px] text-gray-400">
-            หน้าจอระบบจริง ณ {thaiDate(CLOUD_SNAPSHOT.date, "long")} (ไม่ใช่ข้อมูลสด) · เบลอข้อมูลลูกค้าและตำแหน่งรายเครื่องแล้ว
+            {caption}
           </figcaption>
         </figure>
       </div>

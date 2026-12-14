@@ -3,22 +3,24 @@
 import { useEffect, useRef, useState } from "react";
 import { trackEvent as sharedTrack } from "@/lib/aed/analytics-client";
 import { safeHref } from "@/lib/aed/markdown";
+import { LocaleLink, useLocale, useLocalizedHref } from "@/app/components/LocaleLink";
+import type { Dictionary } from "@/lib/i18n/dictionaries/th";
 
 import { LINE_OA } from "@/lib/aed/line";
 const STORAGE_KEY = "jiaaed_web_chat_v1";
+// English keeps its own history so a Thai greeting/transcript never shows up on /en (Thai key unchanged).
+const storageKey = (lang: string) => (lang === "en" ? `${STORAGE_KEY}_en` : STORAGE_KEY);
 // Broadcast when the panel opens/closes so FloatingLineButton can step aside —
 // both sit in the bottom-right corner and the panel would otherwise be covered.
 export const WEB_CHAT_TOGGLE_EVENT = "jiaaed:web-chat-toggle";
 const SESSION_KEY = "jiaaed_web_chat_session";
-const GREETING =
-  "สวัสดีครับ 🙏 ผมเจี่ย — AI ผู้ช่วยขาย AED Yuwell / PRIMEDIC HeartSave\n\nสนใจสอบถามเรื่องอะไรครับ? ราคา สเปค การติดตั้ง หรือคำแนะนำเลือกรุ่น?";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
-function loadHistory(): Msg[] {
+function loadHistory(key: string): Msg[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as Msg[];
     if (!Array.isArray(parsed)) return [];
@@ -53,9 +55,9 @@ function loadSessionId(): string {
   return newSessionId();
 }
 
-function saveHistory(history: Msg[]) {
+function saveHistory(key: string, history: Msg[]) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(-30)));
+    localStorage.setItem(key, JSON.stringify(history.slice(-30)));
   } catch {
     /* quota / private mode — ignore */
   }
@@ -73,7 +75,7 @@ function trackEvent(name: string, params?: Record<string, unknown>) {
   void sharedTrack(name, sharedProps);
 }
 
-function renderMessage(text: string): React.ReactNode {
+function renderMessage(text: string, localize: (href: string) => string): React.ReactNode {
   // Render simple markdown-style links [text](#section) → <a>; otherwise plain.
   // Replies come from the model, so only safe hrefs become links — anything
   // else (javascript:, data:, //host) is shown as its label text.
@@ -85,7 +87,9 @@ function renderMessage(text: string): React.ReactNode {
   while ((match = regex.exec(text)) !== null) {
     if (match.index > last) parts.push(text.slice(last, match.index));
     const [, label, rawHref] = match;
-    const href = safeHref(rawHref);
+    const safe = safeHref(rawHref);
+    // Internal paths from the model stay inside the visitor's language.
+    const href = safe && localize(safe);
     if (!href) {
       parts.push(label);
       last = match.index + match[0].length;
@@ -110,7 +114,11 @@ function renderMessage(text: string): React.ReactNode {
   return parts.length === 0 ? text : parts;
 }
 
-export function WebChat() {
+export function WebChat({ t }: { t: Dictionary["chat"] }) {
+  const lang = useLocale();
+  const localize = useLocalizedHref();
+  const GREETING = t.greeting;
+  const historyKey = storageKey(lang);
   const [open, setOpen] = useState(false);
   const [history, setHistory] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -122,17 +130,17 @@ export function WebChat() {
 
   // Hydrate from localStorage after mount
   useEffect(() => {
-    const stored = loadHistory();
+    const stored = loadHistory(historyKey);
     if (stored.length > 0) {
       setHistory(stored);
     } else {
       setHistory([{ role: "assistant", content: GREETING }]);
     }
-  }, []);
+  }, [historyKey, GREETING]);
 
   useEffect(() => {
-    if (history.length > 0) saveHistory(history);
-  }, [history]);
+    if (history.length > 0) saveHistory(historyKey, history);
+  }, [history, historyKey]);
 
   useEffect(() => {
     window.dispatchEvent(new CustomEvent<boolean>(WEB_CHAT_TOGGLE_EVENT, { detail: open }));
@@ -177,6 +185,7 @@ export function WebChat() {
         body: JSON.stringify({
           messages: next.filter((m) => !(m.role === "assistant" && m.content === GREETING)),
           sessionId: (sessionIdRef.current ??= loadSessionId()),
+          lang,
         }),
       });
       const json = (await res.json().catch(() => ({}))) as {
@@ -186,16 +195,14 @@ export function WebChat() {
       };
       if (!res.ok || !json.ok || !json.reply) {
         setError(
-          json.error === "rate_limited" || json.error === "busy"
-            ? "ตอนนี้มีคำถามเข้ามาเยอะ รบกวนลองใหม่อีกสักครู่ หรือทักทาง LINE ได้ทันทีครับ"
-            : "ขออภัย ระบบขัดข้องชั่วคราว ลองอีกครั้งหรือทักทาง LINE",
+          json.error === "rate_limited" || json.error === "busy" ? t.errBusy : t.errGeneric,
         );
         setLoading(false);
         return;
       }
       setHistory((prev) => [...prev, { role: "assistant", content: json.reply! }]);
     } catch {
-      setError("เครือข่ายมีปัญหา ลองใหม่อีกครั้ง");
+      setError(t.errNetwork);
     } finally {
       setLoading(false);
     }
@@ -212,7 +219,7 @@ export function WebChat() {
     setHistory([{ role: "assistant", content: GREETING }]);
     setError(null);
     try {
-      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(historyKey);
     } catch {
       /* ignore */
     }
@@ -226,7 +233,7 @@ export function WebChat() {
       <button
         type="button"
         onClick={toggle}
-        aria-label={open ? "ปิดแชท" : "เปิดแชท AI"}
+        aria-label={open ? t.closeAria : t.openAria}
         className={`web-chat-launcher fixed bottom-20 md:bottom-5 right-5 z-50 shadow-2xl transition-all ${
           open
             ? "web-chat-launcher-open"
@@ -238,7 +245,7 @@ export function WebChat() {
         ) : (
           <>
             <span className="web-chat-pulse" aria-hidden="true" />
-            <span>JIA AI</span>
+            <span>{t.launcher}</span>
           </>
         )}
       </button>
@@ -251,17 +258,17 @@ export function WebChat() {
             <div className="flex items-center gap-2">
               <span className="text-2xl">❤️</span>
               <div>
-                <div className="font-bold text-white text-sm">เจี่ย AI</div>
-                <div className="text-xs text-gray-400">ผู้ช่วยขาย AED · ออนไลน์</div>
+                <div className="font-bold text-white text-sm">{t.title}</div>
+                <div className="text-xs text-gray-400">{t.subtitle}</div>
               </div>
             </div>
             <button
               type="button"
               onClick={reset}
               className="text-xs text-gray-500 hover:text-yellow-400"
-              title="เริ่มแชทใหม่"
+              title={t.resetTitle}
             >
-              ↻ ใหม่
+              {t.resetLabel}
             </button>
           </div>
 
@@ -279,14 +286,14 @@ export function WebChat() {
                       : "bg-gray-800 text-gray-100 border border-gray-700"
                   }`}
                 >
-                  {renderMessage(m.content)}
+                  {renderMessage(m.content, localize)}
                 </div>
               </div>
             ))}
             {loading && (
               <div className="flex justify-start">
                 <div className="bg-gray-800 border border-gray-700 rounded-2xl px-4 py-3 text-sm text-gray-500">
-                  <span className="inline-block animate-pulse">เจี่ยกำลังพิมพ์...</span>
+                  <span className="inline-block animate-pulse">{t.typing}</span>
                 </div>
               </div>
             )}
@@ -297,7 +304,7 @@ export function WebChat() {
 
           {/* Quick actions */}
           <div className="px-4 py-2 border-t border-gray-800 flex gap-2 overflow-x-auto">
-            <a
+            <LocaleLink
               href="/quote"
               onClick={() => {
                 setOpen(false);
@@ -305,8 +312,8 @@ export function WebChat() {
               }}
               className="text-xs bg-gray-800 hover:bg-gray-700 text-yellow-400 px-3 py-1.5 rounded-full whitespace-nowrap border border-yellow-400/30"
             >
-              📨 ขอใบเสนอราคา
-            </a>
+              {t.quote}
+            </LocaleLink>
             <a
               href={LINE_OA}
               target="_blank"
@@ -314,7 +321,7 @@ export function WebChat() {
               data-line-cta="web_chat_quick"
               className="text-xs bg-[#06C755] hover:bg-[#05a847] text-white px-3 py-1.5 rounded-full whitespace-nowrap"
             >
-              💬 LINE
+              {t.line}
             </a>
           </div>
 
@@ -323,11 +330,11 @@ export function WebChat() {
             <div className="flex gap-2 items-end">
               <textarea
                 ref={inputRef}
-                aria-label="พิมพ์คำถามถึงเจี่ย AI"
+                aria-label={t.inputAria}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={onKey}
-                placeholder="พิมพ์คำถาม..."
+                placeholder={t.placeholder}
                 rows={1}
                 disabled={loading}
                 className="flex-1 resize-none bg-gray-950 border border-gray-700 rounded-xl px-3 py-2 text-white text-sm placeholder:text-gray-600 focus:border-yellow-400 focus:outline-none max-h-32"
@@ -338,10 +345,10 @@ export function WebChat() {
                 disabled={loading || !input.trim()}
                 className="bg-yellow-400 text-yellow-900 font-bold rounded-xl px-4 py-2 text-sm hover:bg-yellow-300 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                ส่ง
+                {t.send}
               </button>
             </div>
-            <p className="text-[10px] text-gray-600 mt-1">AI อาจให้ข้อมูลคลาดเคลื่อน · สำหรับราคาแน่นอน ทัก LINE หรือกรอกฟอร์ม</p>
+            <p className="text-[10px] text-gray-600 mt-1">{t.disclaimer}</p>
           </div>
         </div>
       )}

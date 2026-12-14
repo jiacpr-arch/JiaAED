@@ -2,19 +2,29 @@ import { OpenAIPurchase } from "./OpenAIPurchase";
 import type { Metadata } from "next";
 import { MarketPage, MarketButton } from "@/app/components/MarketShell";
 import { getStripe } from "@/lib/aed/stripe";
-import { findCheckoutItem, thbExact } from "@/lib/aed/checkout";
+import { findCheckoutItem } from "@/lib/aed/checkout";
 import { findRentalPlan, quoteSummary } from "@/lib/aed/rental-billing";
 import { findHoldPackage, holdSummary } from "@/lib/aed/rental-holds";
 import { lineOaUrl } from "@/lib/aed/line";
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/aed/contact";
+import { totalLabel } from "@/lib/aed/checkout-locale";
+import { defaultLocale, hasLocale, type Locale } from "@/lib/i18n/config";
+import { tpl } from "@/lib/i18n/format";
+import { getDictionaryFor } from "@/lib/i18n/get-dictionary";
+import type { Dictionary } from "@/lib/i18n/dictionaries/th";
 
-export const metadata: Metadata = {
-  title: "ขอบคุณสำหรับคำสั่งซื้อ",
-  robots: { index: false, follow: false },
-};
+// Explicit prop types: CI runs `tsc` before `next build`, so the generated global PageProps helper does not exist yet.
+type PageParams = { params: Promise<{ lang: string }> };
+
+export async function generateMetadata({ params }: PageParams): Promise<Metadata> {
+  const { lang } = await params;
+  const { checkout } = await getDictionaryFor(hasLocale(lang) ? lang : defaultLocale);
+  return { title: checkout.success.metaTitle, robots: { index: false, follow: false } };
+}
 
 type View = {
   state: "paid" | "pending" | "unknown";
+  /** Pre-formatted product label when it is a hold; otherwise the catalogue name. */
   product?: string;
   total?: number;
   email?: string | null;
@@ -25,7 +35,7 @@ type View = {
   measurable?: boolean;
 };
 
-async function loadSession(id: string | undefined): Promise<View> {
+async function loadSession(id: string | undefined, t: Success): Promise<View> {
   const stripe = getStripe();
   if (!stripe || !id || !/^cs_[A-Za-z0-9_]+$/.test(id)) return { state: "unknown" };
   try {
@@ -34,8 +44,8 @@ async function loadSession(id: string | undefined): Promise<View> {
       const pkg = findHoldPackage(s.metadata.package_id);
       return {
         state: "paid",
-        product: pkg ? `${pkg.label} ${s.metadata.days} วัน` : "เช่า AED อีเวนต์",
-        rental: pkg ? holdSummary(pkg, Number(s.metadata.days), Number(s.metadata.units) || 1) : "กันวงเงินบัตรเรียบร้อย",
+        product: pkg ? tpl(t.holdProduct, { label: pkg.label, days: s.metadata.days }) : t.holdProductFallback,
+        rental: pkg ? holdSummary(pkg, Number(s.metadata.days), Number(s.metadata.units) || 1) : t.holdFallback,
         hold: true,
       };
     }
@@ -53,50 +63,59 @@ async function loadSession(id: string | undefined): Promise<View> {
   }
 }
 
-export default async function CheckoutSuccessPage({ searchParams }: { searchParams: Promise<{ session_id?: string }> }) {
+type Success = Dictionary["checkout"]["success"];
+
+export default async function CheckoutSuccessPage({
+  params,
+  searchParams,
+}: PageParams & { searchParams: Promise<{ session_id?: string }> }) {
+  const { lang: rawLang } = await params;
+  const lang: Locale = hasLocale(rawLang) ? rawLang : defaultLocale;
   const { session_id } = await searchParams;
-  const v = await loadSession(session_id);
+  const t = (await getDictionaryFor(lang)).checkout.success;
+  const v = await loadSession(session_id, t);
   const ref = session_id ? session_id.slice(-8) : "";
-  const line = lineOaUrl(`สั่งซื้อ AED ออนไลน์แล้ว${ref ? ` (อ้างอิง ${ref})` : ""} ขอติดตามการจัดส่งครับ`);
+  const line = lineOaUrl(tpl(t.lineMessage, { ref: ref ? tpl(t.lineMessageRef, { ref }) : "" }));
+  const total = v.total != null ? totalLabel(v.total, lang) : "";
 
   return (
-    <MarketPage>
+    <MarketPage lang={lang}>
       {v.measurable && session_id && <OpenAIPurchase sessionId={session_id} />}
       <section className="market-section">
         <div className="market-container" style={{ maxWidth: 640 }}>
-          <p className="market-eyebrow">{v.state === "paid" ? "PAYMENT RECEIVED" : "ORDER RECEIVED"}</p>
+          <p className="market-eyebrow">{v.state === "paid" ? t.eyebrowPaid : t.eyebrowReceived}</p>
           <h1 style={{ fontSize: "clamp(30px,5vw,46px)", lineHeight: 1.25, margin: "8px 0 16px" }}>
-            {v.hold ? "กันวงเงินบัตรเรียบร้อย ขอบคุณครับ" : v.state === "paid" ? "ชำระเงินเรียบร้อย ขอบคุณครับ" : v.state === "pending" ? "รับคำสั่งซื้อแล้ว — รอยืนยันการชำระเงิน" : "ขอบคุณสำหรับคำสั่งซื้อ"}
+            {v.hold ? t.titleHold : v.state === "paid" ? t.titlePaid : v.state === "pending" ? t.titlePending : t.titleDefault}
           </h1>
           {v.rental ? (
             <>
               <p>
                 <strong>{v.product}</strong>
-                {v.total != null && <> · ชำระวันนี้ <strong>{thbExact(v.total)}</strong> (รวม VAT)</>}
+                {v.total != null && <> · {t.paidToday} <strong>{total}</strong> {t.inclVat}</>}
               </p>
               {v.hold ? (
-                <p>{v.rental} · ทีมงานจะติดต่อนัดส่งเครื่อง</p>
+                <p>{v.rental} · {t.holdFollowUp}</p>
               ) : (
-                <p>ผูกบัตรเรียบร้อย — {v.rental} · ระบบส่งใบเสร็จทางอีเมลทุกงวด และทีมงานส่งใบกำกับภาษีให้</p>
+                <p>{t.rentalLinked} {v.rental} · {t.rentalReceipts}</p>
               )}
             </>
           ) : (
             <>
               {v.product && v.total != null && (
                 <p>
-                  <strong>AED {v.product}</strong> × 1 · ยอดชำระ <strong>{thbExact(v.total)}</strong> (รวม VAT)
+                  <strong>AED {v.product}</strong> × 1 · {t.orderLine} <strong>{total}</strong> {t.inclVat}
                 </p>
               )}
               <p>
-                ทีมงานจะโทรยืนยันคำสั่งซื้อ นัดวันจัดส่ง/ติดตั้ง และส่งใบกำกับภาษีให้
-                {v.email ? <> · ใบเสร็จจาก Stripe ส่งไปที่ {v.email}</> : null}
+                {t.nextSteps}
+                {v.email ? <> · {tpl(t.stripeReceipt, { email: v.email })}</> : null}
               </p>
             </>
           )}
-          {ref && <p style={{ fontSize: 13, color: "#68776d" }}>เลขอ้างอิง: {ref}</p>}
+          {ref && <p style={{ fontSize: 13, color: "#68776d" }}>{tpl(t.reference, { ref })}</p>}
           <div className="market-actions" style={{ marginTop: 24 }}>
-            <MarketButton href={line} lineCta="checkout_success_line">ติดต่อทีมงานทาง LINE</MarketButton>
-            <MarketButton href={PHONE_HREF} secondary>โทร {PHONE_DISPLAY}</MarketButton>
+            <MarketButton href={line} lineCta="checkout_success_line">{t.lineButton}</MarketButton>
+            <MarketButton href={PHONE_HREF} secondary>{tpl(t.callButton, { phone: PHONE_DISPLAY })}</MarketButton>
           </div>
         </div>
       </section>

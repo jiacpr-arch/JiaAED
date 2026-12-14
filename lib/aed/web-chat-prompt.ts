@@ -144,3 +144,22 @@ ${articles.map((a) => `- ${a.title} — /articles/${a.slug}`).join("\n")}
 
 export const WEB_CHAT_GREETING =
   "สวัสดีครับ 🙏 ผมเจี่ย — AI ผู้ช่วยด้านเครื่อง AED ของเจี่ยรักษา\n\nสนใจสอบถามเรื่องอะไรครับ? ราคา สเปค เช่า/เช่าซื้อ หรือต้องการคำแนะนำเลือกรุ่นที่เหมาะกับสถานที่ของคุณ?";
+
+
+/**
+ * Appended as a second system block on the English site (/en). The Thai prompt above is sent unchanged for
+ * Thai, so the cached Thai prefix and every guard test are untouched.
+ */
+export const WEB_CHAT_ENGLISH_INSTRUCTION = `## Language: English (visitor is on the English version of the site)
+- Reply in natural British English, even though the knowledge above is written in Thai. If the visitor clearly writes in another language, reply in that language instead.
+- Translate product, package and page names naturally (e.g. "Yuwell HeartSave Y2", "rent-to-own", "request a quote"). Never leave Thai script in a reply except a name the visitor must recognise.
+- Write prices as "THB 49,900 ex VAT" (not ฿). Keep the VAT rule above: always say "ex VAT", and quote the total "incl. 7% VAT" only when asked for a total or a quotation.
+- Refer to the company as "Jia Raksa" and to the registration as "Thai FDA" (อย.). Do not translate or invent any registration number, licence, price, spec or claim: use only what the knowledge above states, and say you will check with the team if you do not know.
+- Use the same link paths listed above ([Request a quote](/quote), [compare models](/aed/compare), ...); the site shows them in English automatically. Add nothing that is not in that list.
+- Every restriction above still applies in full.`;
+
+/** System blocks for one web-chat request: the Thai prompt (cached), plus the English instruction for /en. */
+export function webChatSystemBlocks(lang: "th" | "en"): { type: "text"; text: string; cache_control?: { type: "ephemeral" } }[] {
+  const base = { type: "text" as const, text: WEB_CHAT_SYSTEM_PROMPT, cache_control: { type: "ephemeral" as const } };
+  return lang === "en" ? [base, { type: "text" as const, text: WEB_CHAT_ENGLISH_INSTRUCTION }] : [base];
+}

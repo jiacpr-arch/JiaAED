@@ -3,31 +3,42 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageHero } from "@/app/components/PageHero";
-import { articles, articleCover } from "@/lib/aed/articles";
+import { articleCover } from "@/lib/aed/articles";
+import { getArticles } from "@/lib/aed/articles-en";
+import { alternatesFor, robotsFor } from "@/lib/i18n/alternates";
+import { localizePath } from "@/lib/i18n/config";
+import { tpl } from "@/lib/i18n/format";
+import { getDictionary, getLocale } from "@/lib/i18n/get-dictionary";
 
-export const metadata: Metadata = {
-  title: "บทความ AED — ความรู้และวิธีใช้",
-  description:
-    "บทความเกี่ยวกับเครื่อง AED วิธีการใช้งาน การบำรุงรักษา และมาตรฐานความปลอดภัย",
-  alternates: { canonical: "/articles" },
-  openGraph: {
-    title: "บทความ AED — ความรู้และวิธีใช้ | JiaAED",
-    description: "บทความเกี่ยวกับเครื่อง AED วิธีการใช้งาน การบำรุงรักษา และมาตรฐานความปลอดภัย",
-    images: [{ url: "/images/primedic-y2-open.jpg", width: 1254, height: 1254, alt: "AED Yuwell HeartSave Y2" }],
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLocale();
+  const { articles: t } = await getDictionary();
+  return {
+    title: t.index.metaTitle,
+    description: t.index.metaDescription,
+    alternates: alternatesFor("/articles", lang),
+    openGraph: {
+      title: t.index.ogTitle,
+      description: t.index.metaDescription,
+      images: [{ url: "/images/primedic-y2-open.jpg", width: 1254, height: 1254, alt: t.index.imageAlt }],
+    },
+    ...robotsFor(lang),
+  };
+}
 
-export default function ArticlesIndex() {
-  const sorted = [...articles].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+export default async function ArticlesIndex() {
+  const lang = await getLocale();
+  const { articles: t } = await getDictionary();
+  const sorted = [...getArticles(lang)].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 
   return (
     <MarketPage>
       <div className="market-content">
 
       <PageHero
-        badge="✍️ บทความ"
-        title="บทความความรู้เกี่ยวกับ AED"
-        subtitle="ความรู้พื้นฐาน วิธีใช้ การบำรุงรักษา และมาตรฐานความปลอดภัย"
+        badge={t.index.badge}
+        title={t.index.title}
+        subtitle={t.index.subtitle}
       />
 
       <section className="py-12 px-4">
@@ -35,7 +46,7 @@ export default function ArticlesIndex() {
           {sorted.map((a) => (
             <Link
               key={a.slug}
-              href={`/articles/${a.slug}`}
+              href={localizePath(`/articles/${a.slug}`, lang)}
               className="flex bg-gray-900 hover:bg-gray-800 border border-gray-800 hover:border-yellow-400/40 rounded-xl overflow-hidden transition-colors"
             >
               <div className="relative w-28 sm:w-44 flex-shrink-0">
@@ -49,9 +60,9 @@ export default function ArticlesIndex() {
               </div>
               <div className="p-5 sm:p-6 min-w-0">
                 <div className="flex flex-wrap gap-2 mb-2">
-                  {a.tags.map((t) => (
-                    <span key={t} className="text-[10px] font-semibold bg-yellow-400/10 text-yellow-400 px-2 py-0.5 rounded border border-yellow-400/20">
-                      {t}
+                  {a.tags.map((tag) => (
+                    <span key={tag} className="text-[10px] font-semibold bg-yellow-400/10 text-yellow-400 px-2 py-0.5 rounded border border-yellow-400/20">
+                      {tag}
                     </span>
                   ))}
                 </div>
@@ -60,7 +71,7 @@ export default function ArticlesIndex() {
                 <div className="text-xs text-gray-500 flex gap-3">
                   <span>{a.publishedAt}</span>
                   <span>·</span>
-                  <span>อ่าน ~{a.readMinutes} นาที</span>
+                  <span>{tpl(t.readTime, { n: a.readMinutes })}</span>
                 </div>
               </div>
             </Link>

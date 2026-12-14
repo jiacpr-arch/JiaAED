@@ -8,6 +8,7 @@
  */
 import { NextResponse } from "next/server";
 import { checkoutEnabled, findCheckoutItem } from "@/lib/aed/checkout";
+import { parseCheckoutLang } from "@/lib/aed/checkout-locale";
 import { createOrderSession } from "@/lib/aed/checkout-sessions";
 import { receiptFromCookies } from "@/lib/aed/purchase-delivery.mjs";
 import { purchaseOperation } from "@/lib/aed/purchase-receipt";
@@ -15,13 +16,17 @@ import { getStripe } from "@/lib/aed/stripe";
 
 export const runtime = "nodejs";
 
-async function readProductId(req: Request): Promise<unknown> {
+async function readBody(req: Request): Promise<{ productId: unknown; lang: unknown }> {
   const type = req.headers.get("content-type") ?? "";
   try {
-    if (type.includes("application/json")) return ((await req.json()) as { productId?: unknown }).productId;
-    return (await req.formData()).get("productId");
+    if (type.includes("application/json")) {
+      const b = (await req.json()) as { productId?: unknown; lang?: unknown };
+      return { productId: b.productId, lang: b.lang };
+    }
+    const f = await req.formData();
+    return { productId: f.get("productId"), lang: f.get("lang") };
   } catch {
-    return null;
+    return { productId: null, lang: null };
   }
 }
 
@@ -31,7 +36,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "checkout_disabled" }, { status: 503 });
   }
 
-  const item = findCheckoutItem(await readProductId(req));
+  const body = await readBody(req);
+  const lang = parseCheckoutLang(body.lang); // optional; default Thai
+  const item = findCheckoutItem(body.productId);
   if (!item) return NextResponse.json({ ok: false, error: "unknown_product" }, { status: 400 });
 
   try {
@@ -42,7 +49,7 @@ export async function POST(req: Request) {
       try { await purchaseOperation("register", {receipt: receipt.receipt}); }
       catch { console.warn("[AED] measurement consent unavailable"); }
     }
-    const session = await createOrderSession(stripe, {item, metadata: {
+    const session = await createOrderSession(stripe, {item, lang, metadata: {
       openai_storefront: "1", ...(managed ? {openai_delivery: "webhook_v1"} : {})
     }});
     if (receipt && session.livemode) {

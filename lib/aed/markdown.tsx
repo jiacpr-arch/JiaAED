@@ -1,4 +1,5 @@
 import React from "react";
+import { localizePath, type Locale } from "@/lib/i18n/config";
 
 /**
  * Minimal markdown renderer for trusted in-repo article content.
@@ -22,7 +23,7 @@ export function safeHref(href: string): string | null {
   return null;
 }
 
-function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
+function renderInline(text: string, keyPrefix: string, lang: Locale): React.ReactNode[] {
   // Split into tokens for [text](url) and **bold**
   const nodes: React.ReactNode[] = [];
   const regex = /\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*/g;
@@ -34,7 +35,9 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
       nodes.push(text.slice(last, match.index));
     }
     if (match[1] !== undefined && match[2] !== undefined) {
-      const href = safeHref(match[2]);
+      const safe = safeHref(match[2]);
+      // Site-relative links follow the page language ("/aed" → "/en/aed"); anchors and external links are left alone.
+      const href = safe && safe.startsWith("/") ? localizePath(safe, lang) : safe;
       if (!href) {
         nodes.push(match[1]);
         last = regex.lastIndex;
@@ -66,7 +69,7 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
   return nodes;
 }
 
-export function renderMarkdown(src: string): React.ReactNode {
+export function renderMarkdown(src: string, lang: Locale = "th"): React.ReactNode {
   const lines = src.split("\n");
   const blocks: React.ReactNode[] = [];
   let listBuf: string[] = [];
@@ -77,7 +80,7 @@ export function renderMarkdown(src: string): React.ReactNode {
   const flushList = () => {
     if (listBuf.length === 0) return;
     const items = listBuf.map((it, i) => (
-      <li key={i}>{renderInline(it, `li-${key}-${i}`)}</li>
+      <li key={i}>{renderInline(it, `li-${key}-${i}`, lang)}</li>
     ));
     blocks.push(
       listOrdered ? (
@@ -105,7 +108,7 @@ export function renderMarkdown(src: string): React.ReactNode {
     const text = paraBuf.join(" ");
     blocks.push(
       <p key={`p-${key++}`} className="text-gray-300 leading-relaxed my-3">
-        {renderInline(text, `p-${key}`)}
+        {renderInline(text, `p-${key}`, lang)}
       </p>,
     );
     paraBuf = [];
@@ -118,7 +121,7 @@ export function renderMarkdown(src: string): React.ReactNode {
       flushPara();
       blocks.push(
         <h3 key={`h3-${key++}`} className="text-lg font-bold text-white mt-6 mb-2">
-          {renderInline(line.slice(4), `h3-${key}`)}
+          {renderInline(line.slice(4), `h3-${key}`, lang)}
         </h3>,
       );
     } else if (line.startsWith("## ")) {
@@ -126,7 +129,7 @@ export function renderMarkdown(src: string): React.ReactNode {
       flushPara();
       blocks.push(
         <h2 key={`h2-${key++}`} className="text-2xl font-bold text-yellow-400 mt-8 mb-3">
-          {renderInline(line.slice(3), `h2-${key}`)}
+          {renderInline(line.slice(3), `h2-${key}`, lang)}
         </h2>,
       );
     } else if (/^-\s+/.test(line)) {

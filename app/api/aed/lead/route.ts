@@ -300,7 +300,7 @@ export async function POST(req: Request) {
     const sentToday = await countRecent("aed_leads", [["email", email]], DAY, { excludePartial: true });
     if (!overLimit(sentToday, 2)) {
       waitUntil(
-        sendLeadAutoReply({ to: email, fullName, productName }).catch((e) =>
+        sendLeadAutoReply({ to: email, fullName, productName, lang }).catch((e) =>
           console.error("[AED] auto-reply failed:", e),
         ),
       );

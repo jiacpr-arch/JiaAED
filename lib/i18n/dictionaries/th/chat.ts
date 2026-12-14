@@ -1,1 +1,21 @@
-export const chat = {};
+export const chat = {
+  greeting:
+    "สวัสดีครับ 🙏 ผมเจี่ย — AI ผู้ช่วยขาย AED Yuwell / PRIMEDIC HeartSave\n\nสนใจสอบถามเรื่องอะไรครับ? ราคา สเปค การติดตั้ง หรือคำแนะนำเลือกรุ่น?",
+  launcher: "JIA AI",
+  openAria: "เปิดแชท AI",
+  closeAria: "ปิดแชท",
+  title: "เจี่ย AI",
+  subtitle: "ผู้ช่วยขาย AED · ออนไลน์",
+  resetTitle: "เริ่มแชทใหม่",
+  resetLabel: "↻ ใหม่",
+  typing: "เจี่ยกำลังพิมพ์...",
+  quote: "📨 ขอใบเสนอราคา",
+  line: "💬 LINE",
+  inputAria: "พิมพ์คำถามถึงเจี่ย AI",
+  placeholder: "พิมพ์คำถาม...",
+  send: "ส่ง",
+  disclaimer: "AI อาจให้ข้อมูลคลาดเคลื่อน · สำหรับราคาแน่นอน ทัก LINE หรือกรอกฟอร์ม",
+  errBusy: "ตอนนี้มีคำถามเข้ามาเยอะ รบกวนลองใหม่อีกสักครู่ หรือทักทาง LINE ได้ทันทีครับ",
+  errGeneric: "ขออภัย ระบบขัดข้องชั่วคราว ลองอีกครั้งหรือทักทาง LINE",
+  errNetwork: "เครือข่ายมีปัญหา ลองใหม่อีกครั้ง",
+};

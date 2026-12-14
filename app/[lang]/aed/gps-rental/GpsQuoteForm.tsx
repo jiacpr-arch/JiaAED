@@ -8,6 +8,10 @@ import { newEventId, readFbTracking } from "@/lib/aed/fb-tracking";
 import { fireLeadConversions } from "@/lib/aed/lead-conversions-client";
 import { LINE_DISPLAY_ID, LINE_OA } from "@/lib/aed/line";
 import { GPS_RENTAL_LEAD, QUOTE_NEEDS, type QuoteNeed } from "@/lib/aed/gps-rental-page";
+import { LocaleLink } from "@/app/components/LocaleLink";
+import { localeFromPathname } from "@/lib/i18n/config";
+import { tpl } from "@/lib/i18n/format";
+import type { Dictionary } from "@/lib/i18n/dictionaries/th";
 
 const UTM_KEYS = ["source", "medium", "campaign", "term", "content"] as const;
 
@@ -36,7 +40,11 @@ function needFromHash(): QuoteNeed | null {
 
 type State = "idle" | "submitting" | "done" | "error";
 
-export function GpsQuoteForm() {
+/**
+ * `t` is the dictionary's gps.form slice and `needs` the need chips in the page language (ids match QUOTE_NEEDS).
+ * The staff-facing lead message stays Thai (QUOTE_NEEDS labels); the visitor's language travels in `lang`.
+ */
+export function GpsQuoteForm({ t, needs }: { t: Dictionary["gps"]["form"]; needs: { id: QuoteNeed; label: string }[] }) {
   const [state, setState] = useState<State>("idle");
   const [error, setError] = useState<string | null>(null);
   const [need, setNeed] = useState<QuoteNeed>("rent");
@@ -61,8 +69,8 @@ export function GpsQuoteForm() {
     const fd = new FormData(e.currentTarget);
     const get = (k: string) => String(fd.get(k) || "").trim();
     const phone = get("phone");
-    if (!phone) return fail("กรุณากรอกเบอร์โทร");
-    if (!fd.get("consent")) return fail("กรุณายินยอมให้ติดต่อกลับเพื่อส่งใบเสนอราคา");
+    if (!phone) return fail(t.errPhone);
+    if (!fd.get("consent")) return fail(t.errConsent);
 
     setState("submitting");
     setError(null);
@@ -97,6 +105,7 @@ export function GpsQuoteForm() {
           fbp: fb.fbp,
           eventId,
           pageUrl: window.location.href,
+          lang: localeFromPathname(window.location.pathname),
           hp: get("hp_field"),
           marketingConsent: hasMarketingConsent(),
           gaClientId: readGaClientId(hasMarketingConsent()),
@@ -107,17 +116,17 @@ export function GpsQuoteForm() {
         trackEvent("lead_form_error", { variant: GPS_RENTAL_LEAD.variant, error: json.error ?? "unknown" });
         return fail(
           json.error === "invalid_phone"
-            ? "เบอร์โทรไม่ถูกต้อง กรุณาใส่เบอร์ 10 หลัก เช่น 0812345678"
+            ? t.errInvalidPhone
             : json.error === "rate_limited"
-              ? "ส่งบ่อยเกินไป กรุณาลองใหม่ภายหลัง หรือทัก LINE"
-              : "ส่งไม่สำเร็จ กรุณาลองใหม่ หรือทัก LINE",
+              ? t.errRateLimited
+              : t.errSend,
         );
       }
       // Conversions fire only for a lead the server stored — never for a honeypot skip.
       if (!json.skipped) fireLeadConversions({ variant: GPS_RENTAL_LEAD.variant, productId: GPS_RENTAL_LEAD.productId, leadId: json.leadId, eventId });
       setState("done");
     } catch {
-      fail("เครือข่ายขัดข้อง ลองใหม่อีกครั้ง");
+      fail(t.errNetwork);
     }
   }
 
@@ -129,8 +138,8 @@ export function GpsQuoteForm() {
   if (state === "done") {
     return (
       <div className="rounded-2xl border border-teal-300 bg-teal-50 p-6 text-center" role="status" data-testid="quote-thanks">
-        <p className="m-0 text-lg font-extrabold text-[#0b2545]">ขอบคุณครับ ได้รับคำขอแล้ว</p>
-        <p className="m-0 mt-2 text-sm text-slate-600">ทีมงานจะติดต่อกลับเพื่อส่งใบเสนอราคาภายใน 24 ชม. (วันทำการ)</p>
+        <p className="m-0 text-lg font-extrabold text-[#0b2545]">{t.thanksTitle}</p>
+        <p className="m-0 mt-2 text-sm text-slate-600">{t.thanksText}</p>
         <a
           href={LINE_OA}
           target="_blank"
@@ -139,7 +148,7 @@ export function GpsQuoteForm() {
           data-product="yuwell-gps"
           className="mt-4 inline-block rounded-xl bg-[#06C755] px-5 py-3 text-sm font-bold text-white"
         >
-          คุยต่อทาง LINE {LINE_DISPLAY_ID}
+          {tpl(t.thanksLine, { id: LINE_DISPLAY_ID })}
         </a>
       </div>
     );
@@ -166,9 +175,9 @@ export function GpsQuoteForm() {
       </div>
 
       <fieldset className="m-0 border-0 p-0">
-        <legend className={label}>ต้องการ</legend>
+        <legend className={label}>{t.need}</legend>
         <div className="flex flex-wrap gap-2">
-          {QUOTE_NEEDS.map((n) => (
+          {needs.map((n) => (
             <button
               key={n.id}
               type="button"
@@ -184,33 +193,33 @@ export function GpsQuoteForm() {
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div>
-          <label className={label} htmlFor="q-name">ชื่อผู้ติดต่อ</label>
+          <label className={label} htmlFor="q-name">{t.name}</label>
           <input id="q-name" name="fullName" autoComplete="name" className={input} />
         </div>
         <div>
-          <label className={label} htmlFor="q-company">บริษัท / องค์กร</label>
+          <label className={label} htmlFor="q-company">{t.company}</label>
           <input id="q-company" name="company" autoComplete="organization" className={input} />
         </div>
         <div>
-          <label className={label} htmlFor="q-phone">เบอร์โทร *</label>
-          <input id="q-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required className={input} placeholder="08x-xxx-xxxx" />
+          <label className={label} htmlFor="q-phone">{t.phone}</label>
+          <input id="q-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required className={input} placeholder={t.phonePlaceholder} />
         </div>
         <div>
-          <label className={label} htmlFor="q-line">LINE ID (ถ้ามี)</label>
+          <label className={label} htmlFor="q-line">{t.lineId}</label>
           <input id="q-line" name="lineId" className={input} />
         </div>
         <div>
-          <label className={label} htmlFor="q-province">จังหวัด</label>
-          <input id="q-province" name="province" autoComplete="address-level1" className={input} placeholder="เช่น กรุงเทพฯ" />
+          <label className={label} htmlFor="q-province">{t.province}</label>
+          <input id="q-province" name="province" autoComplete="address-level1" className={input} placeholder={t.provincePlaceholder} />
         </div>
         <div>
-          <label className={label} htmlFor="q-units">จำนวนเครื่อง</label>
+          <label className={label} htmlFor="q-units">{t.units}</label>
           <select id="q-units" name="unitCount" className={input} defaultValue="1">
-            <option value="1">1 เครื่อง</option>
-            <option value="2-4">2–4 เครื่อง</option>
-            <option value="5-9">5–9 เครื่อง</option>
-            <option value="10-49">10–49 เครื่อง</option>
-            <option value="50+">50 เครื่องขึ้นไป</option>
+            <option value="1">{t.unitOptions.one}</option>
+            <option value="2-4">{t.unitOptions.twoToFour}</option>
+            <option value="5-9">{t.unitOptions.fiveToNine}</option>
+            <option value="10-49">{t.unitOptions.tenToFortyNine}</option>
+            <option value="50+">{t.unitOptions.fiftyPlus}</option>
           </select>
         </div>
       </div>
@@ -218,8 +227,8 @@ export function GpsQuoteForm() {
       <label className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-slate-600">
         <input type="checkbox" name="consent" value="yes" className="mt-0.5 h-4 w-4 shrink-0" />
         <span>
-          ยินยอมให้ บริษัท เจี่ยรักษา จำกัด ใช้ข้อมูลนี้ติดต่อกลับเพื่อเสนอราคาและให้คำปรึกษาเรื่อง AED ตาม{" "}
-          <a href="/privacy" className="underline">นโยบายความเป็นส่วนตัว</a>
+          {t.consentPre}
+          <LocaleLink href="/privacy" className="underline">{t.privacy}</LocaleLink>
         </span>
       </label>
 
@@ -230,7 +239,7 @@ export function GpsQuoteForm() {
         disabled={state === "submitting"}
         className="mt-4 w-full rounded-xl bg-[#f59e0b] px-6 py-3.5 text-base font-extrabold text-[#0b2545] transition hover:bg-[#fbbf24] disabled:opacity-60"
       >
-        {state === "submitting" ? "กำลังส่ง…" : "ขอใบเสนอราคา"}
+        {state === "submitting" ? t.submitting : t.submit}
       </button>
       <a
         href={LINE_OA}
@@ -240,7 +249,7 @@ export function GpsQuoteForm() {
         data-product="yuwell-gps"
         className="mt-2 block rounded-xl bg-[#06C755] px-6 py-3 text-center text-sm font-bold text-white"
       >
-        หรือปรึกษาทาง LINE {LINE_DISPLAY_ID}
+        {tpl(t.lineAlt, { id: LINE_DISPLAY_ID })}
       </a>
     </form>
   );

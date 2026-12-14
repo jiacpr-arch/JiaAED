@@ -14,7 +14,6 @@ import {
   SHORT_RENTAL_MAX_DAYS,
   THREE_YEAR_DISCOUNT,
   multiUnitPricing,
-  rentalPlans,
   rentToOwnBreakdowns,
   rentToOwnTotal,
 } from "@/lib/aed/rental";
@@ -24,76 +23,43 @@ import { SISTER_SITES, rentalAdvantages } from "@/lib/aed/ecosystem";
 import { RENT_TO_OWN_CABINET_ADDON, RENT_TO_OWN_ELIGIBILITY, RENT_TO_OWN_OWNERSHIP_NOTE } from "@/lib/aed/packages";
 import { LINE_OA, LINE_DISPLAY_ID } from "@/lib/aed/line";
 import { PACKAGE_TRAINING_PERK } from "@/lib/aed/promotion";
-import { getDictionary } from "@/lib/i18n/get-dictionary";
+import {
+  PACKAGE_TRAINING_PERK_EN,
+  RENTAL_CREDIT_NOTE_EN,
+  RENTAL_EXPENSE_NOTE_EN,
+  RENT_TO_OWN_ELIGIBILITY_EN,
+  RENT_TO_OWN_OWNERSHIP_NOTE_EN,
+  SISTER_LABELS_EN,
+  rentalAdvantagesEn,
+  rtoCashPriceLabelEn,
+  subscriptionMatrixEn,
+  subscriptionTierEn,
+} from "@/lib/aed/rental-en";
+import { alternatesFor, robotsFor } from "@/lib/i18n/alternates";
+import { localizePath } from "@/lib/i18n/config";
+import { money, tpl } from "@/lib/i18n/format";
+import { getDictionary, getLocale } from "@/lib/i18n/get-dictionary";
 
 export const revalidate = 3600;
-export const metadata: Metadata = {
-  title: "เช่า AED รายวัน รายสัปดาห์ รายเดือน รายปี และเช่าซื้อ — ราคาและเงื่อนไข",
-  description:
-    "เช่าเครื่อง AED HeartSave Y8 GPS เลือกตามระยะเวลาที่ใช้: รายวันสำหรับอีเวนต์ รายสัปดาห์ รายเดือน หรือติดตั้งประจำรายปีพร้อมทีมดูแล และเช่าซื้อเพื่อเป็นเจ้าของ",
-  alternates: { canonical: "/aed/rental" },
-};
 
-const thb = (n: number) => `฿${n.toLocaleString()}`;
-const plan = (id: string) => rentalPlans.find((p) => p.id === id)!;
-const monthPlan = plan("rent-month");
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLocale();
+  const { rental } = await getDictionary();
+  return { title: rental.page.meta.title, description: rental.page.meta.description, alternates: alternatesFor("/aed/rental", lang), ...robotsFor(lang) };
+}
+
 const threeYearPct = Math.round(THREE_YEAR_DISCOUNT * 100);
 const cheapestBuy = Math.min(...primedicModels.map((m) => m.price));
-
-// Owner, 25 ต.ค. 2026: visitors pick "how long" first, then see at most three
-// prices. Rare durations (3 วัน, 14 วัน, 3–11 เดือน) are a line under the cards
-// and are closed in chat; the bots still know every plan.
-const shortItems = [
-  {
-    id: "rent-day",
-    kicker: "รายวัน",
-    title: "อีเวนต์ 1 วัน",
-    price: RENTAL_PRICES.eventFirstDay,
-    unit: "/ วันแรก",
-    lines: [`วันถัดไป ${thb(RENTAL_PRICES.eventNextDay)}/วัน (เช่าได้ 1–${SHORT_RENTAL_MAX_DAYS} วัน)`, "งานวิ่ง คอนเสิร์ต งานกีฬา กองถ่าย", "ส่ง-รับถึงงาน (คิดตามระยะทาง)"],
-    deposit: `กันวงเงินบัตร ${thb(RENTAL_DEPOSITS.eventCardHold)} เมื่อเข้าเงื่อนไข หรือเงินสด ${thb(RENTAL_DEPOSITS.eventCash)}`,
-  },
-  {
-    id: "rent-week",
-    kicker: "รายสัปดาห์",
-    title: "7 วัน",
-    price: RENTAL_PRICES.eventWeekly,
-    unit: "/ 7 วัน",
-    lines: ["งานหลายวัน ค่าย อบรมนอกสถานที่", "พร้อมแผ่นอิเล็กโทรด + แบตเตอรี่", "แนะนำการใช้งานก่อนเริ่มงาน"],
-    deposit: `เงินสด ${thb(RENTAL_DEPOSITS.eventCash)} (กันวงเงินบัตรไม่ได้ เพราะเกิน ${SHORT_RENTAL_MAX_DAYS} วัน)`,
-  },
-  {
-    id: "rent-month",
-    kicker: "รายเดือน",
-    title: "1 เดือน",
-    price: RENTAL_PRICES.oneMonth,
-    unit: "/ เดือน",
-    lines: ["ไม่มีขั้นต่ำ", "ไซต์งานระยะสั้น ออฟฟิศชั่วคราว ทดลองใช้", "พร้อมแผ่นอิเล็กโทรด + แบตเตอรี่"],
-    deposit: monthPlan.deposit,
-  },
-];
 
 const tierImages: Record<string, string> = {
   "managed-basic": "/images/yuwell-gps-aed.webp",
   "managed-pro": "/images/primedic-y8-open.png",
   "managed-elite": dashboardImage,
 };
-const tierBullets = (id: (typeof subscriptionTiers)[number]["id"]) =>
-  subscriptionMatrix
-    .filter((row) => row.values[id] !== false)
-    .map((row) => (row.values[id] === true ? row.feature : `${row.feature.replace(/ \(ครั้ง\/ปี\)$/, "")}: ${row.values[id]}`));
 
-const rentalFaqs = [
-  {
-    question: "เช่าขั้นต่ำกี่วัน และเช่ายาวได้แค่ไหน?",
-    answer: `เช่าได้ตั้งแต่ 1 วัน (${thb(RENTAL_PRICES.eventFirstDay)}) ไปจนถึงสัญญารายปี (เช่ารายวัน 1–${SHORT_RENTAL_MAX_DAYS} วัน ทัก LINE เพื่อเช็กคิวและยืนยันเงื่อนไขแพ็กอีเวนต์) มีแพ็ก 3 วัน ${thb(RENTAL_PRICES.eventWeekend)} · 14 วัน ${thb(RENTAL_PRICES.eventFortnight)} · ใช้ต่อเนื่อง ${RENTAL_PRICES.flexMinMonths}–11 เดือน ${thb(RENTAL_PRICES.flexMonthly)}/เดือน และสัญญา 3 ปีลด ${threeYearPct}%`,
-  },
-  { question: "เช่าสั้นแล้วอยากทำสัญญารายปีต่อ ได้ส่วนลดไหม?", answer: RENTAL_CREDIT_NOTE },
-  { question: "ต้องวางมัดจำเท่าไร?", answer: `รายวัน (1–${SHORT_RENTAL_MAX_DAYS} วัน): กันวงเงินบัตร ${thb(RENTAL_DEPOSITS.eventCardHold)} หรือเงินสด ${thb(RENTAL_DEPOSITS.eventCash)} · รายสัปดาห์/14 วัน: เงินสด ${thb(RENTAL_DEPOSITS.eventCash)} · รายเดือน: ${monthPlan.deposit} · รายปี: ${plan("rent-annual").deposit} มัดจำคืนเต็มจำนวนเมื่อคืนเครื่องครบสภาพ` },
-  { question: "เช่าเหมาจ่ายเป็นค่าใช้จ่ายบริษัทได้ไหม?", answer: RENTAL_EXPENSE_NOTE },
-  { question: "เช่ากับเช่าซื้อต่างกันอย่างไร?", answer: `แผนเช่าจบสัญญาแล้วคืนเครื่อง ส่วนเช่าซื้อผ่อนครบ ${rentToOwnBreakdowns[0].months} เดือนแล้วเครื่องเป็นของคุณ` },
-];
-
+// Owner, 25 ต.ค. 2026: visitors pick "how long" first, then see at most three
+// prices. Rare durations (3 วัน, 14 วัน, 3–11 เดือน) are a line under the cards
+// and are closed in chat; the bots still know every plan.
 function LineLink({ cta, product, children }: { cta: string; product: string; children: React.ReactNode }) {
   return (
     <a href={LINE_OA} target="_blank" rel="noopener noreferrer" data-line-cta={cta} data-product={product} className="market-card-link">
@@ -103,72 +69,124 @@ function LineLink({ cta, product, children }: { cta: string; product: string; ch
 }
 
 export default async function RentalPage() {
-  const miniFormDict = (await getDictionary()).quote.mini;
+  const lang = await getLocale();
+  const dict = await getDictionary();
+  const d = dict.rental.page;
+  const miniFormDict = dict.quote.mini;
+  const L = (path: string) => localizePath(path, lang);
+  const thb = (n: number) => money(n, lang);
+  const en = lang === "en";
+
+  const creditNote = en ? RENTAL_CREDIT_NOTE_EN : RENTAL_CREDIT_NOTE;
+  const expenseNote = en ? RENTAL_EXPENSE_NOTE_EN : RENTAL_EXPENSE_NOTE;
+  const eligibility = en ? RENT_TO_OWN_ELIGIBILITY_EN : RENT_TO_OWN_ELIGIBILITY;
+  const ownershipNote = en ? RENT_TO_OWN_OWNERSHIP_NOTE_EN : RENT_TO_OWN_OWNERSHIP_NOTE;
+  const trainingPerk = en ? PACKAGE_TRAINING_PERK_EN : PACKAGE_TRAINING_PERK;
+
+  const deposits = {
+    flex: tpl(dict.rental.deposits.flex, { flex: thb(RENTAL_DEPOSITS.flex), corporate: thb(RENTAL_DEPOSITS.flexCorporate) }),
+    annual: tpl(dict.rental.deposits.annual, { annual: thb(RENTAL_DEPOSITS.annual) }),
+  };
+  const vars = {
+    nextDay: thb(RENTAL_PRICES.eventNextDay),
+    maxDays: SHORT_RENTAL_MAX_DAYS,
+    cardHold: thb(RENTAL_DEPOSITS.eventCardHold),
+    cash: thb(RENTAL_DEPOSITS.eventCash),
+    weekend: thb(RENTAL_PRICES.eventWeekend),
+    fortnight: thb(RENTAL_PRICES.eventFortnight),
+    flexMin: RENTAL_PRICES.flexMinMonths,
+    flexMonthly: thb(RENTAL_PRICES.flexMonthly),
+  };
+
+  const shortItems = [
+    { id: "rent-day", ...d.short.day, deposit: tpl(d.short.day.deposit, vars), lines: d.short.day.lines.map((l) => tpl(l, vars)), price: RENTAL_PRICES.eventFirstDay },
+    { id: "rent-week", ...d.short.week, deposit: tpl(d.short.week.deposit, vars), lines: d.short.week.lines.map((l) => tpl(l, vars)), price: RENTAL_PRICES.eventWeekly },
+    { id: "rent-month", ...d.short.month, deposit: deposits.flex, lines: d.short.month.lines.map((l) => tpl(l, vars)), price: RENTAL_PRICES.oneMonth },
+  ];
+
+  const tiers = subscriptionTiers.map((t) => (en ? { ...t, ...subscriptionTierEn[t.id] } : t));
+  const matrix = en ? subscriptionMatrixEn : subscriptionMatrix;
+  const tierBullets = (id: (typeof subscriptionTiers)[number]["id"]) =>
+    matrix
+      .filter((row) => row.values[id] !== false)
+      .map((row) => (row.values[id] === true ? row.feature : `${row.feature.replace(/ \((ครั้ง|visits|sessions)\/(ปี|year)\)$/, "")}: ${row.values[id]}`));
+
+  const advantages = en ? rentalAdvantagesEn.map((r) => ({ item: r.item, jiaaed: r.jiaaed })) : rentalAdvantages.map((r) => ({ item: r.item, jiaaed: r.jiaaed }));
+  const sister = (k: keyof typeof SISTER_LABELS_EN) => (en ? SISTER_LABELS_EN[k] : SISTER_SITES[k].label);
+
+  const rentalFaqs = [
+    { question: d.faqs.minDays.question, answer: tpl(d.faqs.minDays.answer, { ...vars, firstDay: thb(RENTAL_PRICES.eventFirstDay), pct: threeYearPct }) },
+    { question: d.faqs.credit.question, answer: creditNote },
+    { question: d.faqs.deposit.question, answer: tpl(d.faqs.deposit.answer, { ...vars, month: deposits.flex, annual: deposits.annual }) },
+    { question: d.faqs.expense.question, answer: expenseNote },
+    { question: d.faqs.rentVsBuy.question, answer: tpl(d.faqs.rentVsBuy.answer, { months: rentToOwnBreakdowns[0].months }) },
+  ];
+
   return <MarketPage>
-    <FaqStructuredData items={rentalFaqs} />
-    <BreadcrumbStructuredData items={[{ name: "หน้าแรก", path: "/" }, { name: "AED", path: "/aed" }, { name: "เช่า AED", path: "/aed/rental" }]} />
-    <MarketHero eyebrow="AED RENTAL" title="เช่า AED เลือกตามเวลาที่ใช้." description="ตั้งแต่งานวันเดียวไปจนถึงติดตั้งประจำรายปีพร้อมทีมดูแล เครื่อง HeartSave Y8 GPS ทุกเครื่อง พร้อมแผ่นและแบตเตอรี่" image="/images/jiaaed-hero-2026.png">
-      <MarketButton href="#choose" lineCta="rental_hero_choose">เลือกระยะเวลา</MarketButton>
-      <MarketButton href={LINE_OA} lineCta="rental_hero_line" secondary>ทัก LINE {LINE_DISPLAY_ID}</MarketButton>
-      <MarketButton href="/aed/gps-rental" lineCta="rental_hero_gps" secondary>AED GPS 4G + ระบบดูแลเครื่อง</MarketButton>
+    <FaqStructuredData items={rentalFaqs} lang={lang} />
+    <BreadcrumbStructuredData items={[{ name: d.breadcrumb.home, path: L("/") }, { name: d.breadcrumb.aed, path: L("/aed") }, { name: d.breadcrumb.rental, path: L("/aed/rental") }]} />
+    <MarketHero eyebrow={d.hero.eyebrow} title={d.hero.title} description={d.hero.description} image="/images/jiaaed-hero-2026.png">
+      <MarketButton href="#choose" lineCta="rental_hero_choose">{d.hero.choose}</MarketButton>
+      <MarketButton href={LINE_OA} lineCta="rental_hero_line" secondary>{tpl(d.hero.line, { id: LINE_DISPLAY_ID })}</MarketButton>
+      <MarketButton href="/aed/gps-rental" lineCta="rental_hero_gps" secondary>{d.hero.gps}</MarketButton>
     </MarketHero>
 
-    <nav id="choose" className="market-tabs" aria-label="เลือกระยะเวลาเช่า"><div className="market-container market-tabs-inner">
-      <a href="#short" data-cta="rental_tab_short"><small>① ใช้ชั่วคราว</small><b>วัน · สัปดาห์ · เดือน</b><span>เริ่ม {thb(RENTAL_PRICES.eventFirstDay)}/วัน</span></a>
-      <a href="#yearly" data-cta="rental_tab_yearly"><small>② ติดตั้งประจำ</small><b>สัญญารายปี</b><span>เริ่ม {thb(subscriptionTiers[0].pricePerMonth)}/เดือน</span></a>
-      <a href="#own" data-cta="rental_tab_own"><small>③ อยากเป็นเจ้าของ</small><b>เช่าซื้อ · ซื้อขาด</b><span>เริ่ม {thb(rentToOwnBreakdowns[0].monthly)}/เดือน</span></a>
+    <nav id="choose" className="market-tabs" aria-label={d.tabs.aria}><div className="market-container market-tabs-inner">
+      <a href="#short" data-cta="rental_tab_short"><small>{d.tabs.short.small}</small><b>{d.tabs.short.title}</b><span>{tpl(d.tabs.short.from, { price: thb(RENTAL_PRICES.eventFirstDay) })}</span></a>
+      <a href="#yearly" data-cta="rental_tab_yearly"><small>{d.tabs.yearly.small}</small><b>{d.tabs.yearly.title}</b><span>{tpl(d.tabs.yearly.from, { price: thb(subscriptionTiers[0].pricePerMonth) })}</span></a>
+      <a href="#own" data-cta="rental_tab_own"><small>{d.tabs.own.small}</small><b>{d.tabs.own.title}</b><span>{tpl(d.tabs.own.from, { price: thb(rentToOwnBreakdowns[0].monthly) })}</span></a>
     </div></nav>
 
     <section id="short" className="market-section market-section-cream"><div className="market-container">
-      <div className="market-section-head"><div><p className="market-eyebrow">① ใช้ชั่วคราว</p><h2>งานอีเวนต์ ไซต์งาน<br /><em>หรือทดลองใช้.</em></h2></div><p>เช่าเท่าที่ใช้ ส่ง-รับถึงที่ พร้อมแนะนำการใช้งาน {RENTAL_CREDIT_NOTE}</p></div>
+      <div className="market-section-head"><div><p className="market-eyebrow">{d.short.eyebrow}</p><h2>{d.short.title1}<br /><em>{d.short.title2}</em></h2></div><p>{tpl(d.short.lead, { creditNote })}</p></div>
       <div className="market-grid-3">{shortItems.map((it) => <article className="market-card" key={it.id}>
-        <div className="market-card-body"><span className="market-card-kicker">{it.kicker}</span><h3>{it.title}</h3><div className="market-price"><strong>{thb(it.price)}</strong><span>{it.unit}</span></div><ul>{it.lines.map((l) => <li key={l}>{l}</li>)}</ul><p>มัดจำ: {it.deposit}</p><div style={{ marginTop: "auto" }}><LineLink cta={`rent_short_${it.id}`} product={it.id}>{it.id === "rent-day" ? "เช็กคิวแพ็กอีเวนต์ทาง LINE" : "จองผ่าน LINE"}</LineLink></div></div>
+        <div className="market-card-body"><span className="market-card-kicker">{it.kicker}</span><h3>{it.title}</h3><div className="market-price"><strong>{thb(it.price)}</strong><span>{it.unit}</span></div><ul>{it.lines.map((l) => <li key={l}>{l}</li>)}</ul><p>{tpl(d.short.depositLabel, { deposit: it.deposit })}</p><div style={{ marginTop: "auto" }}><LineLink cta={`rent_short_${it.id}`} product={it.id}>{it.cta}</LineLink></div></div>
       </article>)}</div>
-      <p className="market-note">ต้องการเลือกเครื่องเอง? <a href={RENT_BOOKING_URL} target="_blank" rel="noopener noreferrer" data-cta="rent_catalog_aed" className="market-text-link">ดูค่าเช่าใน JIA Rental <span aria-hidden="true">↗</span></a> ระบบนี้คิดค่าเช่าและเงินประกันตามรายการและวันที่เลือก เป็นคนละช่องทางกับแพ็กอีเวนต์ด้านบน</p>
-      <p className="market-note">มีแพ็กอื่นด้วย: 3 วัน (ศุกร์–อาทิตย์) {thb(RENTAL_PRICES.eventWeekend)} · 14 วัน {thb(RENTAL_PRICES.eventFortnight)} · ใช้ต่อเนื่อง {RENTAL_PRICES.flexMinMonths}–11 เดือน {thb(RENTAL_PRICES.flexMonthly)}/เดือน — <a href={LINE_OA} target="_blank" rel="noopener noreferrer" data-line-cta="rent_short_other" className="market-text-link">ทักถามได้</a> · ราคา ex VAT</p>
+      <p className="market-note">{d.short.catalogPre}<a href={RENT_BOOKING_URL} target="_blank" rel="noopener noreferrer" data-cta="rent_catalog_aed" className="market-text-link">{d.short.catalogLink} <span aria-hidden="true">↗</span></a>{d.short.catalogPost}</p>
+      <p className="market-note">{tpl(d.short.otherPre, vars)}<a href={LINE_OA} target="_blank" rel="noopener noreferrer" data-line-cta="rent_short_other" className="market-text-link">{d.short.otherLink}</a>{d.short.otherPost}</p>
     </div></section>
 
     <section id="yearly" className="market-section"><div className="market-container">
-      <div className="market-section-head"><div><p className="market-eyebrow">② ติดตั้งประจำ</p><h2>สัญญารายปี<br /><em>มีทีมดูแลตลอด.</em></h2></div><p>ทุกระดับใช้เครื่อง HeartSave Y8 GPS รวมติดตั้ง เปลี่ยนแบตและแผ่นตามอายุ เครื่องสำรองถ้าเสีย และแผ่นฟรีเมื่อใช้ช่วยชีวิตจริง</p></div>
-      <div className="market-grid-3">{subscriptionTiers.map((t, i) => <article className={`market-card ${t.badge ? "market-card-featured" : ""}`} key={t.id}>
-        <div className="market-card-photo"><Image src={tierImages[t.id]} alt={`เช่า AED ระดับ ${t.name}`} width={500} height={400} sizes="(max-width: 700px) 100vw, 33vw" />{t.badge && <span className="market-card-tag">{t.badge}</span>}</div>
-        <div className="market-card-body"><span className="market-card-kicker">เหมาะกับ {t.bestFor}</span><h3>{t.name}</h3><div className="market-price"><small>{i === 0 ? "เฉลี่ย" : "เดือนละ"}</small><strong>{thb(t.pricePerMonth)}</strong><span>/เดือน</span></div><p className="market-note">{t.specialNote ? `${t.specialNote} · ` : ""}สัญญา 3 ปี {thb(t.threeYearPerMonth)}/เดือน</p><ul>{tierBullets(t.id).map((f) => <li key={f}>{f}</li>)}</ul><LineLink cta={`rent_yearly_${t.id}`} product={t.id}>ขอใบเสนอราคาแผนนี้</LineLink></div>
+      <div className="market-section-head"><div><p className="market-eyebrow">{d.yearly.eyebrow}</p><h2>{d.yearly.title1}<br /><em>{d.yearly.title2}</em></h2></div><p>{d.yearly.lead}</p></div>
+      <div className="market-grid-3">{tiers.map((t, i) => <article className={`market-card ${t.badge ? "market-card-featured" : ""}`} key={t.id}>
+        <div className="market-card-photo"><Image src={tierImages[t.id]} alt={tpl(d.yearly.imageAlt, { tier: t.name })} width={500} height={400} sizes="(max-width: 700px) 100vw, 33vw" />{t.badge && <span className="market-card-tag">{t.badge}</span>}</div>
+        <div className="market-card-body"><span className="market-card-kicker">{tpl(d.yearly.bestFor, { bestFor: t.bestFor })}</span><h3>{t.name}</h3><div className="market-price"><small>{i === 0 ? d.yearly.average : d.yearly.perMonthLabel}</small><strong>{thb(t.pricePerMonth)}</strong><span>{d.yearly.perMonth}</span></div><p className="market-note">{t.specialNote ? `${t.specialNote} · ` : ""}{tpl(d.yearly.threeYear, { price: thb(t.threeYearPerMonth) })}</p><ul>{tierBullets(t.id).map((f) => <li key={f}>{f}</li>)}</ul><LineLink cta={`rent_yearly_${t.id}`} product={t.id}>{d.yearly.cta}</LineLink></div>
       </article>)}</div>
       <div className="market-feature-grid market-rental-extras">
-        <div className="market-feature"><b>หลายเครื่อง ราคาถูกลง</b><p>STANDARD {multiUnitPricing.map((m) => `${m.units} ${thb(m.pricePerUnit)}/เครื่อง/ปี`).join(" · ")}</p></div>
-        <div className="market-feature"><b>สัญญา 3 ปี ลด {threeYearPct}%</b><p>ล็อกราคาไว้ 3 ปี ไม่ต้องต่อสัญญาทุกปี</p></div>
-        <div className="market-feature"><b>เป็นค่าใช้จ่าย ไม่ใช่สินทรัพย์</b><p>{RENTAL_EXPENSE_NOTE}</p></div>
+        <div className="market-feature"><b>{d.yearly.multiTitle}</b><p>{tpl(d.yearly.multiPrefix, { tiers: multiUnitPricing.map((m, i) => tpl(d.yearly.multiLine, { units: d.yearly.multiUnits[i], price: thb(m.pricePerUnit) })).join(" · ") })}</p></div>
+        <div className="market-feature"><b>{tpl(d.yearly.threeYearTitle, { pct: threeYearPct })}</b><p>{d.yearly.threeYearText}</p></div>
+        <div className="market-feature"><b>{d.yearly.expenseTitle}</b><p>{expenseNote}</p></div>
       </div>
-      <p className="market-note">ราคา ex VAT · มัดจำ {plan("rent-annual").deposit} · <Link href="/aed/subscription" className="market-text-link">ดูตารางเทียบระดับบริการ ↗</Link></p>
+      <p className="market-note">{tpl(d.yearly.note, { deposit: deposits.annual })}<Link href={L("/aed/subscription")} className="market-text-link">{d.yearly.noteLink}</Link></p>
     </div></section>
 
     {/* Which machine you get when renting (owner, 15 พ.ย. 2026): rentals ship the
         Y8 GPS — same unit as Y0/Y8, with feedback pads and remote tracking. */}
     <section id="machine" className="market-section"><div className="market-container">
-      <div className="market-section-head"><div><p className="market-eyebrow">THE MACHINE YOU RENT</p><h2>เช่าแล้วได้เครื่องรุ่นไหน.</h2></div><p>เครื่องเช่าเป็นรุ่น <b>HeartSave Y8 GPS</b> — HeartSave Y8 รุ่นมีระบบเชื่อมต่อเครือข่าย ใช้แผ่น CPR feedback ทีมงานเห็นตำแหน่งและสถานะแบต/แผ่นผ่านระบบออนไลน์ตามข้อมูลที่เครื่องรายงาน · ถ้าอยากได้รุ่นมีจอแสดงผล CPR (HeartSave Y2) สอบถามทีมงาน</p></div>
-      <p className="market-note" style={{ textAlign: "center" }}><Link href="/aed/compare" className="market-text-link">ดูเปรียบเทียบทุกรุ่นแบบละเอียด ↗</Link></p>
+      <div className="market-section-head"><div><p className="market-eyebrow">{d.machine.eyebrow}</p><h2>{d.machine.title}</h2></div><p>{d.machine.leadPre}<b>{d.machine.leadBold}</b>{d.machine.leadPost}</p></div>
+      <p className="market-note" style={{ textAlign: "center" }}><Link href={L("/aed/compare")} className="market-text-link">{d.machine.compare}</Link></p>
     </div></section>
     <section id="why" className="market-section market-section-cream"><div className="market-container">
-      <div className="market-section-head"><div><p className="market-eyebrow">MORE THAN A DEVICE</p><h2>เช่ากับเรา<br /><em>ได้มากกว่าเครื่อง.</em></h2></div><p>เครื่อง AED ออกแบบให้ผู้ที่ผ่านการอบรมเป็นผู้ใช้ เราเป็นทั้งศูนย์อบรม คอร์สออนไลน์ และร้านอุปกรณ์ในเครือเดียวกัน ทีมของคุณจึงพร้อมตั้งแต่วันแรก</p></div>
-      <div className="market-table-wrap"><table className="market-table"><thead><tr><th scope="col">สิ่งที่ได้</th><th scope="col">เช่ากับ JiaAED</th></tr></thead><tbody>{rentalAdvantages.map((r) => <tr key={r.item}><th scope="row">{r.item}</th><td>{r.jiaaed}</td></tr>)}</tbody></table></div>
+      <div className="market-section-head"><div><p className="market-eyebrow">{d.why.eyebrow}</p><h2>{d.why.title1}<br /><em>{d.why.title2}</em></h2></div><p>{d.why.lead}</p></div>
+      <div className="market-table-wrap"><table className="market-table"><thead><tr><th scope="col">{d.why.colItem}</th><th scope="col">{d.why.colJia}</th></tr></thead><tbody>{advantages.map((r) => <tr key={r.item}><th scope="row">{r.item}</th><td>{r.jiaaed}</td></tr>)}</tbody></table></div>
       <div className="market-feature-grid market-rental-extras">
-        <a className="market-feature" href={SISTER_SITES.onlineCpr.url} target="_blank" rel="noopener noreferrer" data-cta="rental_eco_cpr"><b>{SISTER_SITES.onlineCpr.label} ↗</b><p>พนักงานเรียนผ่านมือถือ รับใบประกาศภาคทฤษฎี ทุกแผนรายปีได้สิทธิ์เรียนตามระดับ</p></a>
-        <a className="market-feature" href={SISTER_SITES.onlineFirstAid.url} target="_blank" rel="noopener noreferrer" data-cta="rental_eco_firstaid"><b>{SISTER_SITES.onlineFirstAid.label} ↗</b><p>24 บทเรียนสั้น สถานการณ์จำลอง 40 แบบ ส่งลิงก์ให้ทั้งองค์กรได้เลย</p></a>
-        <a className="market-feature" href={SISTER_SITES.accessories.url} target="_blank" rel="noopener noreferrer" data-cta="rental_eco_accessories"><b>{SISTER_SITES.accessories.label} ↗</b><p>ตู้ติดผนัง ป้ายจุดติดตั้ง แผ่นและแบตสำรองสำหรับเครื่อง AED</p></a>
+        <a className="market-feature" href={SISTER_SITES.onlineCpr.url} target="_blank" rel="noopener noreferrer" data-cta="rental_eco_cpr"><b>{sister("onlineCpr")} ↗</b><p>{d.why.cprText}</p></a>
+        <a className="market-feature" href={SISTER_SITES.onlineFirstAid.url} target="_blank" rel="noopener noreferrer" data-cta="rental_eco_firstaid"><b>{sister("onlineFirstAid")} ↗</b><p>{d.why.firstAidText}</p></a>
+        <a className="market-feature" href={SISTER_SITES.accessories.url} target="_blank" rel="noopener noreferrer" data-cta="rental_eco_accessories"><b>{sister("accessories")} ↗</b><p>{d.why.accessoriesText}</p></a>
       </div>
     </div></section>
 
     <section id="own" className="market-section"><div className="market-container">
-      <div className="market-section-head"><div><p className="market-eyebrow">③ อยากเป็นเจ้าของ</p><h2>ผ่อนครบ<br /><em>แล้วเป็นเจ้าของ.</em></h2></div><p>สำหรับองค์กรที่อยากได้เครื่องเป็นทรัพย์สินของตัวเอง รู้ยอดรวมตลอดสัญญาก่อนตัดสินใจ</p></div>
+      <div className="market-section-head"><div><p className="market-eyebrow">{d.own.eyebrow}</p><h2>{d.own.title1}<br /><em>{d.own.title2}</em></h2></div><p>{d.own.lead}</p></div>
       <div className="market-grid-3">
-        {rentToOwnBreakdowns.map((p) => <article className="market-card" key={p.packageId}><div className="market-card-body"><span className="market-card-kicker">เช่าซื้อ</span><h3>{p.model}</h3><div className="market-price"><small>เดือนละ</small><strong>{thb(p.monthly)}</strong><span>× {p.months} เดือน</span></div><ul><li>เงินดาวน์ {thb(p.deposit)} (นิติบุคคล)</li><li>รวมทั้งสัญญา {thb(rentToOwnTotal(p))} · {p.cashPriceLabel}</li><li>เพิ่มตู้ติดผนัง +{thb(RENT_TO_OWN_CABINET_ADDON)} รวมในสัญญาผ่อนได้</li><li>รวม{PACKAGE_TRAINING_PERK}</li><li>ผ่อนครบ เครื่องเป็นของท่าน</li></ul><LineLink cta={`rent_own_${p.packageId}`} product={p.packageId}>ขอเงื่อนไขเช่าซื้อ</LineLink></div></article>)}
-        <article className="market-card"><div className="market-card-body"><span className="market-card-kicker">ซื้อขาด</span><h3>จ่ายครั้งเดียว</h3><div className="market-price"><small>เริ่ม</small><strong>{thb(cheapestBuy)}</strong><span>ex VAT</span></div><ul><li>เทียบรุ่น Y0 / Y8 / Y2</li><li>จัดส่ง ติดตั้ง และอบรมการใช้งาน</li><li>ออกใบกำกับภาษีได้</li></ul><Link href="/aed" className="market-card-link" data-cta="rent_own_buy">ดูรุ่นและราคาซื้อ <span aria-hidden="true">↗</span></Link></div></article>
+        {rentToOwnBreakdowns.map((p) => <article className="market-card" key={p.packageId}><div className="market-card-body"><span className="market-card-kicker">{d.own.kicker}</span><h3>{p.model}</h3><div className="market-price"><small>{d.own.perMonthLabel}</small><strong>{thb(p.monthly)}</strong><span>{tpl(d.own.times, { months: p.months })}</span></div><ul><li>{tpl(d.own.down, { deposit: thb(p.deposit) })}</li><li>{tpl(d.own.total, { total: thb(rentToOwnTotal(p)), cashLabel: en ? rtoCashPriceLabelEn(p.packageId, p.cashPrice) : p.cashPriceLabel })}</li><li>{tpl(d.own.cabinet, { price: thb(RENT_TO_OWN_CABINET_ADDON) })}</li><li>{tpl(d.own.training, { perk: trainingPerk })}</li><li>{d.own.owner}</li></ul><LineLink cta={`rent_own_${p.packageId}`} product={p.packageId}>{d.own.cta}</LineLink></div></article>)}
+        <article className="market-card"><div className="market-card-body"><span className="market-card-kicker">{d.own.buyKicker}</span><h3>{d.own.buyTitle}</h3><div className="market-price"><small>{d.own.buyFrom}</small><strong>{thb(cheapestBuy)}</strong><span>{d.own.buyUnit}</span></div><ul>{d.own.buyLines.map((l) => <li key={l}>{l}</li>)}</ul><Link href={L("/aed")} className="market-card-link" data-cta="rent_own_buy">{d.own.buyCta} <span aria-hidden="true">↗</span></Link></div></article>
       </div>
-      <p className="market-note">{RENT_TO_OWN_ELIGIBILITY} · {RENT_TO_OWN_OWNERSHIP_NOTE} · เมื่อชำระครบสัญญา เครื่องเป็นของผู้เช่าซื้อ เงื่อนไขบริการและภาษีให้ยืนยันในใบเสนอราคา · <Link href="/aed/rental/contract" className="market-text-link" data-cta="rent_own_contract">อ่านตัวอย่างสัญญาเช่าซื้อ</Link></p>
+      <p className="market-note">{eligibility} · {ownershipNote}{d.own.notePost}<Link href={L("/aed/rental/contract")} className="market-text-link" data-cta="rent_own_contract">{d.own.noteLink}</Link></p>
     </div></section>
 
-    <section className="market-section market-section-cream"><div className="market-container market-faq"><div><p className="market-eyebrow">BEFORE YOU DECIDE</p><h2>คำถามเรื่องการเช่า.</h2><p className="market-note"><Link href="/aed/rental/terms" className="market-text-link" data-cta="rental_terms">อ่านเงื่อนไขการเช่าฉบับเต็ม</Link></p></div><div>{rentalFaqs.map((f) => <details key={f.question}><summary>{f.question}</summary><p>{f.answer}</p></details>)}</div></div></section>
-    <section className="market-section"><div className="market-container market-form-section"><div><p className="market-eyebrow">LET’S PLAN</p><h2>บอกวันและสถานที่<br />ทีมงานช่วยเลือกแผน.</h2><p>ฝากเบอร์ให้ติดต่อกลับ หรือส่งรายละเอียดหน้างานผ่านแบบฟอร์ม</p><div className="market-mini-nav"><Link href="/quote">กรอกแบบฟอร์มละเอียด ↗</Link><Link href="/aed">เทียบรุ่นสำหรับซื้อ</Link></div></div><MiniLeadForm t={miniFormDict} variant="rental_redesign" theme="light" title="ฝากเบอร์ ทีมงานโทรกลับ" /></div></section>
-    <MarketLead title="พร้อมเช่า AED สำหรับหน้างาน?" description="ทีมงานช่วยสรุปแผน ราคา มัดจำ และค่าใช้จ่ายรวมก่อนตัดสินใจ" />
+    <section className="market-section market-section-cream"><div className="market-container market-faq"><div><p className="market-eyebrow">{d.faq.eyebrow}</p><h2>{d.faq.title}</h2><p className="market-note"><Link href={L("/aed/rental/terms")} className="market-text-link" data-cta="rental_terms">{d.faq.terms}</Link></p></div><div>{rentalFaqs.map((f) => <details key={f.question}><summary>{f.question}</summary><p>{f.answer}</p></details>)}</div></div></section>
+    <section className="market-section"><div className="market-container market-form-section"><div><p className="market-eyebrow">{d.form.eyebrow}</p><h2>{d.form.title1}<br />{d.form.title2}</h2><p>{d.form.lead}</p><div className="market-mini-nav"><Link href={L("/quote")}>{d.form.full}</Link><Link href={L("/aed")}>{d.form.compare}</Link></div></div><MiniLeadForm t={miniFormDict} variant="rental_redesign" theme="light" title={d.form.miniTitle} /></div></section>
+    <MarketLead title={d.lead.title} description={d.lead.description} />
   </MarketPage>;
 }

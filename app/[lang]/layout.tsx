@@ -109,7 +109,7 @@ export default async function RootLayout({
   params,
 }: LangParams & { children: React.ReactNode }) {
   const lang = await resolveLang(params);
-  const { common } = await getDictionaryFor(lang);
+  const { common, chat } = await getDictionaryFor(lang);
   return (
     <html lang={lang}>
       <head>
@@ -131,7 +131,7 @@ export default async function RootLayout({
         {children}
         <PublicOnly>
           <MobileContactBar t={common.mobileBar} />
-          <WebChat />
+          <WebChat t={chat} />
           <FloatingLineButton t={common.floatingLine} />
         </PublicOnly>
         <Analytics />

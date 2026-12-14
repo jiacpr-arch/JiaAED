@@ -152,13 +152,16 @@ export function ArticleStructuredData({
   description,
   publishedAt,
   image,
+  lang = "th",
 }: {
   slug: string;
   title: string;
   description: string;
   publishedAt: string;
   image: string;
+  lang?: Locale;
 }) {
+  const orgName = lang === "en" ? "Jia Raksa (JiaAED)" : ORG_NAME;
   const article = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -166,12 +169,12 @@ export function ArticleStructuredData({
     description,
     image: `${SITE}${image}`,
     datePublished: publishedAt,
-    inLanguage: "th-TH",
-    mainEntityOfPage: `${SITE}/articles/${slug}`,
-    author: { "@type": "Organization", name: ORG_NAME, url: SITE },
+    inLanguage: IN_LANGUAGE[lang],
+    mainEntityOfPage: siteUrl(`/articles/${slug}`, lang),
+    author: { "@type": "Organization", name: orgName, url: SITE },
     publisher: {
       "@type": "Organization",
-      name: ORG_NAME,
+      name: orgName,
       url: SITE,
       logo: { "@type": "ImageObject", url: `${SITE}/images/jia-logo.webp` },
     },

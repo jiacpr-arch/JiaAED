@@ -1,11 +1,11 @@
 import { MarketPage, MarketHero, MarketButton } from "@/app/components/MarketShell";
 import type { Metadata } from "next";
 import Image from "next/image";
-import { CLOUD_DEVICE_SCREENSHOT } from "@/lib/aed/monitoring-page";
+import { CLOUD_DEVICE_SCREENSHOT, CLOUD_SNAPSHOT } from "@/lib/aed/monitoring-page";
 import Link from "next/link";
 import { SectionHeading } from "@/app/components/SectionHeading";
 import { FeatureMatrix } from "@/app/components/FeatureMatrix";
-import { RentVsBuyTable } from "@/app/components/RentVsBuyTable";
+import { RentVsBuyTableLocalized } from "@/app/components/RentVsBuyTableLocalized";
 import { GpsBundleSection } from "@/app/components/GpsBundleSection";
 import { CloudDashboardSection } from "@/app/components/CloudDashboardSection";
 import { FaqAccordion } from "@/app/components/FaqAccordion";
@@ -14,38 +14,61 @@ import { PriceViewTracker } from "@/app/components/PriceViewTracker";
 import { BreadcrumbStructuredData } from "@/app/components/StructuredData";
 import { subscriptionFaqCategories } from "@/lib/aed/faqs";
 import { SAFETY_CARE_DEPOSIT } from "@/lib/aed/packages";
-import { subscriptionTiers, tiersWith } from "@/lib/aed/subscription";
+import { rentVsBuy, subscriptionMatrix, subscriptionTiers, tiersWith } from "@/lib/aed/subscription";
 import { RENTAL_PRICES } from "@/lib/aed/rental-prices";
+import { subscriptionFaqCategoriesEn, subscriptionMatrixEn, subscriptionTierEn, rentVsBuyEn } from "@/lib/aed/rental-en";
+import { dashboardFeatures, gpsFeatures } from "@/lib/aed/gps";
+import { dashboardFeaturesEn, gpsFeaturesEn } from "@/lib/aed/gps-en";
+import { CLOUD_DEVICE_SCREENSHOT_ALT_EN, CLOUD_SCREENSHOT_ALT_EN } from "@/lib/aed/monitoring-page-en";
+import { CLOUD_SCREENSHOT } from "@/lib/aed/monitoring-page";
+import { alternatesFor, robotsFor } from "@/lib/i18n/alternates";
+import { localizePath } from "@/lib/i18n/config";
+import { formatDate, money, tpl } from "@/lib/i18n/format";
+import { thaiDate } from "@/lib/aed/regulatory";
 
 export const revalidate = 3600;
 
 import { LINE_OA } from "@/lib/aed/line";
-import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { getDictionary, getLocale } from "@/lib/i18n/get-dictionary";
 
-export const metadata: Metadata = {
-  title: `บริการดูแล AED ครบวงจร (Safety Care) — เริ่ม ฿${subscriptionTiers[0].pricePerMonth.toLocaleString("en-US")}/เดือน`,
-  description:
-    "บริการดูแล AED ครบวงจรสำหรับองค์กร (Safety Care) — รวมเครื่อง AED — HeartSave Y8 GPS ทุกระดับ, Cloud Dashboard, แจ้งเตือนแบต/แผ่นหมดอายุ, เปลี่ยนเครื่องสำรอง และอบรมพนักงาน เลือกได้ 3 ระดับ STANDARD / PRO / ELITE",
-  alternates: { canonical: "/aed/subscription" },
-  openGraph: {
-    title: "บริการดูแล AED ครบวงจร (Safety Care) | JiaAED",
-    description: "Safety Care — บริการดูแล AED รวมเครื่อง พร้อมทีมดูแล ระบบ GPS และ Cloud Dashboard มั่นใจเครื่องพร้อมใช้ 24 ชม.",
-    url: "/aed/subscription",
-    images: ["/images/og-cover.png"],
-    type: "website",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLocale();
+  const { rental } = await getDictionary();
+  const m = rental.subscription.meta;
+  return {
+    title: tpl(m.title, { price: money(subscriptionTiers[0].pricePerMonth, lang) }),
+    description: m.description,
+    alternates: alternatesFor("/aed/subscription", lang),
+    openGraph: {
+      title: m.ogTitle,
+      description: m.ogDescription,
+      url: localizePath("/aed/subscription", lang),
+      images: ["/images/og-cover.png"],
+      type: "website",
+    },
+    ...robotsFor(lang),
+  };
+}
 
 export default async function SubscriptionPage() {
-  const miniFormDict = (await getDictionary()).quote.mini;
+  const lang = await getLocale();
+  const dict = await getDictionary();
+  const d = dict.rental.subscription;
+  const miniFormDict = dict.quote.mini;
+  const L = (path: string) => localizePath(path, lang);
+  const thb = (n: number) => money(n, lang);
+  const en = lang === "en";
+  const tiers = subscriptionTiers.map((t) => (en ? { ...t, ...subscriptionTierEn[t.id] } : t));
+  const matrix = en ? subscriptionMatrixEn : subscriptionMatrix;
+  const snapshotDate = en ? formatDate(CLOUD_SNAPSHOT.date, "en") : thaiDate(CLOUD_SNAPSHOT.date, "long");
   return (
     <MarketPage>
-      <MarketHero eyebrow="Safety Care — บริการดูแล AED ครบวงจร" title={"ระบบดูแล AED\nพร้อมใช้ตลอดสัญญา."} description='"เครื่องมีไว้ ไม่เท่ากับเครื่องพร้อมใช้" — เราดูแลความพร้อมให้ตลอดสัญญา พร้อมติดตามสถานะเครื่องผ่านระบบออนไลน์'><MarketButton href="/quote" lineCta="inner_hero_quote">ขอใบเสนอราคา</MarketButton><MarketButton href="/aed" secondary>เทียบรุ่นและราคา</MarketButton></MarketHero>
+      <MarketHero eyebrow={d.hero.eyebrow} title={d.hero.title} description={d.hero.description}><MarketButton href="/quote" lineCta="inner_hero_quote">{d.hero.quote}</MarketButton><MarketButton href="/aed" secondary>{d.hero.compare}</MarketButton></MarketHero>
       <div className="market-content">
       <BreadcrumbStructuredData
         items={[
-          { name: "หน้าแรก", path: "/" },
-          { name: "เช่าบริการครบวงจร (ดูแลครบ)", path: "/aed/subscription" },
+          { name: d.breadcrumb.home, path: L("/") },
+          { name: d.breadcrumb.subscription, path: L("/aed/subscription") },
         ]}
       />
 
@@ -60,33 +83,24 @@ export default async function SubscriptionPage() {
           <figure className="m-0 rounded-2xl overflow-hidden border border-gray-800 bg-white">
             <Image
               src={CLOUD_DEVICE_SCREENSHOT.src}
-              alt={CLOUD_DEVICE_SCREENSHOT.alt}
+              alt={en ? CLOUD_DEVICE_SCREENSHOT_ALT_EN : CLOUD_DEVICE_SCREENSHOT.alt}
               width={CLOUD_DEVICE_SCREENSHOT.width}
               height={CLOUD_DEVICE_SCREENSHOT.height}
               className="w-full h-auto"
               priority
             />
             <figcaption className="bg-gray-900 px-4 py-2 text-[11px] text-gray-400">
-              หน้าจอข้อมูลรายเครื่องในระบบจริง — ทีมงานเห็นวันหมดอายุแผ่นอิเล็กโทรดและแบตเตอรี่ของทุกเครื่อง ·{" "}
-              <Link href="/aed/monitoring" className="underline">ดูระบบตรวจเครื่องออนไลน์</Link>
+              {d.figcaption}
+              <Link href={L("/aed/monitoring")} className="underline">{d.figcaptionLink}</Link>
             </figcaption>
           </figure>
           <div className="space-y-3">
-            {[
-              { icon: "📡", title: "GPS + Cloud Dashboard", desc: `เห็นตำแหน่งและสถานะเครื่องทุกจุดในหน้าจอเดียว ตามข้อมูลที่เครื่องรายงาน (ระดับ ${tiersWith("HeartSave Y8 GPS ติดตามตำแหน่ง")})` },
-              { icon: "🔔", title: "แจ้งเตือนอัตโนมัติ", desc: "ระบบแจ้งเตือนเมื่อแบตเตอรี่/แผ่นอิเล็กโทรดใกล้หมดอายุ ทีมงานนัดเปลี่ยนให้" },
-              { icon: "♻️", title: "เครื่องสำรองถ้าเสีย", desc: "ส่งเครื่องสำรองภายใน 24–48 ชม. ตามระดับบริการในสัญญา" },
-              {
-                icon: "🎓",
-                title: "อบรมพนักงานถึงที่",
-                desc: "ทีม BLS Instructor สอนการใช้ AED + CPR ให้ทีมงานของคุณ (PRO/ELITE สอนถึงที่ · STANDARD เรียน Mini Course ที่ The Street)",
-              },
-            ].map((b) => (
+            {d.benefits.map((b, i) => (
               <div key={b.title} className="flex items-start gap-3 rounded-2xl border border-gray-800 bg-gray-900 p-4">
                 <span className="text-2xl leading-none mt-0.5">{b.icon}</span>
                 <div>
                   <div className="font-bold text-white">{b.title}</div>
-                  <div className="text-sm text-gray-400 mt-0.5">{b.desc}</div>
+                  <div className="text-sm text-gray-400 mt-0.5">{i === 0 ? tpl(b.desc, { tiers: tiersWith("HeartSave Y8 GPS ติดตามตำแหน่ง") }) : b.desc}</div>
                 </div>
               </div>
             ))}
@@ -95,37 +109,46 @@ export default async function SubscriptionPage() {
 
         <PriceViewTracker targetId="subscription-price" />
         <div id="subscription-price" className="mt-8">
-          <FeatureMatrix />
+          <FeatureMatrix tiers={tiers} matrix={matrix} labels={{ item: d.matrix.colItem, perMonth: d.matrix.perMonth, choose: d.matrix.choose }} money={thb} />
         </div>
         <p className="text-center text-gray-600 text-xs mt-4">
-          * ราคา/เดือน ex VAT · STANDARD ชำระรายปี ฿{RENTAL_PRICES.annual.toLocaleString()} (เฉลี่ย ~฿{subscriptionTiers[0].pricePerMonth.toLocaleString()}/เดือน) · สัญญา 1 ปี · มัดจำ ฿{SAFETY_CARE_DEPOSIT.toLocaleString()} (คืนเมื่อจบสัญญา)
+          {tpl(d.priceNote, { annual: thb(RENTAL_PRICES.annual), monthly: thb(subscriptionTiers[0].pricePerMonth), deposit: thb(SAFETY_CARE_DEPOSIT) })}
         </p>
       </section>
 
       {/* GPS */}
       <div className="py-6">
-        <GpsBundleSection />
+        <GpsBundleSection features={en ? gpsFeaturesEn : gpsFeatures} copy={d.gps} />
       </div>
 
       {/* Cloud dashboard */}
       <div className="py-6">
-        <CloudDashboardSection />
+        <CloudDashboardSection
+          features={en ? dashboardFeaturesEn : dashboardFeatures}
+          copy={d.cloud}
+          monitoringHref={L("/aed/monitoring")}
+          shotAlt={en ? CLOUD_SCREENSHOT_ALT_EN : CLOUD_SCREENSHOT.alt}
+          caption={tpl(d.cloud.caption, { date: snapshotDate })}
+        />
       </div>
 
       {/* Rent vs buy */}
       <section className="max-w-6xl mx-auto px-4 py-10">
         <SectionHeading
-          title="เช่า หรือ ซื้อขาด แบบไหนคุ้มกว่าสำหรับองค์กร?"
+          title={d.rentVsBuy.title}
         />
         <div className="mt-6">
-          <RentVsBuyTable />
+          <RentVsBuyTableLocalized
+            rows={en ? rentVsBuyEn : rentVsBuy}
+            labels={{ dimension: d.rentVsBuy.colDimension, rent: d.rentVsBuy.colRent, buy: d.rentVsBuy.colBuy, rentShort: d.rentVsBuy.rentLabel, buyShort: d.rentVsBuy.buyLabel }}
+          />
         </div>
         <div className="text-center mt-6">
           <Link
-            href="/aed/packages"
+            href={L("/aed/packages")}
             className="inline-block bg-yellow-400/10 text-yellow-400 font-bold px-6 py-3 rounded-full border border-yellow-400/30 hover:bg-yellow-400/20"
           >
-            ดูทางเลือกซื้อขาด / เช่าแล้วได้ซื้อ →
+            {d.rentVsBuy.cta}
           </Link>
         </div>
       </section>
@@ -133,29 +156,29 @@ export default async function SubscriptionPage() {
 
       {/* Lead form */}
       <section className="max-w-2xl mx-auto px-4 py-10">
-        <SectionHeading title="ขอใบเสนอราคาบริการดูแล AED สำหรับองค์กร" subtitle="ให้เราออกแบบโปรแกรมดูแล AED ที่เหมาะกับองค์กรของท่าน" />
+        <SectionHeading title={d.form.title} subtitle={d.form.subtitle} />
         <div className="mt-6">
           <MiniLeadForm t={miniFormDict} variant="subscription_mini" />
         </div>
         <p className="text-center text-gray-500 text-sm mt-4">
-          ต้องการระบุจำนวนเครื่อง/รายละเอียดองค์กร?{" "}
-          <Link href="/quote" className="text-yellow-400 hover:text-yellow-300 font-medium">
-            ขอใบเสนอราคาแบบเต็ม →
+          {d.form.morePre}
+          <Link href={L("/quote")} className="text-yellow-400 hover:text-yellow-300 font-medium">
+            {d.form.moreLink}
           </Link>
         </p>
       </section>
 
       {/* FAQ */}
       <section className="max-w-3xl mx-auto px-4 py-10">
-        <SectionHeading title="คำถามที่พบบ่อย — บริการดูแล AED ครบวงจร" />
+        <SectionHeading title={d.faqTitle} />
         <div className="mt-6">
-          <FaqAccordion categories={subscriptionFaqCategories} />
+          <FaqAccordion categories={en ? subscriptionFaqCategoriesEn : subscriptionFaqCategories} />
         </div>
       </section>
 
       {/* Final CTA */}
       <section className="text-center py-10 px-4">
-        <p className="text-gray-400 text-sm mb-4">ให้เราช่วยประเมินจำนวนเครื่อง AED ที่เหมาะกับองค์กรของคุณ</p>
+        <p className="text-gray-400 text-sm mb-4">{d.finalCta.text}</p>
         <a
           href={LINE_OA}
           target="_blank"
@@ -163,7 +186,7 @@ export default async function SubscriptionPage() {
           data-line-cta="subscription_footer"
           className="inline-block bg-[#06C755] text-white font-bold text-lg px-10 py-4 rounded-full hover:bg-[#05a847] shadow-2xl shadow-[#06C755]/40"
         >
-          💬 ปรึกษาผู้เชี่ยวชาญฟรี
+          {d.finalCta.button}
         </a>
       </section>
 
