@@ -24,6 +24,7 @@ import { SISTER_SITES, rentalAdvantages } from "@/lib/aed/ecosystem";
 import { RENT_TO_OWN_CABINET_ADDON, RENT_TO_OWN_ELIGIBILITY, RENT_TO_OWN_OWNERSHIP_NOTE } from "@/lib/aed/packages";
 import { LINE_OA, LINE_DISPLAY_ID } from "@/lib/aed/line";
 import { PACKAGE_TRAINING_PERK } from "@/lib/aed/promotion";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 
 export const revalidate = 3600;
 export const metadata: Metadata = {
@@ -101,7 +102,8 @@ function LineLink({ cta, product, children }: { cta: string; product: string; ch
   );
 }
 
-export default function RentalPage() {
+export default async function RentalPage() {
+  const miniFormDict = (await getDictionary()).quote.mini;
   return <MarketPage>
     <FaqStructuredData items={rentalFaqs} />
     <BreadcrumbStructuredData items={[{ name: "หน้าแรก", path: "/" }, { name: "AED", path: "/aed" }, { name: "เช่า AED", path: "/aed/rental" }]} />
@@ -166,7 +168,7 @@ export default function RentalPage() {
     </div></section>
 
     <section className="market-section market-section-cream"><div className="market-container market-faq"><div><p className="market-eyebrow">BEFORE YOU DECIDE</p><h2>คำถามเรื่องการเช่า.</h2><p className="market-note"><Link href="/aed/rental/terms" className="market-text-link" data-cta="rental_terms">อ่านเงื่อนไขการเช่าฉบับเต็ม</Link></p></div><div>{rentalFaqs.map((f) => <details key={f.question}><summary>{f.question}</summary><p>{f.answer}</p></details>)}</div></div></section>
-    <section className="market-section"><div className="market-container market-form-section"><div><p className="market-eyebrow">LET’S PLAN</p><h2>บอกวันและสถานที่<br />ทีมงานช่วยเลือกแผน.</h2><p>ฝากเบอร์ให้ติดต่อกลับ หรือส่งรายละเอียดหน้างานผ่านแบบฟอร์ม</p><div className="market-mini-nav"><Link href="/quote">กรอกแบบฟอร์มละเอียด ↗</Link><Link href="/aed">เทียบรุ่นสำหรับซื้อ</Link></div></div><MiniLeadForm variant="rental_redesign" theme="light" title="ฝากเบอร์ ทีมงานโทรกลับ" /></div></section>
+    <section className="market-section"><div className="market-container market-form-section"><div><p className="market-eyebrow">LET’S PLAN</p><h2>บอกวันและสถานที่<br />ทีมงานช่วยเลือกแผน.</h2><p>ฝากเบอร์ให้ติดต่อกลับ หรือส่งรายละเอียดหน้างานผ่านแบบฟอร์ม</p><div className="market-mini-nav"><Link href="/quote">กรอกแบบฟอร์มละเอียด ↗</Link><Link href="/aed">เทียบรุ่นสำหรับซื้อ</Link></div></div><MiniLeadForm t={miniFormDict} variant="rental_redesign" theme="light" title="ฝากเบอร์ ทีมงานโทรกลับ" /></div></section>
     <MarketLead title="พร้อมเช่า AED สำหรับหน้างาน?" description="ทีมงานช่วยสรุปแผน ราคา มัดจำ และค่าใช้จ่ายรวมก่อนตัดสินใจ" />
   </MarketPage>;
 }

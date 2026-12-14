@@ -26,6 +26,23 @@
     historyKey: 'jia_consent_history'
   }, window.JIA_CONSENT || {});
 
+  // ข้อความที่สคริปต์แสดงเอง — ค่าเริ่มต้นเป็นภาษาไทย; เว็บที่มีหลายภาษาส่ง window.JIA_CONSENT.strings มาแทนบางคีย์ได้
+  // (หน้าตั้งค่าแบบ simple + แถบเล็ก + ประวัติ; หน้าตั้งค่าแบบเต็ม (simple:false) ยังเป็นภาษาไทย)
+  var S = Object.assign({
+    bannerAria: 'การใช้คุกกี้', readMore: 'อ่านเพิ่ม', denyShort: 'ไม่', accept: 'ยอมรับ', denyAll: 'ไม่ยอมรับ',
+    settingsTitle: 'ตั้งค่าความเป็นส่วนตัว', necessaryTitle: 'คุกกี้ที่จำเป็น',
+    necessaryDesc: 'ให้เว็บทำงานได้ เช่น เข้าสู่ระบบ ปิดไม่ได้',
+    measureTitle: 'วัดผลและปรับปรุงเว็บ',
+    measureDesc: 'ช่วยให้เรารู้ว่าเนื้อหาไหนมีประโยชน์ และวัดผลโฆษณา (Google, Meta, TikTok, ChatGPT)',
+    save: 'บันทึก', historyLink: 'ดูประวัติ', revokeLink: 'ถอนความยินยอม', policyLink: 'นโยบาย',
+    historyTitle: 'ประวัติการตั้งค่าความเป็นส่วนตัว', historyEmpty: 'ยังไม่มีประวัติ', close: 'ปิด',
+    analytics: 'วิเคราะห์', marketing: 'การตลาด',
+    actionAcceptAll: 'ยอมรับทั้งหมด', actionDenyAll: 'ปฏิเสธทั้งหมด', actionGranted: 'ยินยอม',
+    actionDenied: 'ไม่ยินยอม', actionSaved: 'บันทึกการตั้งค่า', actionRevoked: 'ถอนความยินยอม',
+    fabAria: 'ตั้งค่าคุกกี้', menuHistory: 'ประวัติการตั้งค่า', menuRevoke: 'ถอนความยินยอม',
+    menuChange: 'เปลี่ยนการตั้งค่า', dateLocale: 'th-TH'
+  }, CFG.strings || {});
+
   // ---------- Google Consent Mode v2: default = denied (ต้องรันก่อน gtag config) ----------
   window.dataLayer = window.dataLayer || [];
   function gtag() { window.dataLayer.push(arguments); }
@@ -107,7 +124,7 @@
     try { localStorage.removeItem(CFG.storageKey); } catch (e) {}
     writeCookie(null);
     var h = load(CFG.historyKey, []);
-    h.unshift({ ts: new Date().toISOString(), action: 'ถอนความยินยอม', analytics: false, marketing: false });
+    h.unshift({ ts: new Date().toISOString(), action: S.actionRevoked, analytics: false, marketing: false });
     save(CFG.historyKey, h.slice(0, 30));
     window.jiaConsent = null;
     clearCookies(null);
@@ -161,7 +178,7 @@
 
   var root, fab, menu, banner;
   function el(html) { var d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; }
-  function fmt(ts) { try { return new Date(ts).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return ts; } }
+  function fmt(ts) { try { return new Date(ts).toLocaleString(S.dateLocale, { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return ts; } }
 
   function toggleMenu(force) {
     var open = typeof force === 'boolean' ? force : !menu.classList.contains('show');
@@ -175,17 +192,17 @@
     if (banner) return;
     fab.style.display = 'none';
     if (CFG.compact) {
-      banner = el('<div class="jc-banner sm" role="dialog" aria-label="การใช้คุกกี้"><span>🍪 ' + CFG.compactText + ' <a href="' + CFG.policyUrl + '">อ่านเพิ่ม</a></span><button data-a="deny">ไม่</button><button class="pri" data-a="all">ยอมรับ</button></div>');
+      banner = el('<div class="jc-banner sm" role="dialog" aria-label="' + S.bannerAria + '"><span>🍪 ' + CFG.compactText + ' <a href="' + CFG.policyUrl + '">' + S.readMore + '</a></span><button data-a="deny">' + S.denyShort + '</button><button class="pri" data-a="all">' + S.accept + '</button></div>');
     } else banner = el('<div class="jc-banner" role="dialog" aria-label="การใช้คุกกี้">\
 <h3>' + CFG.bannerTitle + '</h3>\
 <p>' + CFG.bannerText + ' <a href="' + CFG.policyUrl + '">นโยบายความเป็นส่วนตัว</a></p>\
 ' + (CFG.simple
-  ? '<div class="jc-row"><button class="jc-btn" data-a="deny">ไม่ยอมรับ</button><button class="jc-btn pri" data-a="all">ยอมรับ</button></div>'
+  ? '<div class="jc-row"><button class="jc-btn" data-a="deny">' + S.denyAll + '</button><button class="jc-btn pri" data-a="all">' + S.accept + '</button></div>'
   : '<div class="jc-row"><button class="jc-btn" data-a="set">ตั้งค่า</button><button class="jc-btn" data-a="deny">ปฏิเสธ</button><button class="jc-btn pri" data-a="all">ยอมรับทั้งหมด</button></div>') + '</div>');
     banner.addEventListener('click', function (e) {
       var a = e.target.getAttribute('data-a'); if (!a) return;
       if (a === 'set') return openSettings();
-      setConsent(a === 'all', a === 'all', a === 'all' ? 'ยอมรับทั้งหมด' : 'ปฏิเสธทั้งหมด');
+      setConsent(a === 'all', a === 'all', a === 'all' ? S.actionAcceptAll : S.actionDenyAll);
       hideBanner();
     });
     root.appendChild(banner);
@@ -198,7 +215,7 @@
     root.appendChild(ov); return ov;
   }
 
-  var LINKS = '<div class="jc-links"><button data-l="hist">ดูประวัติ</button>·<button data-l="revoke">ถอนความยินยอม</button>·<a href="' + CFG.policyUrl + '">นโยบาย</a></div>';
+  var LINKS = '<div class="jc-links"><button data-l="hist">' + S.historyLink + '</button>·<button data-l="revoke">' + S.revokeLink + '</button>·<a href="' + CFG.policyUrl + '">' + S.policyLink + '</a></div>';
   function bindLinks(ov) {
     ov.addEventListener('click', function (e) {
       var l = e.target.getAttribute('data-l'); if (!l) return;
@@ -212,15 +229,15 @@
       return '<div class="jc-cat"><div><b>' + t + '</b><small>' + d + '</small></div><label class="jc-sw"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + (dis ? ' disabled' : '') + '><span></span></label></div>';
     }
     if (CFG.simple) {
-      var sv = modal('<h3>ตั้งค่าความเป็นส่วนตัว</h3>' +
-        cat('jc-n', 'คุกกี้ที่จำเป็น', 'ให้เว็บทำงานได้ เช่น เข้าสู่ระบบ ปิดไม่ได้', true, true) +
-        cat('jc-all', 'วัดผลและปรับปรุงเว็บ', 'ช่วยให้เรารู้ว่าเนื้อหาไหนมีประโยชน์ และวัดผลโฆษณา (Google, Meta, TikTok, ChatGPT)', c.analytics || c.marketing) +
-        '<div class="jc-row" style="margin-top:16px"><button class="jc-btn pri" data-a="save">บันทึก</button></div>' + LINKS);
+      var sv = modal('<h3>' + S.settingsTitle + '</h3>' +
+        cat('jc-n', S.necessaryTitle, S.necessaryDesc, true, true) +
+        cat('jc-all', S.measureTitle, S.measureDesc, c.analytics || c.marketing) +
+        '<div class="jc-row" style="margin-top:16px"><button class="jc-btn pri" data-a="save">' + S.save + '</button></div>' + LINKS);
       bindLinks(sv);
       sv.addEventListener('click', function (e) {
         if (e.target.getAttribute('data-a') !== 'save') return;
         var on = sv.querySelector('#jc-all').checked;
-        setConsent(on, on, on ? 'ยินยอม' : 'ไม่ยินยอม');
+        setConsent(on, on, on ? S.actionGranted : S.actionDenied);
         sv.remove(); hideBanner();
       });
       return;
@@ -249,16 +266,16 @@
     var h = load(CFG.historyKey, []);
     var yn = function (b) { return b ? '✅' : '❌'; };
     var list = h.length ? h.map(function (x) {
-      return '<div class="jc-h"><b>' + x.action + '</b><small>' + fmt(x.ts) + ' · วิเคราะห์ ' + yn(x.analytics) + ' · การตลาด ' + yn(x.marketing) + CFG.extra.map(function (e) { return ' · ' + (e.short || e.title) + ' ' + yn(x[e.id]); }).join('') + '</small></div>';
-    }).join('') : '<p style="color:#6b7280">ยังไม่มีประวัติ</p>';
-    modal('<h3>ประวัติการตั้งค่าความเป็นส่วนตัว</h3>' + list + '<div class="jc-row" style="margin-top:16px"><button class="jc-btn" data-close>ปิด</button></div>');
+      return '<div class="jc-h"><b>' + x.action + '</b><small>' + fmt(x.ts) + ' · ' + S.analytics + ' ' + yn(x.analytics) + ' · ' + S.marketing + ' ' + yn(x.marketing) + CFG.extra.map(function (e) { return ' · ' + (e.short || e.title) + ' ' + yn(x[e.id]); }).join('') + '</small></div>';
+    }).join('') : '<p style="color:#6b7280">' + S.historyEmpty + '</p>';
+    modal('<h3>' + S.historyTitle + '</h3>' + list + '<div class="jc-row" style="margin-top:16px"><button class="jc-btn" data-close>' + S.close + '</button></div>');
   }
 
   function init() {
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     root = document.createElement('div'); root.id = 'jc-root'; document.body.appendChild(root);
-    menu = el('<div class="jc-menu"><button data-m="hist">ประวัติการตั้งค่า</button><button data-m="revoke">ถอนความยินยอม</button><button data-m="set">เปลี่ยนการตั้งค่า</button></div>');
-    fab = el('<button class="jc-fab" aria-label="ตั้งค่าคุกกี้" aria-expanded="false">' + FP + '</button>');
+    menu = el('<div class="jc-menu"><button data-m="hist">' + S.menuHistory + '</button><button data-m="revoke">' + S.menuRevoke + '</button><button data-m="set">' + S.menuChange + '</button></div>');
+    fab = el('<button class="jc-fab" aria-label="' + S.fabAria + '" aria-expanded="false">' + FP + '</button>');
     fab.addEventListener('click', function () { toggleMenu(); });
     menu.addEventListener('click', function (e) {
       var m = e.target.getAttribute('data-m');

@@ -1,32 +1,38 @@
 import { products } from "@/lib/aed/products";
 import { listedPrimedicModels, yuwellGpsAed } from "@/lib/aed/primedic";
-import { faqs, type FAQ } from "@/lib/aed/faqs";
+import { getFaqs, type FAQ } from "@/lib/aed/faqs";
 import { PRIMEDIC_REGULATORY } from "@/lib/aed/regulatory";
 import { LINE_OA } from "@/lib/aed/line";
 import { jsonLd } from "@/lib/aed/json-ld";
+import { localizePath, type Locale } from "@/lib/i18n/config";
+import { getDictionaryFor } from "@/lib/i18n/get-dictionary";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://jiaaed.com";
 const BRAND = "JiaAED";
+// Thai name, used by the article markup (phase-owned elsewhere); StructuredData reads the per-language name from the dictionary.
 const ORG_NAME = "เจี่ยรักษา (JiaAED)";
+const IN_LANGUAGE: Record<Locale, string> = { th: "th-TH", en: "en-US" };
+// Absolute URL of a site path in the page language.
+const siteUrl = (path: string, lang: Locale) => `${SITE}${localizePath(path, lang) === "/" ? "" : localizePath(path, lang)}`;
 
 /**
  * Site-wide JSON-LD (rendered from the root layout): Organization + WebSite
- * only. Product and FAQ markup must NOT be site-wide — Google flags rich
+ * only (language-aware via `lang`). Product and FAQ markup must NOT be site-wide — Google flags rich
  * results whose content doesn't appear on the page — so those live in
  * `ProductStructuredData`, rendered only on pages that actually show them.
  */
-export function StructuredData() {
+export async function StructuredData({ lang = "th" }: { lang?: Locale } = {}) {
+  const { common } = await getDictionaryFor(lang);
   const organization = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: ORG_NAME,
+    name: common.schema.orgName,
     alternateName: "JiaAED",
     url: SITE,
     logo: `${SITE}/images/jia-logo.webp`,
-    description:
-      // Distributor, not importer — Yuwell Medical (Thailand) is the registered
-      // importer (see lib/aed/regulatory.ts).
-      "ผู้จัดจำหน่ายเครื่องกระตุกหัวใจไฟฟ้า AED Yuwell / PRIMEDIC HeartSave ขึ้นทะเบียน อย.",
+    // Distributor, not importer — Yuwell Medical (Thailand) is the registered
+    // importer (see lib/aed/regulatory.ts).
+    description: common.schema.orgDescription,
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "sales",
@@ -45,7 +51,7 @@ export function StructuredData() {
         ? [
             {
               "@type": "PropertyValue",
-              name: "FDA Registration (อย.) — PRIMEDIC",
+              name: common.schema.fdaIdentifier,
               value: PRIMEDIC_REGULATORY.fda,
             },
           ]
@@ -55,7 +61,7 @@ export function StructuredData() {
         ? [
             {
               "@type": "PropertyValue",
-              name: "Advertising License (ฆพ.) — PRIMEDIC",
+              name: common.schema.adIdentifier,
               value: PRIMEDIC_REGULATORY.adLicense,
             },
           ]
@@ -67,8 +73,8 @@ export function StructuredData() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: BRAND,
-    url: SITE,
-    inLanguage: "th-TH",
+    url: siteUrl("/", lang),
+    inLanguage: IN_LANGUAGE[lang],
   };
 
   return (
@@ -88,10 +94,11 @@ export function StructuredData() {
  * FAQPage JSON-LD for a specific FAQ list — pass exactly the items the page
  * renders (same policy as above: markup must mirror visible content).
  */
-export function FaqStructuredData({ items }: { items: FAQ[] }) {
+export function FaqStructuredData({ items, lang = "th" }: { items: FAQ[]; lang?: Locale }) {
   const faqPage = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    inLanguage: IN_LANGUAGE[lang],
     mainEntity: items.map((f) => ({
       "@type": "Question",
       name: f.question,
@@ -178,11 +185,19 @@ export function ArticleStructuredData({
   );
 }
 
-export function ProductStructuredData({
+export async function ProductStructuredData({
   include = "all",
+  lang = "th",
 }: {
   include?: "all" | "primedic" | "homepage";
+  lang?: Locale;
 }) {
+  const { common } = await getDictionaryFor(lang);
+  const en = lang === "en";
+  const modelText = (id: string, m: { summary: string; keyDiff: string; bestFor: string }) => {
+    const e = common.catalog.models[id as keyof typeof common.catalog.models];
+    return en && e ? e : m;
+  };
   const productSchemas = products.map((p) => ({
     "@context": "https://schema.org",
     "@type": "Product",
@@ -194,7 +209,7 @@ export function ProductStructuredData({
     category: "Medical Equipment / AED / Defibrillator",
     offers: {
       "@type": "Offer",
-      url: `${SITE}/#models`,
+      url: `${siteUrl("/", lang)}#models`,
       priceCurrency: "THB",
       price: p.price,
       availability: "https://schema.org/InStock",
@@ -207,14 +222,14 @@ export function ProductStructuredData({
       "@context": "https://schema.org",
       "@type": "Product",
       name: m.name,
-      description: `${m.summary} ${m.keyDiff} ${m.bestFor}`,
+      description: `${modelText(m.id, m).summary} ${modelText(m.id, m).keyDiff} ${modelText(m.id, m).bestFor}`,
       image: `${SITE}${m.image}`,
       brand: { "@type": "Brand", name: m.id === "primedic-y2" ? "Yuwell" : "PRIMEDIC" },
       sku: m.id,
       category: "Medical Equipment / AED / Defibrillator",
       offers: {
         "@type": "Offer",
-        url: `${SITE}${m.id === "primedic-y2" ? "/aed/yuwell-y2" : "/aed/primedic"}`,
+        url: siteUrl(m.id === "primedic-y2" ? "/aed/yuwell-y2" : "/aed/primedic", lang),
         priceCurrency: "THB",
         price: m.price,
         availability: "https://schema.org/InStock",
@@ -230,14 +245,16 @@ export function ProductStructuredData({
             "@context": "https://schema.org",
             "@type": "Product",
             name: yuwellGpsAed.name,
-            description: `${yuwellGpsAed.description} ${yuwellGpsAed.features.join(" ")}`,
+            description: en
+              ? `${common.catalog.gps.description} ${common.catalog.gps.features.join(" ")}`
+              : `${yuwellGpsAed.description} ${yuwellGpsAed.features.join(" ")}`,
             image: `${SITE}${yuwellGpsAed.image}`,
             brand: { "@type": "Brand", name: "Yuwell" },
             sku: yuwellGpsAed.id,
             category: "Medical Equipment / AED / Defibrillator",
             offers: {
               "@type": "Offer",
-              url: `${SITE}/aed/primedic`,
+              url: siteUrl("/aed/primedic", lang),
               priceCurrency: "THB",
               price: yuwellGpsAed.price,
               availability: "https://schema.org/InStock",
@@ -250,7 +267,8 @@ export function ProductStructuredData({
   const faqPage = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: faqs.map((f) => ({
+    inLanguage: IN_LANGUAGE[lang],
+    mainEntity: getFaqs(lang).map((f) => ({
       "@type": "Question",
       name: f.question,
       acceptedAnswer: { "@type": "Answer", text: f.answer },

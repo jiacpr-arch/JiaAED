@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 
 import { LINE_OA, LINE_OA_ID } from "@/lib/aed/line";
+import { localizePath, localeFromPathname } from "@/lib/i18n/config";
+import { tpl } from "@/lib/i18n/format";
+import type { Dictionary } from "@/lib/i18n/dictionaries/th";
 
 const LINE_ID = LINE_OA_ID;
 
@@ -12,7 +15,7 @@ const LINE_ID = LINE_OA_ID;
 // Here we give desktop users three real paths: scan a QR with their phone,
 // copy the LINE ID to search, or fall back to the lead form (which converts
 // without LINE at all and is already wired to Google Ads).
-export function LineFallbackModal({ onClose }: { onClose: () => void }) {
+export function LineFallbackModal({ onClose, t }: { onClose: () => void; t: Dictionary["common"]["lineModal"] }) {
   const [copied, setCopied] = useState(false);
   const [hasQr, setHasQr] = useState(true);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -77,7 +80,7 @@ export function LineFallbackModal({ onClose }: { onClose: () => void }) {
       const input = form.querySelector<HTMLInputElement>('input:not([type="hidden"])');
       setTimeout(() => input?.focus(), 400);
     } else {
-      window.location.href = "/#contact";
+      window.location.href = `${localizePath("/", localeFromPathname(window.location.pathname))}#contact`;
     }
   };
 
@@ -97,17 +100,15 @@ export function LineFallbackModal({ onClose }: { onClose: () => void }) {
         <button
           type="button"
           onClick={onClose}
-          aria-label="ปิด"
+          aria-label={t.close}
           className="absolute right-3 top-3 text-2xl leading-none text-gray-400 hover:text-gray-700"
         >
           ×
         </button>
 
-        <h2 id="line-fallback-title" className="mb-1 text-center text-lg font-bold">📱 เพิ่มเพื่อนทาง LINE</h2>
+        <h2 id="line-fallback-title" className="mb-1 text-center text-lg font-bold">{t.title}</h2>
         <p className="mb-4 text-center text-sm text-gray-500">
-          {hasQr
-            ? "สแกน QR ด้วยมือถือ หรือค้นหา ID ในแอป LINE"
-            : "เปิดแอป LINE บนมือถือ แล้วค้นหา ID ด้านล่าง"}
+          {hasQr ? t.scanOrSearch : t.searchOnly}
         </p>
 
         {hasQr && (
@@ -117,7 +118,7 @@ export function LineFallbackModal({ onClose }: { onClose: () => void }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/line-qr.png"
-              alt="LINE QR code"
+              alt={t.qrAlt}
               width={180}
               height={180}
               className="rounded-lg border border-gray-200"
@@ -131,7 +132,7 @@ export function LineFallbackModal({ onClose }: { onClose: () => void }) {
           onClick={copyId}
           className="mb-3 flex w-full items-center justify-center gap-2 rounded-full border border-gray-300 px-4 py-2.5 text-sm font-semibold hover:bg-gray-50"
         >
-          {copied ? "✓ คัดลอกแล้ว" : `คัดลอก LINE ID: ${LINE_ID}`}
+          {copied ? t.copied : tpl(t.copy, { id: LINE_ID })}
         </button>
 
         <a
@@ -140,7 +141,7 @@ export function LineFallbackModal({ onClose }: { onClose: () => void }) {
           rel="noopener noreferrer"
           className="mb-3 block w-full rounded-full bg-[#06C755] px-4 py-3 text-center text-sm font-bold text-white hover:bg-[#05a847]"
         >
-          เปิด LINE (ถ้ามีแอปบนเครื่อง)
+          {t.open}
         </a>
 
         <button
@@ -148,7 +149,7 @@ export function LineFallbackModal({ onClose }: { onClose: () => void }) {
           onClick={goToForm}
           className="block w-full text-center text-sm font-semibold text-gray-500 underline hover:text-gray-800"
         >
-          ไม่สะดวกใช้ LINE? ฝากเบอร์ให้เราโทรกลับ →
+          {t.form}
         </button>
       </div>
     </div>

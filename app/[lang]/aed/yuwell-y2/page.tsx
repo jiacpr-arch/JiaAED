@@ -17,6 +17,7 @@ import { faqs } from "@/lib/aed/faqs";
 import { PRIMEDIC_REGULATORY, regLine, regulatoryStatement } from "@/lib/aed/regulatory";
 import { lineOaUrl, LINE_DISPLAY_ID } from "@/lib/aed/line";
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/aed/contact";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 
 export const revalidate = 3600;
 
@@ -160,7 +161,8 @@ function Y2StructuredData() {
   );
 }
 
-export default function YuwellY2Landing() {
+export default async function YuwellY2Landing() {
+  const miniFormDict = (await getDictionary()).quote.mini;
   // Evaluated per (ISR) render so the strike disappears after its showUntil date.
   const wasPrice = activePreviousPrice(y2);
   return (
@@ -444,7 +446,7 @@ export default function YuwellY2Landing() {
 
       {/* Lead form */}
       <section className="max-w-2xl mx-auto px-4 pb-12">
-        <MiniLeadForm
+        <MiniLeadForm t={miniFormDict}
           variant="y2_mini"
           theme="light"
           title="📞 ฝากเบอร์ไว้ รับใบเสนอราคา Yuwell HeartSave Y2"

@@ -1,12 +1,17 @@
 import { MarketPage } from "@/app/components/MarketShell";
-import Link from "next/link";
+import { LocaleLink } from "./LocaleLink";
 import { LINE_OA, LINE_DISPLAY_ID } from "@/lib/aed/line";
+import type { Locale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { tpl } from "@/lib/i18n/format";
 
 // Branded 404 — before this, dead links landed on Next's bare white default
 // with no nav and no way back into the site.
-export function NotFoundContent() {
+export async function NotFoundContent({ lang }: { lang?: Locale } = {}) {
+  const { common } = await getDictionary(lang);
+  const t = common.notFound;
   return (
-    <MarketPage>
+    <MarketPage lang={lang}>
       <div className="market-content">
 
 
@@ -14,17 +19,17 @@ export function NotFoundContent() {
         <div className="max-w-lg text-center">
           <div className="text-7xl mb-6">🔍</div>
           <p className="text-yellow-400 font-black text-6xl mb-3">404</p>
-          <h1 className="text-2xl md:text-3xl font-black mb-3">ไม่พบหน้าที่คุณต้องการ</h1>
+          <h1 className="text-2xl md:text-3xl font-black mb-3">{t.title}</h1>
           <p className="text-gray-400 mb-8">
-            หน้านี้อาจถูกย้ายหรือลบไปแล้ว — ลองกลับหน้าแรก หรือทักถามทีมงานได้เลย
+            {t.text}
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link
+            <LocaleLink
               href="/"
               className="inline-block bg-yellow-400 text-yellow-950 font-bold px-8 py-3.5 rounded-full hover:bg-yellow-300 transition-colors"
             >
-              ← กลับหน้าแรก
-            </Link>
+              {t.home}
+            </LocaleLink>
             <a
               href={LINE_OA}
               target="_blank"
@@ -32,14 +37,14 @@ export function NotFoundContent() {
               data-line-cta="not_found"
               className="inline-block bg-[#06C755] text-white font-bold px-8 py-3.5 rounded-full hover:bg-[#05a847] transition-colors"
             >
-              💬 ถามทีมงาน LINE {LINE_DISPLAY_ID}
+              {tpl(t.line, { id: LINE_DISPLAY_ID })}
             </a>
           </div>
           <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 mt-10 text-sm text-gray-500">
-            <Link href="/aed/packages" className="hover:text-yellow-400 transition-colors">แพ็กเกจ AED</Link>
-            <Link href="/aed/rental" className="hover:text-yellow-400 transition-colors">เช่า AED</Link>
-            <Link href="/training" className="hover:text-yellow-400 transition-colors">อบรม CPR</Link>
-            <Link href="/docs" className="hover:text-yellow-400 transition-colors">เอกสาร</Link>
+            <LocaleLink href="/aed/packages" className="hover:text-yellow-400 transition-colors">{t.packages}</LocaleLink>
+            <LocaleLink href="/aed/rental" className="hover:text-yellow-400 transition-colors">{t.rental}</LocaleLink>
+            <LocaleLink href="/training" className="hover:text-yellow-400 transition-colors">{t.training}</LocaleLink>
+            <LocaleLink href="/docs" className="hover:text-yellow-400 transition-colors">{t.docs}</LocaleLink>
           </div>
         </div>
       </div>

@@ -18,6 +18,7 @@ import { SURVIVOR_REWARD_ENABLED, survivorReward } from "@/lib/aed/promotion";
 export const revalidate = 3600;
 
 import { LINE_OA, LINE_DISPLAY_ID } from "@/lib/aed/line";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 
 export const metadata: Metadata = {
   title: "แพ็กเกจ AED + GPS — ซื้อขาด / เช่าได้ซื้อ / เช่าบริการ",
@@ -33,7 +34,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function PackagesPage() {
+export default async function PackagesPage() {
+  const miniFormDict = (await getDictionary()).quote.mini;
   return (
     <MarketPage>
       <MarketHero eyebrow="แพ็กเกจมาตรฐาน" title={"3 วิธีได้ AED มาใช้\nสำหรับองค์กรของคุณ."} description="ทั้งแบบขายขาด, เช่าแล้วได้ซื้อ (Rent-to-Own) และบริการเช่าครบวงจร พร้อมระบบ GPS ในแพ็กเกจเดียว"><MarketButton href="/quote" lineCta="inner_hero_quote">ขอใบเสนอราคา</MarketButton><MarketButton href="/aed" secondary>เทียบรุ่นและราคา</MarketButton></MarketHero>
@@ -108,7 +110,7 @@ export default function PackagesPage() {
       <section className="max-w-2xl mx-auto px-4 py-6">
         <SectionHeading title="ขอใบเสนอราคา / ปรึกษาผู้เชี่ยวชาญฟรี" subtitle="ทีมงานติดต่อกลับภายใน 24 ชม." />
         <div className="mt-6">
-          <MiniLeadForm variant="packages_mini" />
+          <MiniLeadForm t={miniFormDict} variant="packages_mini" />
         </div>
         <p className="text-center text-gray-500 text-sm mt-4">
           ต้องการกรอกรายละเอียดองค์กร?{" "}

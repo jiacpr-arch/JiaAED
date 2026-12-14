@@ -9,7 +9,12 @@ import { readGaClientId } from "@/lib/aed/ga4";
 import { GADS_LEAD_CONVERSION_LABEL, gadsConversionParams } from "@/lib/aed/google-ads-tag";
 
 import { LINE_OA, LINE_DISPLAY_ID } from "@/lib/aed/line";
+import { localeFromPathname } from "@/lib/i18n/config";
+import { tpl } from "@/lib/i18n/format";
+import type { Dictionary } from "@/lib/i18n/dictionaries/th";
+import { LocaleLink } from "./LocaleLink";
 const UTM_KEYS = ["source", "medium", "campaign", "term", "content"] as const;
+// Submitted values stay Thai (what the sales team and lead records use); only the labels are translated.
 const UNIT_OPTIONS = ["1 เครื่อง", "2–10 เครื่อง", "มากกว่า 10 เครื่อง"] as const;
 
 type State = "idle" | "submitting" | "success" | "error";
@@ -32,9 +37,11 @@ function readTracking() {
 // Org-level quote form: organization + unit count + special requirements up front.
 // Posts to the same /api/aed/lead endpoint as LeadForm.
 export function QuoteForm({
+  t,
   variant = "quote_form",
   productId = "",
 }: {
+  t: Dictionary["quote"]["form"];
   variant?: string;
   productId?: string;
 }) {
@@ -78,6 +85,7 @@ export function QuoteForm({
         gclid,
         utm,
         pageUrl: window.location.href,
+        lang: localeFromPathname(window.location.pathname),
       });
       try {
         navigator.sendBeacon("/api/aed/lead-partial", new Blob([payload], { type: "application/json" }));
@@ -124,7 +132,7 @@ export function QuoteForm({
     const hp = String(fd.get("hp_field") || "");
 
     if (!phone && !email) {
-      setErrorMsg("กรุณากรอกเบอร์โทรหรืออีเมลอย่างน้อย 1 อย่าง");
+      setErrorMsg(t.errContact);
       setState("error");
       return;
     }
@@ -135,7 +143,9 @@ export function QuoteForm({
     const { gclid, utm } = readTracking();
     const fb = readFbTracking();
     const eventId = newEventId();
+    // Staff-facing prefix stays Thai; the visitor's language travels in `lang`.
     const message = requirements ? `ความต้องการพิเศษ: ${requirements}` : "";
+    const lang = localeFromPathname(window.location.pathname);
 
     try {
       const res = await fetch("/api/aed/lead", {
@@ -157,6 +167,7 @@ export function QuoteForm({
           fbp: fb.fbp,
           eventId,
           pageUrl: typeof window !== "undefined" ? window.location.href : null,
+          lang,
           hp,
           // Lets the server skip Meta CAPI / Google enhanced matching without consent.
           marketingConsent: hasMarketingConsent(),
@@ -171,7 +182,8 @@ export function QuoteForm({
       };
 
       if (!res.ok || !json.ok) {
-        setErrorMsg(json.message || "ส่งไม่สำเร็จ ลองใหม่อีกครั้งหรือทักทาง LINE");
+        // The API's own messages are Thai, so English visitors get the dictionary text instead.
+        setErrorMsg((lang === "th" && json.message) || t.errSend);
         setState("error");
         return;
       }
@@ -195,7 +207,7 @@ export function QuoteForm({
       form.reset();
     } catch (err) {
       console.error("[quote form] submit failed:", err);
-      setErrorMsg("เกิดข้อผิดพลาดเครือข่าย ลองใหม่อีกครั้ง");
+      setErrorMsg(t.errNetwork);
       setState("error");
     }
   }
@@ -204,9 +216,9 @@ export function QuoteForm({
     return (
       <div className="rounded-2xl border border-yellow-400/40 bg-yellow-400/5 p-8 text-center">
         <div className="text-5xl mb-3">🎉</div>
-        <h3 className="text-2xl font-bold text-white mb-2">รับข้อมูลแล้ว!</h3>
+        <h3 className="text-2xl font-bold text-white mb-2">{t.successTitle}</h3>
         <p className="text-gray-300 mb-6">
-          ทีมงานเจี่ยรักษาจะจัดทำ Proposal และติดต่อกลับโดยเร็วที่สุด — หากเร่งด่วนคุยทาง LINE ได้ทันที
+          {t.successText}
         </p>
         <a
           href={LINE_OA}
@@ -215,7 +227,7 @@ export function QuoteForm({
           data-line-cta="quote_success"
           className="inline-block bg-[#06C755] text-white font-bold px-8 py-3 rounded-full hover:bg-[#05a847] transition-colors"
         >
-          💬 ทัก LINE {LINE_DISPLAY_ID}
+          {tpl(t.successLine, { id: LINE_DISPLAY_ID })}
         </a>
       </div>
     );
@@ -231,27 +243,27 @@ export function QuoteForm({
     >
       <div aria-hidden="true" style={{ position: "absolute", left: "-10000px" }}>
         <label>
-          กรอกตรงนี้ห้ามกรอก
+          {t.honeypot}
           <input type="text" name="hp_field" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
 
-      <p className="text-sm text-yellow-300/90 text-center">⏱ ใช้เวลาแค่ 30 วินาที — กรอกแค่เบอร์โทรก็พอ</p>
+      <p className="text-sm text-yellow-300/90 text-center">{t.quick}</p>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Field label="เบอร์โทร" name="phone" type="tel" placeholder="08x-xxx-xxxx" inputMode="tel" autoComplete="tel" />
-        <Field label="ชื่อผู้ติดต่อ" name="fullName" placeholder="คุณ..." />
+        <Field label={t.phone} name="phone" type="tel" placeholder={t.phonePlaceholder} inputMode="tel" autoComplete="tel" />
+        <Field label={t.name} name="fullName" placeholder={t.namePlaceholder} />
       </div>
 
       {/* Weekly review: 63 form views -> 1 start. Only phone is needed to call
           back; the rest is progressive-disclosure so it reads as a short ask. */}
       {showMore ? (
         <div className="space-y-4">
-          <Field label="ชื่อองค์กร / บริษัท (ถ้ามี)" name="company" placeholder="บริษัท..." />
+          <Field label={t.company} name="company" placeholder={t.companyPlaceholder} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Field label="อีเมล (ถ้ามี)" name="email" type="email" placeholder="you@example.com" autoComplete="email" />
+            <Field label={t.email} name="email" type="email" placeholder={t.emailPlaceholder} autoComplete="email" />
             <div>
               <label htmlFor="unitCount" className="block text-sm font-semibold text-gray-300 mb-2">
-                จำนวนเครื่อง AED ที่ต้องการ
+                {t.unitCount}
               </label>
               <select
                 id="unitCount"
@@ -259,10 +271,10 @@ export function QuoteForm({
                 defaultValue=""
                 className="w-full rounded-xl bg-gray-950 border border-gray-700 px-4 py-3 text-white focus:border-yellow-400 focus:outline-none"
               >
-                <option value="">— เลือก —</option>
-                {UNIT_OPTIONS.map((u) => (
+                <option value="">{t.choose}</option>
+                {UNIT_OPTIONS.map((u, i) => (
                   <option key={u} value={u}>
-                    {u}
+                    {t.unitOptions[i] ?? u}
                   </option>
                 ))}
               </select>
@@ -270,13 +282,13 @@ export function QuoteForm({
           </div>
           <div>
             <label htmlFor="message" className="block text-sm font-semibold text-gray-300 mb-2">
-              รายละเอียดเพิ่มเติม / ที่อยู่จุดติดตั้ง
+              {t.message}
             </label>
             <textarea
               id="message"
               name="message"
               rows={3}
-              placeholder="เช่น ต้องการแพ็กเกจไหน, จุดติดตั้ง, นัดสำรวจพื้นที่ ฯลฯ"
+              placeholder={t.messagePlaceholder}
               className="w-full rounded-xl bg-gray-950 border border-gray-700 px-4 py-3 text-white focus:border-yellow-400 focus:outline-none resize-y"
             />
           </div>
@@ -287,7 +299,7 @@ export function QuoteForm({
           onClick={() => setShowMore(true)}
           className="text-sm text-yellow-400/80 hover:text-yellow-300 font-medium"
         >
-          ➕ เพิ่มรายละเอียด (บริษัท · อีเมล · จำนวนเครื่อง)
+          {t.more}
         </button>
       )}
 
@@ -302,11 +314,11 @@ export function QuoteForm({
         disabled={state === "submitting"}
         className="w-full bg-yellow-400 text-yellow-900 font-bold text-lg py-4 rounded-full hover:bg-yellow-300 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
       >
-        {state === "submitting" ? "กำลังส่ง..." : "📨 ขอรับใบเสนอราคา"}
+        {state === "submitting" ? t.submitting : t.submit}
       </button>
 
       <p className="text-xs text-gray-400 text-center">
-        ⚡ ทีมงานเจี่ยรักษาจัดทำ Proposal + ราคาพิเศษองค์กร · ใช้ข้อมูลเพื่อติดต่อเรื่อง AED เท่านั้น — <a href="/privacy" className="underline hover:text-yellow-400">นโยบายความเป็นส่วนตัว</a>
+        {t.footer} <LocaleLink href="/privacy" className="underline hover:text-yellow-400">{t.privacy}</LocaleLink>
       </p>
     </form>
   );

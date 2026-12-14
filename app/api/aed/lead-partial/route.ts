@@ -7,6 +7,8 @@ import {
   hashIp,
   isValidPhone,
   isValidEmail,
+  isMissingLangColumn,
+  parseLang,
   VALID_PRODUCT_IDS,
 } from "@/lib/aed/lead-validation";
 import { HOUR, countRecent, findRecentLead, overLimit, requestIp } from "@/lib/aed/rate-limit";
@@ -31,6 +33,8 @@ type Body = {
   pageUrl?: string;
   utm?: Record<string, string | undefined>;
   gclid?: string;
+  /** Language of the page the form was on: "th" (default) or "en". */
+  lang?: string;
 };
 
 export async function POST(req: Request) {
@@ -58,6 +62,7 @@ export async function POST(req: Request) {
   const pageUrl = clean(body.pageUrl, 500);
   const variant = clean(body.variant, 30) || "full";
   const gclid = clean(body.gclid, 200);
+  const lang = parseLang(body.lang);
 
   if (!phone && !email) {
     return NextResponse.json({ ok: true, skipped: "no_contact" });
@@ -95,7 +100,7 @@ export async function POST(req: Request) {
 
   const supabase = createAdminClient();
 
-  const { error } = await supabase.from("aed_leads").insert({
+  const partialRow = {
     source: `partial_${variant}`,
     full_name: fullName,
     phone,
@@ -111,7 +116,16 @@ export async function POST(req: Request) {
     page_url: pageUrl,
     user_agent: userAgent,
     ip_hash: ipHash,
-  });
+    lang,
+  };
+  let { error } = await supabase.from("aed_leads").insert(partialRow);
+  if (isMissingLangColumn(error)) {
+    // supabase/aed_leads_lang.sql not run yet — keep the abandoned-form lead, without the language.
+    console.warn("[lead-partial] aed_leads.lang column missing — run supabase/aed_leads_lang.sql");
+    const { lang: _lang, ...withoutLang } = partialRow;
+    void _lang;
+    ({ error } = await supabase.from("aed_leads").insert(withoutLang));
+  }
 
   if (error) {
     console.error("[lead-partial] insert failed:", error);
@@ -139,6 +153,7 @@ export async function POST(req: Request) {
       utmSource,
       utmCampaign,
       pageUrl,
+      lang,
     }).catch((e) => console.error("[lead-partial] notify failed:", e)),
   );
 

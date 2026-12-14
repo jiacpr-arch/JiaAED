@@ -17,7 +17,10 @@ export async function getLocale(): Promise<Locale> {
   return locale;
 }
 
-/** Dictionary for the current request's locale. Server Components only. */
-export async function getDictionary(): Promise<Dictionary> {
-  return getDictionaryFor(await getLocale());
+/**
+ * Dictionary for the current request's locale. Server Components only.
+ * Pass `lang` only where there is no `[lang]` segment to read (app/global-not-found.tsx).
+ */
+export async function getDictionary(lang?: Locale): Promise<Dictionary> {
+  return getDictionaryFor(lang ?? (await getLocale()));
 }

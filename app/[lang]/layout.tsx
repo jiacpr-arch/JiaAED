@@ -15,6 +15,7 @@ import { ScrollDepthTracker } from "@/app/components/ScrollDepthTracker";
 import { PRIMEDIC_REGULATORY } from "@/lib/aed/regulatory";
 import { EN_PUBLISHED, defaultLocale, hasLocale, locales, type Locale } from "@/lib/i18n/config";
 import { getDictionaryFor } from "@/lib/i18n/get-dictionary";
+import type { Dictionary } from "@/lib/i18n/dictionaries/th";
 
 // Thai body font — the previous Arial fallback rendered Thai text cramped and
 // was a big reason the site felt like a wall of text. Its "latin" subset also
@@ -94,37 +95,44 @@ export async function generateMetadata({ params }: LangParams): Promise<Metadata
   };
 }
 
-// fab:false — the footer's "ตั้งค่าคุกกี้" reopens settings; no extra floating button.
-const JIA_CONSENT_CONFIG = `window.JIA_CONSENT={color:'#eb624b',onColor:'#ffffff',simple:true,compact:true,fab:false,bannerBottom:84,policyUrl:'/privacy',compactText:'ใช้คุกกี้เพื่อพัฒนาบริการ JIA AED'};`;
+// fab:false — the footer's cookie-settings button reopens settings; no extra floating button.
+// Thai keeps the exact config it always had (the script's built-in Thai strings); English adds
+// `strings` (and an /en policy link) so every label the script renders is translated.
+function consentConfig(lang: Locale, cookie: Dictionary["common"]["cookie"], strings: Dictionary["common"]["consent"]) {
+  const text = cookie.compactText.replace(/'/g, "\\'");
+  const base = `window.JIA_CONSENT={color:'#eb624b',onColor:'#ffffff',simple:true,compact:true,fab:false,bannerBottom:84,policyUrl:'${lang === "en" ? "/en/privacy" : "/privacy"}',compactText:'${text}'`;
+  return lang === "th" ? `${base}};` : `${base},strings:${JSON.stringify(strings)}};`;
+}
 
 export default async function RootLayout({
   children,
   params,
 }: LangParams & { children: React.ReactNode }) {
   const lang = await resolveLang(params);
+  const { common } = await getDictionaryFor(lang);
   return (
     <html lang={lang}>
       <head>
         {/* Shared JIA cookie consent (PDPA) — one compact bar on every JIA site.
             Loaded synchronously so Consent Mode defaults land before any tag;
             CookieConsent mirrors the choice and gates the trackers. */}
-        <script dangerouslySetInnerHTML={{ __html: JIA_CONSENT_CONFIG }} />
+        <script dangerouslySetInnerHTML={{ __html: consentConfig(lang, common.cookie, common.consent) }} />
         {/* eslint-disable-next-line @next/next/no-sync-scripts -- consent defaults must land before tags */}
         <script src="/jia-consent.js" />
-        <StructuredData />
+        <StructuredData lang={lang} />
       </head>
       <body
         className={`${notoSansThai.variable} antialiased`}
       >
         {/* PDPA: trackers (gtag / Meta Pixel / PostHog) live behind the consent gate */}
         <CookieConsent />
-        <LineClickTracker />
+        <LineClickTracker t={common.lineModal} />
         <ScrollDepthTracker />
         {children}
         <PublicOnly>
-          <MobileContactBar />
+          <MobileContactBar t={common.mobileBar} />
           <WebChat />
-          <FloatingLineButton />
+          <FloatingLineButton t={common.floatingLine} />
         </PublicOnly>
         <Analytics />
         <SpeedInsights />

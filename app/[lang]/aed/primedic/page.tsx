@@ -16,6 +16,7 @@ import { SURVIVOR_REWARD_ENABLED, survivorReward } from "@/lib/aed/promotion";
 export const revalidate = 3600;
 
 import { LINE_OA } from "@/lib/aed/line";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 import {
   BreadcrumbStructuredData,
   ProductStructuredData,
@@ -36,7 +37,8 @@ export const metadata: Metadata = {
   robots: { index: PRIMEDIC_REGULATORY.published, follow: true },
 };
 
-export default function PrimedicPage() {
+export default async function PrimedicPage() {
+  const miniFormDict = (await getDictionary()).quote.mini;
   return (
     <MarketPage>
       <MarketHero eyebrow="✨ ไลน์พรีเมียม" title={"Yuwell HeartSave Y2\nและ HeartSave Y0."} description="Yuwell HeartSave Y2 จอสีแสดงความเร็ว ความลึก และการคืนตัวของหน้าอกขณะทำ CPR · ทุกรุ่นกึ่งอัตโนมัติ เสียงนำทางภาษาไทย"><MarketButton href="/quote" lineCta="inner_hero_quote">ขอใบเสนอราคา</MarketButton><MarketButton href="/aed" secondary>เทียบรุ่นและราคา</MarketButton></MarketHero>
@@ -272,7 +274,7 @@ export default function PrimedicPage() {
       <section className="max-w-2xl mx-auto px-4 py-10">
         <SectionHeading title="สนใจ PRIMEDIC HeartSave?" subtitle="ฝากเบอร์ไว้ ทีมงานติดต่อกลับพร้อมราคาและกำหนดวางจำหน่าย" />
         <div className="mt-6">
-          <MiniLeadForm variant="primedic_mini" />
+          <MiniLeadForm t={miniFormDict} variant="primedic_mini" />
         </div>
         <p className="text-center text-gray-500 text-sm mt-4">
           ดู{" "}

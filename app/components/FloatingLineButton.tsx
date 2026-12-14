@@ -5,9 +5,11 @@ import { usePathname } from "next/navigation";
 
 import { LINE_OA, LINE_DISPLAY_ID } from "@/lib/aed/line";
 import { WEB_CHAT_TOGGLE_EVENT } from "./WebChat";
+import { tpl } from "@/lib/i18n/format";
+import type { Dictionary } from "@/lib/i18n/dictionaries/th";
 const DISMISS_KEY = "jiaaed_floating_line_dismissed";
 
-export function FloatingLineButton() {
+export function FloatingLineButton({ t }: { t: Dictionary["common"]["floatingLine"] }) {
   const pathname = usePathname();
   const [visible, setVisible] = useState(false);
   const [inlineCtaVisible, setInlineCtaVisible] = useState(false);
@@ -77,16 +79,16 @@ export function FloatingLineButton() {
         rel="noopener noreferrer"
         data-line-cta="floating_button"
         className="flex items-center gap-2 py-3 pl-5 pr-2"
-        aria-label={`คุยทาง LINE ${LINE_DISPLAY_ID}`}
+        aria-label={tpl(t.aria, { id: LINE_DISPLAY_ID })}
       >
         <span className="text-xl leading-none">💬</span>
-        <span className="hidden sm:inline">LINE {LINE_DISPLAY_ID}</span>
-        <span className="sm:hidden">LINE</span>
+        <span className="hidden sm:inline">{tpl(t.label, { id: LINE_DISPLAY_ID })}</span>
+        <span className="sm:hidden">{t.short}</span>
       </a>
       <button
         type="button"
         onClick={dismiss}
-        aria-label="ปิดปุ่ม LINE"
+        aria-label={t.dismiss}
         className="ml-1 mr-5 px-1 py-3 text-white/60 hover:text-white text-xs leading-none"
       >
         ✕

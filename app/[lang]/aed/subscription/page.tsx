@@ -20,6 +20,7 @@ import { RENTAL_PRICES } from "@/lib/aed/rental-prices";
 export const revalidate = 3600;
 
 import { LINE_OA } from "@/lib/aed/line";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 
 export const metadata: Metadata = {
   title: `บริการดูแล AED ครบวงจร (Safety Care) — เริ่ม ฿${subscriptionTiers[0].pricePerMonth.toLocaleString("en-US")}/เดือน`,
@@ -35,7 +36,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function SubscriptionPage() {
+export default async function SubscriptionPage() {
+  const miniFormDict = (await getDictionary()).quote.mini;
   return (
     <MarketPage>
       <MarketHero eyebrow="Safety Care — บริการดูแล AED ครบวงจร" title={"ระบบดูแล AED\nพร้อมใช้ตลอดสัญญา."} description='"เครื่องมีไว้ ไม่เท่ากับเครื่องพร้อมใช้" — เราดูแลความพร้อมให้ตลอดสัญญา พร้อมติดตามสถานะเครื่องผ่านระบบออนไลน์'><MarketButton href="/quote" lineCta="inner_hero_quote">ขอใบเสนอราคา</MarketButton><MarketButton href="/aed" secondary>เทียบรุ่นและราคา</MarketButton></MarketHero>
@@ -133,7 +135,7 @@ export default function SubscriptionPage() {
       <section className="max-w-2xl mx-auto px-4 py-10">
         <SectionHeading title="ขอใบเสนอราคาบริการดูแล AED สำหรับองค์กร" subtitle="ให้เราออกแบบโปรแกรมดูแล AED ที่เหมาะกับองค์กรของท่าน" />
         <div className="mt-6">
-          <MiniLeadForm variant="subscription_mini" />
+          <MiniLeadForm t={miniFormDict} variant="subscription_mini" />
         </div>
         <p className="text-center text-gray-500 text-sm mt-4">
           ต้องการระบุจำนวนเครื่อง/รายละเอียดองค์กร?{" "}

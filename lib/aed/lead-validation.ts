@@ -35,6 +35,21 @@ export const VALID_PRODUCT_IDS = new Set<string>([
   ...EXTRA_PRODUCT_IDS,
 ]);
 
+// Language of the page the visitor submitted from. Only the literal "en" counts as English; anything else
+// (missing, wrong type, "th") is Thai — the site default and the language staff reply in unless told otherwise.
+export type LeadLang = "th" | "en";
+export function parseLang(v: unknown): LeadLang {
+  return v === "en" ? "en" : "th";
+}
+
+// True when an insert failed only because aed_leads has no `lang` column yet (supabase/aed_leads_lang.sql not run):
+// Postgres undefined_column (42703) or PostgREST's schema-cache miss (PGRST204). Callers retry without the column.
+export function isMissingLangColumn(err: { code?: string | null; message?: string | null } | null | undefined): boolean {
+  if (!err) return false;
+  const mentionsLang = /\blang\b/i.test(err.message ?? "");
+  return (err.code === "42703" || err.code === "PGRST204") && mentionsLang;
+}
+
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Phone is accepted as free-form digits + separators; min length differs by

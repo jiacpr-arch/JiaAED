@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { isValidPhone, isValidEmail, clean, hashIp } from "./lead-validation";
+import { isValidPhone, isValidEmail, clean, hashIp, isMissingLangColumn, parseLang } from "./lead-validation";
 
 describe("isValidPhone", () => {
   it("accepts a normal Thai mobile number", () => {
@@ -74,5 +74,35 @@ describe("hashIp", () => {
 
   it("produces different hashes for different ips", () => {
     expect(hashIp("1.2.3.4")).not.toBe(hashIp("5.6.7.8"));
+  });
+});
+
+describe("parseLang (lead language)", () => {
+  it('accepts "en" and defaults everything else to th', () => {
+    expect(parseLang("en")).toBe("en");
+    expect(parseLang("th")).toBe("th");
+    for (const v of [undefined, null, "", "EN", "fr", 1, true, {}, ["en"]]) expect(parseLang(v)).toBe("th");
+  });
+});
+
+describe("isMissingLangColumn (insert falls back before aed_leads_lang.sql is run)", () => {
+  it("recognises Postgres and PostgREST missing-column errors that name lang", () => {
+    expect(isMissingLangColumn({ code: "42703", message: 'column "lang" of relation "aed_leads" does not exist' })).toBe(true);
+    expect(isMissingLangColumn({ code: "PGRST204", message: "Could not find the 'lang' column of 'aed_leads' in the schema cache" })).toBe(true);
+  });
+  it("ignores other errors, including a missing column that isn't lang", () => {
+    expect(isMissingLangColumn(null)).toBe(false);
+    expect(isMissingLangColumn({ code: "23505", message: "duplicate key value" })).toBe(false);
+    expect(isMissingLangColumn({ code: "42703", message: 'column "fbclid" of relation "aed_leads" does not exist' })).toBe(false);
+    expect(isMissingLangColumn({ code: "PGRST204", message: "Could not find the 'translang' column" })).toBe(false);
+  });
+});
+
+describe("foreign phone numbers pass the existing validator", () => {
+  it("accepts international formats within the length window", () => {
+    expect(isValidPhone("+44 20 7946 0958", 8)).toBe(true);
+    expect(isValidPhone("+1 (415) 555-0132", 8)).toBe(true);
+    expect(isValidPhone("0812345678", 8)).toBe(true);
+    expect(isValidPhone("not a number", 8)).toBe(false);
   });
 });

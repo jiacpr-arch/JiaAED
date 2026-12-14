@@ -7,6 +7,7 @@ import { BreadcrumbStructuredData } from "@/app/components/StructuredData";
 import { LINE_DISPLAY_ID, LINE_OA } from "@/lib/aed/line";
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/aed/contact";
 import { AED_INTENDED_USE, DEVICE_AD_WARNING, PRIMEDIC_REGULATORY, fdaLine, jiaaedAdLicenseLine, thaiDate } from "@/lib/aed/regulatory";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 import {
   APP_NAME,
   APP_SCREENSHOTS,
@@ -50,7 +51,8 @@ function SnapshotBadge() {
   );
 }
 
-export default function MonitoringPage() {
+export default async function MonitoringPage() {
+  const miniFormDict = (await getDictionary()).quote.mini;
   const stats = [
     { label: "เครื่องทั้งหมด", value: CLOUD_SNAPSHOT.total, tone: "text-[#182923]" },
     { label: "ปกติ (Normal)", value: CLOUD_SNAPSHOT.normal, tone: "text-[#2f7a4c]" },
@@ -268,7 +270,7 @@ export default function MonitoringPage() {
               </a>
             </div>
           </div>
-          <MiniLeadForm
+          <MiniLeadForm t={miniFormDict}
             theme="light"
             variant={MONITORING_LEAD.variant}
             source={MONITORING_LEAD.source}

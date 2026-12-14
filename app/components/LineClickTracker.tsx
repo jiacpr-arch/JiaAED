@@ -10,6 +10,7 @@ import {
   gadsConversionParams,
 } from "@/lib/aed/google-ads-tag";
 import { LineFallbackModal } from "./LineFallbackModal";
+import type { Dictionary } from "@/lib/i18n/dictionaries/th";
 
 declare global {
   interface Window {
@@ -23,7 +24,7 @@ function isMobile(): boolean {
   return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 }
 
-export function LineClickTracker() {
+export function LineClickTracker({ t }: { t: Dictionary["common"]["lineModal"] }) {
   const [showLineHelp, setShowLineHelp] = useState(false);
 
   useEffect(() => {
@@ -152,5 +153,5 @@ export function LineClickTracker() {
     return () => document.removeEventListener("click", handler);
   }, []);
 
-  return showLineHelp ? <LineFallbackModal onClose={() => setShowLineHelp(false)} /> : null;
+  return showLineHelp ? <LineFallbackModal onClose={() => setShowLineHelp(false)} t={t} /> : null;
 }

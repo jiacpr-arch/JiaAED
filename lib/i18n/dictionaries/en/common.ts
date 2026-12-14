@@ -1,0 +1,232 @@
+import type { common as ThCommon } from "../th/common";
+
+// English chrome + catalog wording. Spelling is British throughout (organisation, licence, colour).
+export const common: typeof ThCommon = {
+  // Brand decision: "JiaAED" stays as-is everywhere; the company name เจี่ยรักษา is transliterated "Jia Raksa"
+  // (as already used in the phase-1 meta). Use `brand.company` rather than re-typing it.
+  brand: {
+    name: "JiaAED",
+    company: "Jia Raksa",
+  },
+  schema: {
+    orgName: "Jia Raksa (JiaAED)",
+    orgDescription:
+      "Distributor of Yuwell / PRIMEDIC HeartSave AED automated external defibrillators, registered with the Thai FDA",
+    fdaIdentifier: "Thai FDA Registration — PRIMEDIC",
+    adIdentifier: "Thai Advertising Licence — PRIMEDIC",
+  },
+  nav: {
+    homeAria: "JiaAED home",
+    main: "Main menu",
+    skip: "Skip to content",
+    rental: "Rent an AED",
+    buy: "Buy an AED",
+    training: "Training",
+    docs: "Documents",
+    about: "About us",
+    quote: "Request a quote",
+    menuOpen: "Open menu",
+  },
+  footer: {
+    tagline1: "AED devices with services for organisations",
+    tagline2: "by Jia Raksa",
+    exploreHeading: "Explore the site",
+    contactHeading: "Contact and information",
+    explore: {
+      buy: "Buy an AED",
+      sets: "Ready-to-use AED sets",
+      packages: "AED packages",
+      rental: "AED rental and rent-to-own",
+      gpsRental: "AED GPS 4G rental",
+      subscription: "AED care service",
+      monitoring: "Online device monitoring",
+      training: "CPR & AED training",
+      about: "About us",
+      docs: "Downloadable documents",
+    },
+    quote: "Request a quote ↗",
+    line: "LINE {id} ↗",
+    articles: "Articles",
+    news: "News",
+    privacy: "Privacy policy",
+    copyright: "© {year} JiaAED · {company}",
+    deviceLine: "AED HeartSave Y0 / Y2 / Y8 / Y8 GPS · Thai FDA reg. {fda} · {adLicense}",
+    adLicenseNumber: "Ad licence no. {number}",
+    adLicenseBlank: "Ad licence no. ……/……",
+    reference: "Reference: {ref}",
+  },
+  // Faithful translations of the mandatory advertising texts (lib/aed/regulatory.ts) — do not strengthen or soften.
+  regulatory: {
+    deviceAdWarning: "Read the warnings on the label and in the medical device instructions before use",
+    intendedUse:
+      "For use on people whose heart has stopped, who are unconscious and not breathing, and who are older than 1 year · Users should be trained in the use of the device",
+    manualRef: "HeartSave Y|YA manual (24654 EN Rev A, 04/2025)",
+    contraindications:
+      "Contraindications: do not use on anyone who still shows signs of life (conscious or breathing), and do not use on children under 1 year of age",
+    warnings:
+      "Warnings: do not use near flammable materials, in an oxygen-enriched atmosphere or in the presence of flammable gases/vapours, or in areas at risk of explosion · " +
+      "Do not touch the patient while the device is analysing the heart rhythm, and warn bystanders not to touch the patient before a shock · " +
+      "Do not place electrode pads over an implanted pacemaker · " +
+      "Use new, undamaged, unexpired electrode pads on every patient and dry the chest before applying the pads · Do not use a damaged device",
+    disclaimer:
+      "Yuwell/PRIMEDIC HeartSave AED registered with the Thai FDA under No. {fda} (valid until {validUntil}) · imported by {importer} · advertising licences {licences}, held by {advertiser}",
+    adLicenseItem: "no. {number} ({covers})",
+    adLicenseJoiner: " and ",
+    importer: "Yuwell Medical (Thailand) Co., Ltd.",
+    advertiser: "Jia Raksa Co., Ltd.",
+  },
+  lead: {
+    title: "Ready to choose an AED for your space?",
+    description: "Send a question or request a quote right away. Our team will help you compare models before you decide.",
+    quote: "Request a quote",
+    line: "LINE {id}",
+  },
+  trust: {
+    stats: [
+      { value: "500+", label: "AED units we look after" },
+      { value: "15+", label: "years of experience" },
+      { value: "400", label: "client organisations" },
+      { value: "100,000+", label: "people looked after" },
+    ],
+    trustedBy: "More than 400 organisations use JIA CPR to look after their AEDs",
+  },
+  cookie: {
+    settings: "Cookie settings",
+    compactText: "We use cookies to improve JIA AED services",
+  },
+  consent: {
+    bannerAria: "Cookie notice",
+    readMore: "Read more",
+    denyShort: "No",
+    accept: "Accept",
+    denyAll: "Decline",
+    settingsTitle: "Privacy settings",
+    necessaryTitle: "Necessary cookies",
+    necessaryDesc: "Keep the site working, e.g. signing in. Cannot be turned off.",
+    measureTitle: "Measurement and site improvement",
+    measureDesc: "Helps us see which content is useful and measure advertising (Google, Meta, TikTok, ChatGPT)",
+    save: "Save",
+    historyLink: "View history",
+    revokeLink: "Withdraw consent",
+    policyLink: "Policy",
+    historyTitle: "Privacy settings history",
+    historyEmpty: "No history yet",
+    close: "Close",
+    analytics: "Analytics",
+    marketing: "Marketing",
+    actionAcceptAll: "Accepted all",
+    actionDenyAll: "Declined all",
+    actionGranted: "Consented",
+    actionDenied: "Did not consent",
+    actionSaved: "Saved settings",
+    actionRevoked: "Withdrew consent",
+    fabAria: "Cookie settings",
+    menuHistory: "Settings history",
+    menuRevoke: "Withdraw consent",
+    menuChange: "Change settings",
+    dateLocale: "en-GB",
+  },
+  mobileBar: {
+    line: "💬 LINE {id}",
+    quote: "Request a quote",
+    call: "📞 Call now",
+  },
+  floatingLine: {
+    aria: "Chat on LINE {id}",
+    label: "LINE {id}",
+    short: "LINE",
+    dismiss: "Close LINE button",
+  },
+  lineModal: {
+    close: "Close",
+    title: "📱 Add us on LINE",
+    scanOrSearch: "Scan the QR code with your phone, or search for the ID in the LINE app",
+    searchOnly: "Open the LINE app on your phone and search for the ID below",
+    qrAlt: "LINE QR code",
+    copied: "✓ Copied",
+    copy: "Copy LINE ID: {id}",
+    open: "Open LINE (if the app is installed)",
+    form: "Prefer not to use LINE? Leave your number and we will call you back →",
+  },
+  promo: {
+    forCustomers: "For JIA CPR customers",
+    cta: "💬 Claim the offer and ask on LINE",
+    prize: "Reward",
+    prizeNote: "when a life is saved",
+  },
+  notFound: {
+    title: "Page not found",
+    text: "This page may have been moved or removed — go back to the home page or message our team.",
+    home: "← Back to home",
+    line: "💬 Ask our team on LINE {id}",
+    packages: "AED packages",
+    rental: "Rent an AED",
+    training: "CPR training",
+    docs: "Documents",
+  },
+  catalog: {
+    priceOnRequest: "Price on request",
+    y8Note:
+      "The HeartSave Y8 (the model supplied with CPR feedback pads) is no longer sold — if you need feedback pads, the HeartSave Y2 has both feedback pads and a display · Customers who already own a Y8 still receive warranty and service under the original terms",
+    recommended: "Recommended",
+    perYearSuffix: " (per year)",
+    tiers: {
+      "managed-basic": { bestFor: "SMEs · shops · fitness centres · condos", badge: null, specialNote: "Billed yearly {annual}" },
+      "managed-pro": { bestFor: "Schools · factories · offices", badge: "Recommended", specialNote: null },
+      "managed-elite": { bestFor: "Large organisations / multi-site", badge: null, specialNote: null },
+    },
+    matrixFeatures: {
+      "HeartSave Y8 GPS ติดตามตำแหน่ง": "HeartSave Y8 GPS location tracking",
+      "คอร์ส CPR & AED ออนไลน์ให้พนักงาน (cpr.morroo.com)": "Online CPR & AED course for staff (cpr.morroo.com)",
+      "เปลี่ยนเครื่องเมื่อเสีย (SLA)": "Replacement unit if the device fails (SLA)",
+      "รายงานประจำปี + Hotline": "Annual report + hotline",
+      "ตรวจเช็กหน้างาน (ครั้ง/ปี)": "On-site check (per year)",
+      "อบรมพนักงาน (ครั้ง/ปี)": "Staff training (per year)",
+      "สร้างผู้สอน (Instructor) ในองค์กร": "In-house instructor development",
+      "แจ้งเตือนทางอีเมล (Email Alert)": "Email alerts",
+      "ระบบควบคุม Cloud Dashboard": "Cloud Dashboard control system",
+      "ป้ายจุดติดตั้ง": "Installation-point signage",
+    },
+    matrixValues: {
+      "10 คน": "10 people",
+      "30 คน": "30 people",
+      "ไม่จำกัด": "Unlimited",
+      "48 ชม.": "48 hrs",
+      "24 ชม.": "24 hrs",
+      "1 ครั้ง/ปี": "1 visit/year",
+      "2 ครั้ง/ปี": "2 visits/year",
+      "Mini Course ที่ The Street": "Mini Course at The Street",
+      "1 ครั้ง/ปี ถึงที่": "1 on-site session/year",
+      "2 ครั้ง/ปี ถึงที่": "2 on-site sessions/year",
+      "2 ป้าย พร้อมตู้": "2 signs with cabinet",
+    },
+    models: {
+      "primedic-y0": {
+        summary: "Semi-automatic (with a Shock button) — entry-level model",
+        keyDiff: "Economy model — the included pads have no CPR feedback",
+        bestFor: "Limited budget · shops and general offices that want a ready-to-use AED",
+      },
+      "primedic-y8": {
+        summary: "Semi-automatic with CPR feedback pads",
+        keyDiff:
+          "Pads that measure compression force and rhythm (voice prompts) · +THB 4,000 → the Y2 shows CPR quality on a colour screen",
+        bestFor: "For rescuers who need to compress the chest correctly · schools/fitness centres/factories",
+      },
+      "primedic-y2": {
+        summary: "Colour EKG screen + live CPR quality — recommended model (You Too)",
+        keyDiff: "Real-time CPR quality display — rate/depth/full recoil + EKG waveform",
+        bestFor: "Rescue units/clinics/organisations that want to see compression quality on screen while performing CPR",
+      },
+    },
+    gps: {
+      description:
+        "HeartSave Y8 AED with a network-connected module — sends the device's location and status to an online system, based on the data the device reports. Suited to multi-site organisations.",
+      features: [
+        "HeartSave Y8 unit + CPR feedback pads",
+        "Built-in GPS location tracking",
+        "Sends device status to the PRIMEDIC CLOUD system",
+        "Voice guidance for resuscitation",
+      ],
+    },
+  },
+};

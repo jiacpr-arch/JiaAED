@@ -106,6 +106,7 @@ export async function sendLeadOwnerNotification(p: {
   message: string | null;
   adSource: string;
   pageUrl: string | null;
+  lang?: "th" | "en";
 }): Promise<{ ok: boolean; reason?: string }> {
   const client = getClient();
   if (!client) return { ok: false, reason: "RESEND_API_KEY not set" };
@@ -121,6 +122,7 @@ export async function sendLeadOwnerNotification(p: {
     ["รุ่นที่สนใจ", p.productName],
     ["จำนวนเครื่อง", p.unitCount],
     ["ข้อความ", p.message],
+    ["ภาษา", p.lang === "en" ? "🌐 EN — ตอบเป็นภาษาอังกฤษ" : null],
     ["ฟอร์ม", p.source],
     ["ที่มา", p.adSource],
     ["หน้าเว็บ", p.pageUrl],
@@ -130,7 +132,7 @@ export async function sendLeadOwnerNotification(p: {
   const filled = rows.filter((r): r is [string, string] => !!r[1]);
 
   const who = p.company || p.fullName || p.phone || p.email || "ลูกค้า";
-  const subject = `🎯 Lead ใหม่ (${p.source}) — ${who}`;
+  const subject = `🎯 Lead ใหม่ (${p.source}) — ${who}${p.lang === "en" ? " · 🌐 EN" : ""}`;
   const html = `<!DOCTYPE html>
 <html lang="th">
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width:560px; margin:0 auto; padding:24px; color:#1a1a1a;">

@@ -3,6 +3,7 @@ import { Noto_Sans_Thai } from "next/font/google";
 import "./globals.css";
 import "./market.css";
 import { NotFoundContent } from "@/app/components/NotFoundContent";
+import th from "@/lib/i18n/dictionaries/th";
 
 // The root layout lives under app/[lang], so URLs that match no route have no
 // layout to render inside. Next's documented answer for that is a global 404
@@ -13,7 +14,7 @@ const notoSansThai = Noto_Sans_Thai({
 });
 
 export const metadata: Metadata = {
-  title: "ไม่พบหน้าที่คุณต้องการ · JiaAED",
+  title: th.common.notFound.title + " · JiaAED",
   robots: { index: false, follow: true },
 };
 
@@ -21,7 +22,7 @@ export default function GlobalNotFound() {
   return (
     <html lang="th">
       <body className={`${notoSansThai.variable} antialiased`}>
-        <NotFoundContent />
+        <NotFoundContent lang="th" />
       </body>
     </html>
   );

@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { LINE_OA, LINE_DISPLAY_ID } from "@/lib/aed/line";
 import { PHONE_HREF } from "@/lib/aed/contact";
 import { stripLocale } from "@/lib/i18n/config";
+import { tpl } from "@/lib/i18n/format";
+import type { Dictionary } from "@/lib/i18n/dictionaries/th";
 
 /**
  * Mobile-only sticky bottom bar: LINE (primary) + phone, one tap away on every
@@ -15,11 +17,11 @@ import { stripLocale } from "@/lib/i18n/config";
  * already carries its own LINE/phone CTAs, and stacking the bar on top of them
  * put 6–7 competing buttons in the first viewport.
  */
-// Pages whose main goal is a quote request get "ขอใบเสนอราคา" in place of the
+// Pages whose main goal is a quote request get "Request a quote" in place of the
 // phone button (the phone stays in the page's own contact section).
 const QUOTE_CTA_PATHS: Record<string, string> = { "/aed/gps-rental": "#quote" };
 
-export function MobileContactBar() {
+export function MobileContactBar({ t }: { t: Dictionary["common"]["mobileBar"] }) {
   const [shown, setShown] = useState(false);
   const quoteHref = QUOTE_CTA_PATHS[stripLocale(usePathname() ?? "")];
 
@@ -49,7 +51,7 @@ export function MobileContactBar() {
             data-line-cta="mobile_sticky_bar"
             className="flex items-center justify-center gap-1.5 bg-[#06C755] text-white font-bold text-sm px-3 py-3 rounded-full hover:bg-[#05a847] transition-colors"
           >
-            💬 LINE {LINE_DISPLAY_ID}
+            {tpl(t.line, { id: LINE_DISPLAY_ID })}
           </a>
           {quoteHref ? (
             <a
@@ -57,7 +59,7 @@ export function MobileContactBar() {
               data-cta="quote_mobile_sticky_bar"
               className="flex items-center justify-center gap-1.5 bg-[#f59e0b] text-[#0b2545] font-extrabold text-sm px-3 py-3 rounded-full"
             >
-              ขอใบเสนอราคา
+              {t.quote}
             </a>
           ) : (
             <a
@@ -65,7 +67,7 @@ export function MobileContactBar() {
               data-cta="tel_mobile_sticky_bar"
               className="flex items-center justify-center gap-1.5 border border-gray-600 text-white font-bold text-sm px-3 py-3 rounded-full hover:border-yellow-400 transition-colors"
             >
-              📞 โทรเลย
+              {t.call}
             </a>
           )}
         </div>
