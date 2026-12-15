@@ -47,6 +47,8 @@
 .market-content .market-hero .market-eyebrow { color:#ef8e7b; }
 .market-content .market-hero .market-button-outline { color:#fff; }
 .market-content .market-hero .market-button-outline:hover { color:var(--m-ink); }
+.market-actions-light .market-button-outline { color:var(--m-ink); border-color:var(--m-ink); }
+.market-actions-light .market-button-outline:hover { background:var(--m-ink); color:#fff; }
 .market-content .article-body { color:var(--m-ink); }
 .market-content .article-body a { color:#b54130; text-decoration:underline; }
 .market-content .article-body blockquote { background:#e8efe6; color:var(--m-ink); border-color:#7b987e; }
