@@ -22,10 +22,22 @@ export function regulatoryDisclaimer(reg: Reg, lang: Locale): string {
   });
 }
 
+/**
+ * Ad licence(s) shown for jiaaed.com in the page language: its own licence once
+ * issued (JIAAED_AD_LICENSE), else the held ฆพ. licences with short covers
+ * ("ฆพ.2475/2569 (Y0/Y2) และ ฆพ.287/2567 (Y8)"). Thai output equals jiaaedAdLicenseLine().
+ */
+export function jiaaedAdLicences(reg: Reg): string {
+  if (JIAAED_AD_LICENSE) return tpl(reg.adLicenseItemBare, { number: JIAAED_AD_LICENSE });
+  return PRIMEDIC_REGULATORY.adLicenses
+    .map((l) => tpl(reg.adLicenseItem, { number: l.number, covers: l.covers.replace(/^HeartSave\s+/, "") }))
+    .join(reg.adLicenseJoiner);
+}
+
 /** Footer registration line, or the pending note while the registration isn't published. */
-export function footerDeviceLine(footer: Footer): string {
+export function footerDeviceLine(footer: Footer, reg: Reg): string {
   const r = PRIMEDIC_REGULATORY;
   if (!r.published) return r.pendingNote;
-  const adLicense = JIAAED_AD_LICENSE ? tpl(footer.adLicenseNumber, { number: JIAAED_AD_LICENSE }) : footer.adLicenseBlank;
+  const adLicense = tpl(footer.adLicense, { licences: jiaaedAdLicences(reg) });
   return tpl(footer.deviceLine, { fda: r.fda ?? "", adLicense });
 }

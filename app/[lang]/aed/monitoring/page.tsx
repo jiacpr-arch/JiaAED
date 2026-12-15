@@ -7,11 +7,12 @@ import { MiniLeadForm } from "@/app/components/MiniLeadForm";
 import { BreadcrumbStructuredData } from "@/app/components/StructuredData";
 import { LINE_DISPLAY_ID, LINE_OA } from "@/lib/aed/line";
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/aed/contact";
-import { AED_INTENDED_USE, DEVICE_AD_WARNING, JIAAED_AD_LICENSE, PRIMEDIC_REGULATORY, fdaLine, jiaaedAdLicenseLine, thaiDate } from "@/lib/aed/regulatory";
+import { AED_INTENDED_USE, DEVICE_AD_WARNING, PRIMEDIC_REGULATORY, fdaLine, jiaaedAdLicenseLine, thaiDate } from "@/lib/aed/regulatory";
 import { alternatesFor, robotsFor } from "@/lib/i18n/alternates";
 import { localizePath } from "@/lib/i18n/config";
 import { formatDate, tpl } from "@/lib/i18n/format";
 import { getDictionary, getLocale } from "@/lib/i18n/get-dictionary";
+import { jiaaedAdLicences } from "@/lib/i18n/regulatory-text";
 import {
   APP_NAME_EN,
   CLOUD_DEVICE_SCREENSHOT_ALT_EN,
@@ -342,7 +343,7 @@ export default async function MonitoringPage() {
               {tpl(d.footnote.device, {
                 fda: lang === "zh" ? chineseFdaLine() : translated ? englishFdaLine() : fdaLine(PRIMEDIC_REGULATORY),
                 importer: translated ? reg.importer : (PRIMEDIC_REGULATORY.importer ?? ""),
-                licence: translated ? (JIAAED_AD_LICENSE ?? "……/……") : jiaaedAdLicenseLine(),
+                licence: translated ? jiaaedAdLicences(reg) : jiaaedAdLicenseLine(),
               })}
             </p>
           ) : (
