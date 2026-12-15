@@ -50,8 +50,7 @@ export const common: DeepPartial<typeof Th> = {
     privacy: "隐私政策",
     copyright: "© {year} JiaAED · {company}",
     deviceLine: "AED HeartSave Y0 / Y2 / Y8 / Y8 GPS · 泰国FDA注册号：{fda} · {adLicense}",
-    adLicenseNumber: "广告许可证编号：{number}",
-    adLicenseBlank: "广告许可证编号：……/……",
+    adLicense: "广告许可证{licences}",
     reference: "参考：{ref}",
   },
   // Faithful translations of the mandatory advertising texts (lib/aed/regulatory.ts) — do not strengthen or soften.
@@ -68,6 +67,7 @@ export const common: DeepPartial<typeof Th> = {
     disclaimer:
       "Yuwell/PRIMEDIC HeartSave AED已获泰国FDA注册，注册号：{fda}（有效期至{validUntil}），由{importer}进口 · 广告许可证{licences}，持证方为{advertiser}",
     adLicenseItem: "编号{number}（{covers}）",
+    adLicenseItemBare: "编号{number}",
     adLicenseJoiner: "及",
     importer: "Yuwell Medical (Thailand) Co., Ltd.",
     advertiser: "Jia Raksa Co., Ltd.",

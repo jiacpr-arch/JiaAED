@@ -170,11 +170,14 @@ export const PRIMEDIC_LICENSE_EXPIRIES: LicenseExpiry[] = PRIMEDIC_REGULATORY.pu
 // ad pages print a blank slot for the number (the approved ad must carry it).
 // After approval: set the number here, then do NOT change the 6 approved pages'
 // copy without a ฆพ.4 amendment.
+// Owner decision (ธ.ค. 2569): until the jiaaed.com licence is issued, show the two
+// licences above (ฆพ.2475/2569 + ฆพ.287/2567) instead of a blank slot — accepted
+// knowing both name the medium www.jia1669.com.
 export const JIAAED_AD_LICENSE: string | null = null; // e.g. "1234/2569"
 
-/** "ฆพ.1234/2569", or a blank slot "ฆพ. ……/……" while the licence is pending. */
+/** "ฆพ.1234/2569" once jiaaed.com has its own licence, else the held licences (short covers). */
 export function jiaaedAdLicenseLine(): string {
-  return JIAAED_AD_LICENSE ? `ฆพ.${JIAAED_AD_LICENSE}` : "ฆพ. ……/……";
+  return JIAAED_AD_LICENSE ? `ฆพ.${JIAAED_AD_LICENSE}` : adLicensesLine({ adLicenses: PRIMEDIC_AD_LICENSES }, { short: true });
 }
 
 // Mandatory warning text for medical-device ads (ประกาศ อย. พ.ศ. 2567) — keep the

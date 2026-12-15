@@ -51,8 +51,7 @@ export const common: typeof ThCommon = {
     privacy: "Privacy policy",
     copyright: "© {year} JiaAED · {company}",
     deviceLine: "AED HeartSave Y0 / Y2 / Y8 / Y8 GPS · Thai FDA reg. {fda} · {adLicense}",
-    adLicenseNumber: "Ad licence no. {number}",
-    adLicenseBlank: "Ad licence no. ……/……",
+    adLicense: "Ad licence {licences}",
     reference: "Reference: {ref}",
   },
   // Faithful translations of the mandatory advertising texts (lib/aed/regulatory.ts) — do not strengthen or soften.
@@ -71,6 +70,7 @@ export const common: typeof ThCommon = {
     disclaimer:
       "Yuwell/PRIMEDIC HeartSave AED registered with the Thai FDA under No. {fda} (valid until {validUntil}) · imported by {importer} · advertising licences {licences}, held by {advertiser}",
     adLicenseItem: "no. {number} ({covers})",
+    adLicenseItemBare: "no. {number}",
     adLicenseJoiner: " and ",
     importer: "Yuwell Medical (Thailand) Co., Ltd.",
     advertiser: "Jia Raksa Co., Ltd.",

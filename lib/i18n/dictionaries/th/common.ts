@@ -49,8 +49,7 @@ export const common = {
     privacy: "นโยบายความเป็นส่วนตัว",
     copyright: "© {year} JiaAED · {company}",
     deviceLine: "เครื่อง AED HeartSave Y0 / Y2 / Y8 / Y8 GPS · อย. {fda} · {adLicense}",
-    adLicenseNumber: "ฆพ.{number}",
-    adLicenseBlank: "ฆพ. ……/……",
+    adLicense: "{licences}",
     reference: "อ้างอิง {ref}",
   },
   // Mandatory medical-device advertising texts. Pinned to lib/aed/regulatory.ts by the dictionary test.
@@ -68,6 +67,7 @@ export const common = {
     disclaimer:
       "เครื่อง AED Yuwell/PRIMEDIC HeartSave ขึ้นทะเบียน อย. เลขที่ {fda} (ใช้ได้ถึง {validUntil}) นำเข้าโดย {importer} · ใบอนุญาตโฆษณา {licences} โดย {advertiser}",
     adLicenseItem: "ฆพ.{number} ({covers})",
+    adLicenseItemBare: "ฆพ.{number}",
     adLicenseJoiner: " และ ",
     importer: "บริษัท ยูเวล เมดิคอล (ไทยแลนด์) จำกัด",
     advertiser: "บริษัท เจี่ยรักษา จำกัด",

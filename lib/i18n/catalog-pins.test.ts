@@ -35,7 +35,7 @@ describe("Thai dictionary mirrors the data modules", () => {
 
   it("registration disclaimer and footer line are rebuilt exactly", () => {
     expect(regulatoryDisclaimer(c.regulatory, "th")).toBe(PRIMEDIC_REGULATORY.disclaimer);
-    expect(footerDeviceLine(c.footer)).toBe(
+    expect(footerDeviceLine(c.footer, c.regulatory)).toBe(
       `เครื่อง AED HeartSave Y0 / Y2 / Y8 / Y8 GPS · อย. ${PRIMEDIC_REGULATORY.fda} · ${jiaaedAdLicenseLine()}`,
     );
   });
