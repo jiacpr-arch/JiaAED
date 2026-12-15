@@ -115,7 +115,7 @@ export default async function CheckoutSuccessPage({
             </>
           )}
           {ref && <p style={{ fontSize: 13, color: "#68776d" }}>{tpl(t.reference, { ref })}</p>}
-          <div className="market-actions" style={{ marginTop: 24 }}>
+          <div className="market-actions market-actions-light" style={{ marginTop: 24 }}>
             <MarketButton href={line} lineCta="checkout_success_line">{t.lineButton}</MarketButton>
             <MarketButton href={PHONE_HREF} secondary>{tpl(t.callButton, { phone: PHONE_DISPLAY })}</MarketButton>
           </div>
