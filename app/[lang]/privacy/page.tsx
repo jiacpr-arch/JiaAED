@@ -26,7 +26,8 @@ function H2({ children }: { children: React.ReactNode }) {
 export default async function PrivacyPage() {
   const lang = await getLocale();
   const t = (await getDictionary()).legal.privacy;
-  const en = lang === "en";
+  // Translations show a "Thai prevails" notice and link back to the Thai original.
+  const translated = lang !== "th";
 
   return (
     <MarketPage>
@@ -40,7 +41,7 @@ export default async function PrivacyPage() {
 
       <section className="max-w-3xl mx-auto px-4 py-10">
         <div className="text-gray-300 text-sm leading-relaxed">
-          {en && (
+          {translated && (
             <p data-testid="english-notice" className="mb-6 rounded border border-yellow-400/40 bg-yellow-400/10 p-3 text-yellow-200">
               {t.notice}{" "}
               <Link href="/privacy" hrefLang="th" className="underline">{t.thaiOriginal}</Link>

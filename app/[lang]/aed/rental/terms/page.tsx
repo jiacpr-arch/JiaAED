@@ -1,9 +1,11 @@
+import { pick } from "@/lib/i18n/pick";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketButton, MarketHero, MarketLead, MarketPage } from "@/app/components/MarketShell";
 import { BreadcrumbStructuredData } from "@/app/components/StructuredData";
 import { rentalContractClauses, rentalTermsTable, replacementValueLine } from "@/lib/aed/rental-terms";
 import { rentalContractClausesEn, rentalTermsTableEn, replacementValueLineEn } from "@/lib/aed/rental-terms-en";
+import { rentalContractClausesZh, rentalTermsTableZh, replacementValueLineZh } from "@/lib/aed/rental-terms-zh";
 import { LINE_OA, LINE_DISPLAY_ID } from "@/lib/aed/line";
 import { alternatesFor, robotsFor } from "@/lib/i18n/alternates";
 import { localizePath } from "@/lib/i18n/config";
@@ -23,10 +25,11 @@ export default async function RentalTermsPage() {
   const { rental } = await getDictionary();
   const d = rental.terms;
   const L = (path: string) => localizePath(path, lang);
-  const en = lang === "en";
-  const table = en ? rentalTermsTableEn : rentalTermsTable;
-  const clauses = en ? rentalContractClausesEn : rentalContractClauses;
-  const replacement = en ? replacementValueLineEn : replacementValueLine;
+  // Translations show a "Thai prevails" notice and link back to the Thai original.
+  const translated = lang !== "th";
+  const table = pick({ th: rentalTermsTable, en: rentalTermsTableEn, zh: rentalTermsTableZh }, lang);
+  const clauses = pick({ th: rentalContractClauses, en: rentalContractClausesEn, zh: rentalContractClausesZh }, lang);
+  const replacement = pick({ th: replacementValueLine, en: replacementValueLineEn, zh: replacementValueLineZh }, lang);
   const cols = [
     { key: "short", label: d.glance.colShort },
     { key: "flex", label: d.glance.colFlex },
@@ -38,7 +41,7 @@ export default async function RentalTermsPage() {
       <MarketButton href="/aed/rental" lineCta="terms_hero_plans">{d.hero.plans}</MarketButton>
       <MarketButton href={LINE_OA} lineCta="terms_hero_line" secondary>{tpl(d.hero.line, { id: LINE_DISPLAY_ID })}</MarketButton>
     </MarketHero>
-    {en && <div className="market-container"><p className="market-note" role="note" data-testid="english-notice"><strong>{rental.englishNotice}</strong></p></div>}
+    {translated && <div className="market-container"><p className="market-note" role="note" data-testid="english-notice"><strong>{rental.englishNotice}</strong></p></div>}
 
     <section className="market-section"><div className="market-container">
       <div className="market-section-head"><div><p className="market-eyebrow">{d.glance.eyebrow}</p><h2>{d.glance.title1}<br /><em>{d.glance.title2}</em></h2></div><p>{d.glance.lead}</p></div>
@@ -58,7 +61,7 @@ export default async function RentalTermsPage() {
         </article>)}
       </div>
       <p className="market-note">{d.full.notePre}<Link href={L("/aed/rental/contract")} className="market-text-link">{d.full.noteLink}</Link></p>
-      {en && <p className="market-note"><Link href="/aed/rental/terms" className="market-text-link" hrefLang="th">{rental.thaiOriginal}</Link></p>}
+      {translated && <p className="market-note"><Link href="/aed/rental/terms" className="market-text-link" hrefLang="th">{rental.thaiOriginal}</Link></p>}
     </div></section>
 
     <MarketLead title={d.lead.title} description={d.lead.description} />

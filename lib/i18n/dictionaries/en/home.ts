@@ -56,6 +56,7 @@ export const home: typeof ThHome = {
     compareAll: "Compare all models ↗",
     priceNote: "Starting prices ex VAT; they depend on the equipment set and purchasing terms.",
     specsLink: "See the model and spec comparison ↗",
+    kickers: { "primedic-y2": "RECOMMENDED", "primedic-y0": "ESSENTIAL", "yuwell-gps": "MULTI-SITE" },
     fits: {
       "primedic-y0": "Suited to offices, shops and common areas — semi-automatic model with voice guidance",
       "yuwell-gps": "Suited to multi-site organisations that want to track device location and status online",

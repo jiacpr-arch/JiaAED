@@ -1,3 +1,4 @@
+import { pick } from "@/lib/i18n/pick";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -23,6 +24,16 @@ import {
   monitoringStepsEn,
 } from "@/lib/aed/monitoring-page-en";
 import {
+  CLOUD_DEVICE_SCREENSHOT_ALT_ZH,
+  CLOUD_SCREENSHOT_ALT_ZH,
+  DASHBOARD_ACCESS_NOTE_ZH,
+  SELF_TEST_INTERVAL_ZH,
+  appFeaturesZh,
+  cloudGalleryLocalizedZh,
+  monitoredItemsZh,
+  monitoringStepsZh,
+} from "@/lib/aed/monitoring-page-zh";
+import {
   APP_NAME,
   APP_SCREENSHOTS,
   CLOUD_DEVICE_SCREENSHOT,
@@ -46,7 +57,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const m = monitoring.meta;
   return {
     title: m.title,
-    description: tpl(m.description, { interval: lang === "en" ? SELF_TEST_INTERVAL_EN : SELF_TEST_INTERVAL }),
+    description: tpl(m.description, { interval: pick({ th: SELF_TEST_INTERVAL, en: SELF_TEST_INTERVAL_EN, zh: SELF_TEST_INTERVAL_ZH }, lang) }),
     alternates: alternatesFor(MONITORING_PATH, lang),
     openGraph: {
       title: m.ogTitle,
@@ -72,22 +83,27 @@ function englishFdaLine(): string {
   return `Thai FDA reg. ${r.fda}${r.fdaValidUntil ? ` (valid until ${formatDate(r.fdaValidUntil, "en")})` : ""}`;
 }
 
+function chineseFdaLine(): string {
+  const r = PRIMEDIC_REGULATORY;
+  return `泰国FDA注册号${r.fda}${r.fdaValidUntil ? `（有效期至${formatDate(r.fdaValidUntil, "zh")}）` : ""}`;
+}
+
 export default async function MonitoringPage() {
   const lang = await getLocale();
   const dict = await getDictionary();
   const miniFormDict = dict.quote.mini;
   const d = dict.monitoring;
-  const en = lang === "en";
+  const translated = lang !== "th";
   const L = (path: string) => localizePath(path, lang);
   const reg = dict.common.regulatory;
-  const snapshotDate = en ? formatDate(CLOUD_SNAPSHOT.date, "en") : thaiDate(CLOUD_SNAPSHOT.date, "long");
+  const snapshotDate = translated ? formatDate(CLOUD_SNAPSHOT.date, lang) : thaiDate(CLOUD_SNAPSHOT.date, "long");
   const badge = tpl(d.snapshotBadge, { date: snapshotDate });
-  const steps = en ? monitoringStepsEn : monitoringSteps;
-  const items = en ? monitoredItemsEn : monitoredItems;
-  const appName = en ? APP_NAME_EN : APP_NAME;
-  const features = en ? appFeaturesEn : appFeatures;
-  const gallery = en ? cloudGalleryLocalized() : CLOUD_GALLERY;
-  const accessNote = en ? DASHBOARD_ACCESS_NOTE_EN : DASHBOARD_ACCESS_NOTE;
+  const steps = pick({ th: monitoringSteps, en: monitoringStepsEn, zh: monitoringStepsZh }, lang);
+  const items = pick({ th: monitoredItems, en: monitoredItemsEn, zh: monitoredItemsZh }, lang);
+  const appName = pick<string>({ th: APP_NAME, en: APP_NAME_EN, zh: APP_NAME }, lang);
+  const features = pick({ th: appFeatures, en: appFeaturesEn, zh: appFeaturesZh }, lang);
+  const gallery = lang === "zh" ? cloudGalleryLocalizedZh() : lang === "en" ? cloudGalleryLocalized() : CLOUD_GALLERY;
+  const accessNote = pick({ th: DASHBOARD_ACCESS_NOTE, en: DASHBOARD_ACCESS_NOTE_EN, zh: DASHBOARD_ACCESS_NOTE_ZH }, lang);
   const stats = [
     { label: d.stats.total, value: CLOUD_SNAPSHOT.total, tone: "text-[#182923]" },
     { label: d.stats.normal, value: CLOUD_SNAPSHOT.normal, tone: "text-[#2f7a4c]" },
@@ -169,7 +185,7 @@ export default async function MonitoringPage() {
                 src={CLOUD_SCREENSHOT.src}
                 width={CLOUD_SCREENSHOT.width}
                 height={CLOUD_SCREENSHOT.height}
-                alt={en ? CLOUD_SCREENSHOT_ALT_EN : CLOUD_SCREENSHOT.alt}
+                alt={pick({ th: CLOUD_SCREENSHOT.alt, en: CLOUD_SCREENSHOT_ALT_EN, zh: CLOUD_SCREENSHOT_ALT_ZH }, lang)}
                 className="h-auto w-full"
                 sizes="(max-width: 1024px) 100vw, 60vw"
               />
@@ -195,7 +211,7 @@ export default async function MonitoringPage() {
                 src={CLOUD_DEVICE_SCREENSHOT.src}
                 width={CLOUD_DEVICE_SCREENSHOT.width}
                 height={CLOUD_DEVICE_SCREENSHOT.height}
-                alt={en ? CLOUD_DEVICE_SCREENSHOT_ALT_EN : CLOUD_DEVICE_SCREENSHOT.alt}
+                alt={pick({ th: CLOUD_DEVICE_SCREENSHOT.alt, en: CLOUD_DEVICE_SCREENSHOT_ALT_EN, zh: CLOUD_DEVICE_SCREENSHOT_ALT_ZH }, lang)}
                 className="h-auto w-full"
                 sizes="(max-width: 1024px) 100vw, 38vw"
               />
@@ -324,16 +340,16 @@ export default async function MonitoringPage() {
           {PRIMEDIC_REGULATORY.published ? (
             <p className="m-0">
               {tpl(d.footnote.device, {
-                fda: en ? englishFdaLine() : fdaLine(PRIMEDIC_REGULATORY),
-                importer: en ? reg.importer : (PRIMEDIC_REGULATORY.importer ?? ""),
-                licence: en ? (JIAAED_AD_LICENSE ?? "……/……") : jiaaedAdLicenseLine(),
+                fda: lang === "zh" ? chineseFdaLine() : translated ? englishFdaLine() : fdaLine(PRIMEDIC_REGULATORY),
+                importer: translated ? reg.importer : (PRIMEDIC_REGULATORY.importer ?? ""),
+                licence: translated ? (JIAAED_AD_LICENSE ?? "……/……") : jiaaedAdLicenseLine(),
               })}
             </p>
           ) : (
             <p className="m-0">{PRIMEDIC_REGULATORY.pendingNote}</p>
           )}
-          <p className="m-0 mt-1">{en ? reg.intendedUse : AED_INTENDED_USE}</p>
-          <p className="m-0 mt-1">{en ? reg.deviceAdWarning : DEVICE_AD_WARNING}{d.footnote.provider}</p>
+          <p className="m-0 mt-1">{translated ? reg.intendedUse : AED_INTENDED_USE}</p>
+          <p className="m-0 mt-1">{translated ? reg.deviceAdWarning : DEVICE_AD_WARNING}{d.footnote.provider}</p>
         </div>
       </section>
     </MarketPage>

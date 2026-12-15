@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { findBundle } from "./bundles";
 import { findCheckoutItem } from "./checkout";
 import { checkoutReturnUrls, langFromMetadata, langMetadata, orderLineCopy, parseCheckoutLang, stripeLocale, totalLabel } from "./checkout-locale";
-import { WEB_CHAT_SYSTEM_PROMPT, webChatSystemBlocks } from "./web-chat-prompt";
+import { createHash } from "node:crypto";
+import { WEB_CHAT_CHINESE_INSTRUCTION, WEB_CHAT_ENGLISH_INSTRUCTION, WEB_CHAT_SYSTEM_PROMPT, webChatSystemBlocks } from "./web-chat-prompt";
 
 const SITE = "https://www.jiaaed.com";
 
@@ -86,5 +87,77 @@ describe("web chat system prompt by language", () => {
     expect(blocks[1].text).toMatch(/ex VAT/);
     expect(blocks[1].text).toMatch(/Thai FDA/);
     expect(blocks[1].text).toMatch(/Jia Raksa/);
+  });
+});
+
+describe("checkout language: Chinese", () => {
+  it("parses 'zh'; Stripe locale is 'zh'", () => {
+    expect(parseCheckoutLang("zh")).toBe("zh");
+    expect(parseCheckoutLang("ZH")).toBe("th");
+    expect(parseCheckoutLang("zh-Hans")).toBe("th");
+    expect(stripeLocale("zh")).toBe("zh");
+  });
+
+  it("return URLs live under /zh and the language round-trips through metadata", () => {
+    expect(checkoutReturnUrls(SITE, "/aed/yuwell-y2", "zh")).toEqual({
+      success: "https://www.jiaaed.com/zh/aed/checkout/success?session_id={CHECKOUT_SESSION_ID}",
+      cancel: "https://www.jiaaed.com/zh/aed/yuwell-y2?checkout=cancelled",
+    });
+    expect(langFromMetadata(langMetadata("zh"))).toBe("zh");
+  });
+
+  it("Chinese line copy: no Thai script, catalogue model name, 泰铢 totals", () => {
+    const y2 = findCheckoutItem("primedic-y2")!;
+    const c = orderLineCopy("zh", y2, null);
+    expect(c).toEqual({
+      name: `AED ${y2.name}`,
+      description: "单台价格，不含增值税",
+      vat: "增值税 7%",
+      branchLabel: "分支机构（用于开具税务发票）",
+    });
+    expect(totalLabel(53_393, "zh")).toBe("53,393 泰铢");
+    expect(totalLabel(42_798.93, "zh")).toBe("42,798.93 泰铢");
+  });
+
+  it("Chinese set name comes from the packages dictionary, never the Thai catalogue name", () => {
+    for (const id of ["set-y0-start", "set-y2-ready", "set-y2-org"]) {
+      const b = findBundle(id)!;
+      const c = orderLineCopy("zh", { name: b.name }, b);
+      expect(JSON.stringify(c)).not.toMatch(/[฀-๿]/);
+      expect(c.name).toMatch(/^AED /);
+      expect(c.description).toBe("套装价格，不含增值税");
+    }
+  });
+
+  it("Thai and English line copy ignore the set id (unchanged output)", () => {
+    const b = findBundle("set-y2-ready")!;
+    const { id: _id, ...noId } = b;
+    void _id;
+    expect(orderLineCopy("th", { name: b.name }, b)).toEqual(orderLineCopy("th", { name: b.name }, noId));
+    expect(orderLineCopy("en", { name: b.name }, b)).toEqual(orderLineCopy("en", { name: b.name }, noId));
+    expect(orderLineCopy("en", { name: b.name }, b).name).toBe(`AED set — ${b.name}`);
+  });
+});
+
+describe("web chat system prompt: Chinese block, Thai/English pinned", () => {
+  const sha = (s: string) => createHash("sha256").update(s).digest("hex");
+
+  it("English instruction text is unchanged (pin)", () => {
+    expect(sha(WEB_CHAT_ENGLISH_INSTRUCTION)).toBe("05fd6177b366963ad65a7770e63b203844181ac33d6472c5ee72f92e013a1267");
+    expect(webChatSystemBlocks("en")).toEqual([
+      { type: "text", text: WEB_CHAT_SYSTEM_PROMPT, cache_control: { type: "ephemeral" } },
+      { type: "text", text: WEB_CHAT_ENGLISH_INSTRUCTION },
+    ]);
+  });
+
+  it("Chinese adds a Simplified Chinese block after the same cached Thai prompt", () => {
+    const blocks = webChatSystemBlocks("zh");
+    expect(blocks).toHaveLength(2);
+    expect(blocks[0]).toEqual(webChatSystemBlocks("th")[0]);
+    expect(blocks[1]).toEqual({ type: "text", text: WEB_CHAT_CHINESE_INSTRUCTION });
+    expect(blocks[1].text).toMatch(/Simplified Chinese/);
+    expect(blocks[1].text).toMatch(/简体中文/);
+    expect(blocks[1].text).toMatch(/Thai FDA/);
+    expect(blocks[1].text).not.toBe(WEB_CHAT_ENGLISH_INSTRUCTION);
   });
 });

@@ -77,6 +77,8 @@ export default async function CheckoutSuccessPage({
   const ref = session_id ? session_id.slice(-8) : "";
   const line = lineOaUrl(tpl(t.lineMessage, { ref: ref ? tpl(t.lineMessageRef, { ref }) : "" }));
   const total = v.total != null ? totalLabel(v.total, lang) : "";
+  // Chinese "（含增值税）" opens with a full-width bracket, which carries its own spacing.
+  const vatGap = lang === "zh" ? "" : " ";
 
   return (
     <MarketPage lang={lang}>
@@ -91,7 +93,7 @@ export default async function CheckoutSuccessPage({
             <>
               <p>
                 <strong>{v.product}</strong>
-                {v.total != null && <> · {t.paidToday} <strong>{total}</strong> {t.inclVat}</>}
+                {v.total != null && <> · {t.paidToday} <strong>{total}</strong>{vatGap}{t.inclVat}</>}
               </p>
               {v.hold ? (
                 <p>{v.rental} · {t.holdFollowUp}</p>
@@ -103,7 +105,7 @@ export default async function CheckoutSuccessPage({
             <>
               {v.product && v.total != null && (
                 <p>
-                  <strong>AED {v.product}</strong> × 1 · {t.orderLine} <strong>{total}</strong> {t.inclVat}
+                  <strong>AED {v.product}</strong> × 1 · {t.orderLine} <strong>{total}</strong>{vatGap}{t.inclVat}
                 </p>
               )}
               <p>

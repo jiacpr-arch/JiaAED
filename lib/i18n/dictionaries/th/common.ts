@@ -73,6 +73,7 @@ export const common = {
     advertiser: "บริษัท เจี่ยรักษา จำกัด",
   },
   lead: {
+    eyebrow: "LET’S GET READY",
     title: "พร้อมเลือก AED สำหรับพื้นที่ของคุณ?",
     description: "ส่งคำถามหรือขอใบเสนอราคาได้ทันที ทีมงานช่วยเทียบรุ่นให้ก่อนตัดสินใจ",
     quote: "ขอใบเสนอราคา",

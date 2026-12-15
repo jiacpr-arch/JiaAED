@@ -25,6 +25,8 @@ export function tierBullets(catalog: Catalog, id: SubscriptionTier["id"]): strin
       if (v === true) return label;
       const value = catalog.matrixValues[v as keyof Catalog["matrixValues"]] ?? (v as string);
       const suffix = catalog.perYearSuffix;
-      return `${label.endsWith(suffix) ? label.slice(0, -suffix.length) : label}: ${value}`;
+      // Chinese labels take a full-width colon; Thai/English keep ": ".
+      const sep = /[一-鿿]/.test(label) ? "：" : ": ";
+      return `${label.endsWith(suffix) ? label.slice(0, -suffix.length) : label}${sep}${value}`;
     });
 }

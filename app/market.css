@@ -104,4 +104,14 @@
 .market-buy-block{width:100%;justify-content:center;margin-top:6px}
 .market-buy-note-dark{font-size:11px;color:#68776d;margin:6px 0 12px;text-align:center}
 .market-lang{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;white-space:nowrap;color:#e8eee8}.market-lang i{font-style:normal;color:#78867c}.market-lang a{color:#9faaa0}.market-lang a:hover{color:#ff9c83}.market-lang b{color:#fff}
-@media(max-width:700px){.market-lang{margin-left:12px;font-size:11px}}
+@media(max-width:700px){.market-lang{margin-left:12px;font-size:11px;gap:4px}}
+@media(max-width:380px){.market-lang{margin-left:8px;gap:3px}}
+/* Simplified Chinese (/zh only). Arial-first font stacks get Noto Sans SC as the Han fallback (Latin/digits
+   stay Arial); tight negative tracking and Latin eyebrow tracking/uppercase are relaxed for Han characters. */
+html:lang(zh-Hans) :is(.market-eyebrow,.market-card h3,.market-price strong,.market-product-price strong){font-family:Arial,var(--font-noto-sc),sans-serif}
+html:lang(zh-Hans) .market-eyebrow{letter-spacing:.08em;text-transform:none}
+html:lang(zh-Hans) :is(.market-hero h1,.market-product-hero h1,.market-section-head h2,.market-split h2,.market-lead h2,.market-faq h2,.market-form-section h2){letter-spacing:0}
+html:lang(zh-Hans) .market-hero h1{line-height:1.22}
+html:lang(zh-Hans) .market-content :is(h1,h2,h3,h4){letter-spacing:0}
+html:lang(zh-Hans) .market-product-price{flex-wrap:wrap;row-gap:4px}
+html:lang(zh-Hans) .market-product-price span{white-space:nowrap}

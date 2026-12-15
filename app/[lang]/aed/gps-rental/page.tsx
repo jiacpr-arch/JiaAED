@@ -1,3 +1,4 @@
+import { pick } from "@/lib/i18n/pick";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -65,8 +66,33 @@ import {
   TRAINING_COURSES_EN,
   TRAINING_NOTE_EN,
 } from "@/lib/aed/gps-rental-page-en";
+import {
+  CLOUD_CAPABILITIES_ZH,
+  ENTERPRISE_GROUPS_ZH,
+  ENTERPRISE_ITEMS_ZH,
+  EMERGENCY_REMINDER_ZH,
+  GPS_LIMITS_ZH,
+  GPS_RENTAL_FAQS_ZH,
+  GPS_SCENARIO_ZH,
+  PACKAGES_ZH,
+  PACKAGE_FINE_PRINT_ZH,
+  PAIN_NOTE_ZH,
+  PAIN_POINTS_ZH,
+  PRICE_FROM_ZH,
+  PRICE_NOTE_ZH,
+  PRODUCT_FEATURES_ZH,
+  PRODUCT_PHOTOS_ZH,
+  QUOTE_NEEDS_ZH,
+  RENT_AUDIENCES_ZH,
+  SERVICE_ITEMS_ZH,
+  SURVIVOR_ZH,
+  TRAINING_COURSES_ZH,
+  TRAINING_NOTE_ZH,
+} from "@/lib/aed/gps-rental-page-zh";
 import { CLOUD_DEVICE_SCREENSHOT_ALT_EN, CLOUD_SCREENSHOT_ALT_EN } from "@/lib/aed/monitoring-page-en";
+import { CLOUD_DEVICE_SCREENSHOT_ALT_ZH, CLOUD_SCREENSHOT_ALT_ZH } from "@/lib/aed/monitoring-page-zh";
 import { instructorCredentialEn } from "@/lib/aed/training-en";
+import { instructorCredentialZh } from "@/lib/aed/training-zh";
 import { alternatesFor, robotsFor } from "@/lib/i18n/alternates";
 import { localizePath } from "@/lib/i18n/config";
 import { formatDate, tpl } from "@/lib/i18n/format";
@@ -79,7 +105,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLocale();
   const { gps } = await getDictionary();
   const m = gps.meta;
-  const vars = { price: lang === "en" ? PRICE_FROM_EN : PRICE_FROM, product: PRODUCT_NAME, brand: BRAND, id: LINE_DISPLAY_ID };
+  const vars = { price: pick({ th: PRICE_FROM, en: PRICE_FROM_EN, zh: PRICE_FROM_ZH }, lang), product: PRODUCT_NAME, brand: BRAND, id: LINE_DISPLAY_ID };
   return {
     title: tpl(m.title, vars),
     description: tpl(m.description, vars),
@@ -156,38 +182,44 @@ export default async function GpsRentalPage() {
   const dict = await getDictionary();
   const d = dict.gps;
   const L = (path: string) => localizePath(path, lang);
-  const en = lang === "en";
-  const snapshotDate = en ? formatDate(CLOUD_SNAPSHOT.date, "en") : thaiDate(CLOUD_SNAPSHOT.date, "long");
+  const zh = lang === "zh";
+  const translated = lang !== "th";
+  const snapshotDate = translated ? formatDate(CLOUD_SNAPSHOT.date, lang) : thaiDate(CLOUD_SNAPSHOT.date, "long");
   const snapshotBadge = tpl(d.snapshotBadge, { date: snapshotDate });
   const reg = dict.common.regulatory;
+  const p = <T,>(th: T, en: T, zhValue: T): T => pick<T>({ th, en, zh: zhValue }, lang);
 
-  const priceFrom = en ? PRICE_FROM_EN : PRICE_FROM;
-  const priceNote = en ? PRICE_NOTE_EN : PRICE_NOTE;
-  const audiences = en ? RENT_AUDIENCES_EN : RENT_AUDIENCES;
-  const painPoints = en ? PAIN_POINTS_EN : PAIN_POINTS;
-  const painNote = en ? PAIN_NOTE_EN : PAIN_NOTE;
-  const productFeatures = en ? PRODUCT_FEATURES_EN : PRODUCT_FEATURES;
-  const productPhotos = PRODUCT_PHOTOS.map((p, i) => (en ? { ...p, ...PRODUCT_PHOTOS_EN[i] } : p));
+  const priceFrom = p(PRICE_FROM, PRICE_FROM_EN, PRICE_FROM_ZH);
+  const priceNote = p(PRICE_NOTE, PRICE_NOTE_EN, PRICE_NOTE_ZH);
+  const audiences = p(RENT_AUDIENCES, RENT_AUDIENCES_EN, RENT_AUDIENCES_ZH);
+  const painPoints = p(PAIN_POINTS, PAIN_POINTS_EN, PAIN_POINTS_ZH);
+  const painNote = p(PAIN_NOTE, PAIN_NOTE_EN, PAIN_NOTE_ZH);
+  const productFeatures = p(PRODUCT_FEATURES, PRODUCT_FEATURES_EN, PRODUCT_FEATURES_ZH);
+  const photoCopy = p<Partial<(typeof PRODUCT_PHOTOS)[number]>[]>([], PRODUCT_PHOTOS_EN, PRODUCT_PHOTOS_ZH);
+  const productPhotos = PRODUCT_PHOTOS.map((ph, i) => (photoCopy[i] ? { ...ph, ...photoCopy[i] } : ph));
   const heroPhoto = productPhotos[0];
-  const cloudCapabilities = en ? CLOUD_CAPABILITIES_EN : CLOUD_CAPABILITIES;
-  const scenario = en ? GPS_SCENARIO_EN : GPS_SCENARIO;
-  const limits = en ? GPS_LIMITS_EN : GPS_LIMITS;
-  const emergency = en ? EMERGENCY_REMINDER_EN : EMERGENCY_REMINDER;
-  const packages = en ? PACKAGES_EN : PACKAGES;
-  const finePrint = en ? PACKAGE_FINE_PRINT_EN : PACKAGE_FINE_PRINT;
-  const serviceItems = en ? SERVICE_ITEMS_EN : SERVICE_ITEMS;
-  const trainingCourses = en ? TRAINING_COURSES_EN : TRAINING_COURSES;
-  const trainingNote = en ? TRAINING_NOTE_EN : TRAINING_NOTE;
-  const credential = en ? instructorCredentialEn : instructorCredential;
-  const survivor = en ? SURVIVOR_EN : SURVIVOR;
-  const enterpriseGroups = en ? ENTERPRISE_GROUPS_EN : ENTERPRISE_GROUPS;
-  const enterpriseItems = en ? ENTERPRISE_ITEMS_EN : ENTERPRISE_ITEMS;
-  const faqs = en ? GPS_RENTAL_FAQS_EN : GPS_RENTAL_FAQS;
-  const needs = en ? QUOTE_NEEDS_EN : QUOTE_NEEDS;
-  const cloudShotAlt = en ? CLOUD_SCREENSHOT_ALT_EN : CLOUD_SCREENSHOT.alt;
-  const deviceShotAlt = en ? CLOUD_DEVICE_SCREENSHOT_ALT_EN : CLOUD_DEVICE_SCREENSHOT.alt;
-  const fdaText = en && PRIMEDIC_REGULATORY.fda
-    ? `Thai FDA reg. ${PRIMEDIC_REGULATORY.fda}${PRIMEDIC_REGULATORY.fdaValidUntil ? ` (valid until ${formatDate(PRIMEDIC_REGULATORY.fdaValidUntil, "en")})` : ""}`
+  const cloudCapabilities = p(CLOUD_CAPABILITIES, CLOUD_CAPABILITIES_EN, CLOUD_CAPABILITIES_ZH);
+  const scenario = p(GPS_SCENARIO, GPS_SCENARIO_EN, GPS_SCENARIO_ZH);
+  const limits = p(GPS_LIMITS, GPS_LIMITS_EN, GPS_LIMITS_ZH);
+  const emergency = p(EMERGENCY_REMINDER, EMERGENCY_REMINDER_EN, EMERGENCY_REMINDER_ZH);
+  const packages = p(PACKAGES, PACKAGES_EN, PACKAGES_ZH);
+  const finePrint = p(PACKAGE_FINE_PRINT, PACKAGE_FINE_PRINT_EN, PACKAGE_FINE_PRINT_ZH);
+  const serviceItems = p(SERVICE_ITEMS, SERVICE_ITEMS_EN, SERVICE_ITEMS_ZH);
+  const trainingCourses = p(TRAINING_COURSES, TRAINING_COURSES_EN, TRAINING_COURSES_ZH);
+  const trainingNote = p(TRAINING_NOTE, TRAINING_NOTE_EN, TRAINING_NOTE_ZH);
+  const credential = p(instructorCredential, instructorCredentialEn, instructorCredentialZh);
+  const survivor = p(SURVIVOR, SURVIVOR_EN, SURVIVOR_ZH);
+  const enterpriseGroups = p(ENTERPRISE_GROUPS, ENTERPRISE_GROUPS_EN, ENTERPRISE_GROUPS_ZH);
+  const enterpriseItems = p(ENTERPRISE_ITEMS, ENTERPRISE_ITEMS_EN, ENTERPRISE_ITEMS_ZH);
+  const faqs = p(GPS_RENTAL_FAQS, GPS_RENTAL_FAQS_EN, GPS_RENTAL_FAQS_ZH);
+  const needs = p(QUOTE_NEEDS, QUOTE_NEEDS_EN, QUOTE_NEEDS_ZH);
+  const cloudShotAlt = p(CLOUD_SCREENSHOT.alt, CLOUD_SCREENSHOT_ALT_EN, CLOUD_SCREENSHOT_ALT_ZH);
+  const deviceShotAlt = p(CLOUD_DEVICE_SCREENSHOT.alt, CLOUD_DEVICE_SCREENSHOT_ALT_EN, CLOUD_DEVICE_SCREENSHOT_ALT_ZH);
+  const fdaValid = PRIMEDIC_REGULATORY.fdaValidUntil ? formatDate(PRIMEDIC_REGULATORY.fdaValidUntil, lang) : "";
+  const fdaText = translated && PRIMEDIC_REGULATORY.fda
+    ? zh
+      ? `泰国FDA注册号${PRIMEDIC_REGULATORY.fda}${fdaValid ? `（有效期至${fdaValid}）` : ""}`
+      : `Thai FDA reg. ${PRIMEDIC_REGULATORY.fda}${fdaValid ? ` (valid until ${fdaValid})` : ""}`
     : fdaLine(PRIMEDIC_REGULATORY);
 
   const stats = [
@@ -523,14 +555,14 @@ export default async function GpsRentalPage() {
         <div className="market-container text-[11px] leading-relaxed text-slate-500">
           {PRIMEDIC_REGULATORY.published ? (
             <p className="m-0">
-              {tpl(d.footnote.device, { fda: fdaText, importer: en ? reg.importer : (PRIMEDIC_REGULATORY.importer ?? "") })}
-              {tpl(d.footnote.adLicense, { licence: en ? (JIAAED_AD_LICENSE ? `${JIAAED_AD_LICENSE}` : "……/……") : jiaaedAdLicenseLine(), advertiser: en ? reg.advertiser : (PRIMEDIC_REGULATORY.advertiser ?? "") })}
+              {tpl(d.footnote.device, { fda: fdaText, importer: translated ? reg.importer : (PRIMEDIC_REGULATORY.importer ?? "") })}
+              {tpl(d.footnote.adLicense, { licence: translated ? (JIAAED_AD_LICENSE ? `${JIAAED_AD_LICENSE}` : "……/……") : jiaaedAdLicenseLine(), advertiser: translated ? reg.advertiser : (PRIMEDIC_REGULATORY.advertiser ?? "") })}
             </p>
           ) : (
             <p className="m-0">{PRIMEDIC_REGULATORY.pendingNote}</p>
           )}
-          <p className="m-0 mt-1">{en ? reg.intendedUse : AED_INTENDED_USE}</p>
-          <p className="m-0 mt-1">{en ? reg.deviceAdWarning : DEVICE_AD_WARNING}{d.footnote.provider}</p>
+          <p className="m-0 mt-1">{translated ? reg.intendedUse : AED_INTENDED_USE}</p>
+          <p className="m-0 mt-1">{translated ? reg.deviceAdWarning : DEVICE_AD_WARNING}{d.footnote.provider}</p>
         </div>
       </section>
     </MarketPage>

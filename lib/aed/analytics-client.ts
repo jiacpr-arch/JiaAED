@@ -42,7 +42,7 @@ export function trackEvent(
   eventProperties: Record<string, Primitive> = {},
   options: { beacon?: boolean } = {},
 ) {
-  // Every event carries the page language ("th" | "en", from the URL: /en/... is English) so
+  // Every event carries the page language ("th" | "en" | "zh", from the URL prefix: /en/..., /zh/...) so
   // funnels can be split by language. An explicit `lang` from the caller wins.
   const properties: Record<string, Primitive> = {
     lang: typeof window === "undefined" ? "th" : localeFromPathname(window.location.pathname),

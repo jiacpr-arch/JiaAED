@@ -1,3 +1,4 @@
+import { pick } from "@/lib/i18n/pick";
 import { LINE_OA_ID } from "./line";
 import { consumableLifetimeText, primedicModels, warrantyLine } from "./primedic";
 import { products } from "./products";
@@ -6,6 +7,7 @@ import { subscriptionMatrix, subscriptionTiers } from "./subscription";
 import { RENT_TO_OWN_OWNERSHIP_NOTE } from "./packages";
 import { PRIMEDIC_REGULATORY, adLicensesLine, fdaLine } from "./regulatory";
 import { faqsEn } from "./faqs-en";
+import { faqsZh } from "./faqs-zh";
 import type { Locale } from "@/lib/i18n/config";
 
 export type FAQ = {
@@ -107,9 +109,9 @@ export const faqs: FAQ[] = [
   },
 ];
 
-/** The general FAQ in the page language (Thai default; English lives in ./faqs-en.ts). */
+/** The general FAQ in the page language (Thai default; English in ./faqs-en.ts, Chinese in ./faqs-zh.ts). */
 export function getFaqs(lang: Locale = "th"): FAQ[] {
-  return lang === "en" ? faqsEn : faqs;
+  return pick({ th: faqs, en: faqsEn, zh: faqsZh }, lang);
 }
 
 // ─── Categorized FAQ (packages / subscription pages) ──────────────────────────

@@ -9,7 +9,7 @@ import { modelChooser, primedicModels, yuwellGpsAed } from "@/lib/aed/primedic";
 import { PRIMEDIC_REGULATORY } from "@/lib/aed/regulatory";
 import { LINE_OA } from "@/lib/aed/line";
 import { alternatesFor } from "@/lib/i18n/alternates";
-import { EN_PUBLISHED, localizePath, type Locale } from "@/lib/i18n/config";
+import { isPublished, localizePath, type Locale } from "@/lib/i18n/config";
 import { money, tpl } from "@/lib/i18n/format";
 import { getDictionary, getLocale } from "@/lib/i18n/get-dictionary";
 
@@ -30,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: m.title,
     description: tpl(m.description, { y2: price("primedic-y2", lang), y0: price("primedic-y0", lang), y8Status: products.shared.y8Status }),
     alternates: alternatesFor("/aed/compare", lang),
-    robots: lang === "en" && !EN_PUBLISHED ? { index: false, follow: true } : { index: PRIMEDIC_REGULATORY.published, follow: true },
+    robots: !isPublished(lang) ? { index: false, follow: true } : { index: PRIMEDIC_REGULATORY.published, follow: true },
   };
 }
 
@@ -109,7 +109,7 @@ export default async function ComparePage() {
                 <tr>
                   <th>{t.table.head}</th>
                   <th>HeartSave Y0</th>
-                  <th style={{ opacity: 0.5 }}>HeartSave Y8 ({p.shared.y8Status})</th>
+                  <th style={{ opacity: 0.5 }}>{lang === "zh" ? <>HeartSave Y8（{p.shared.y8Status}）</> : <>HeartSave Y8 ({p.shared.y8Status})</>}</th>
                   <th>{t.table.y2Head}</th>
                   <th>HeartSave Y8 GPS</th>
                 </tr>

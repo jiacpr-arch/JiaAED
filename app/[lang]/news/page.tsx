@@ -1,3 +1,4 @@
+import { usesEnglishContent } from "@/lib/i18n/pick";
 import { MarketPage } from "@/app/components/MarketShell";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -43,7 +44,7 @@ function fmtDate(iso: string | null, lang: Locale): string {
   if (!iso) return "";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
-  return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "th-TH", {
+  return new Intl.DateTimeFormat(lang === "zh" ? "zh-CN" : usesEnglishContent(lang) ? "en-GB" : "th-TH", {
     timeZone: "Asia/Bangkok",
     year: "numeric",
     month: "short",
@@ -87,7 +88,7 @@ export default async function NewsPage() {
       <PageHero
         badge={t.hero.badge}
         title={t.hero.title}
-        subtitle={lang === "en" ? `${t.hero.subtitle} ${t.thaiNote}` : t.hero.subtitle}
+        subtitle={lang === "th" ? t.hero.subtitle : `${t.hero.subtitle}${lang === "zh" ? "" : " "}${t.thaiNote}`}
         backgroundImage="/images/jiaaed-hero-2026.png"
       />
 

@@ -8,8 +8,9 @@ import type { Dictionary } from "@/lib/i18n/dictionaries/th";
 
 import { LINE_OA } from "@/lib/aed/line";
 const STORAGE_KEY = "jiaaed_web_chat_v1";
-// English keeps its own history so a Thai greeting/transcript never shows up on /en (Thai key unchanged).
-const storageKey = (lang: string) => (lang === "en" ? `${STORAGE_KEY}_en` : STORAGE_KEY);
+// Each non-Thai locale keeps its own history so a Thai greeting/transcript never shows up on /en or /zh
+// (Thai key unchanged; English is jiaaed_web_chat_v1_en, Chinese jiaaed_web_chat_v1_zh).
+const storageKey = (lang: string) => (lang === "th" ? STORAGE_KEY : `${STORAGE_KEY}_${lang}`);
 // Broadcast when the panel opens/closes so FloatingLineButton can step aside —
 // both sit in the bottom-right corner and the panel would otherwise be covered.
 export const WEB_CHAT_TOGGLE_EVENT = "jiaaed:web-chat-toggle";

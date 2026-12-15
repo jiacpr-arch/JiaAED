@@ -40,7 +40,6 @@ const buyCards = [
   ...listedPrimedicModels.map((m) => ({ id: m.id, name: m.name, image: m.image, price: m.price as number | null, wasPrice: null as number | null })),
   { id: yuwellGpsAed.id, name: yuwellGpsAed.name, image: yuwellGpsAed.image, price: yuwellGpsAed.price, wasPrice: null as number | null },
 ];
-const kicker: Record<string, string> = { "primedic-y2": "RECOMMENDED", "primedic-y0": "ESSENTIAL", "yuwell-gps": "MULTI-SITE" };
 
 // Home rental ladder (owner, 25 ต.ค. 2026: rental first, buying as the fallback
 // for customers who hesitate). Prices and inclusions come from ./subscription.ts.
@@ -97,7 +96,7 @@ export default async function Home() {
       <div className="market-section-head"><div><p className="market-eyebrow">{h.models.eyebrow}</p><h2>{h.models.title1}<br /><em>{h.models.title2}</em></h2></div><p>{h.models.intro}</p></div>
       <div className="market-grid-3">{buyCards.map((m, i) => <article className={`market-card ${m.id === "primedic-y2" ? "market-card-featured" : ""}`} key={m.id}>
         <div className="market-card-photo"><Image src={m.image} alt={tpl(h.models.cardAlt, { name: m.name })} width={500} height={400} sizes="(max-width: 700px) 100vw, 33vw" />{m.id === "primedic-y2" && <span className="market-card-tag">{h.models.recommendedTag}</span>}</div>
-        <div className="market-card-body"><span className="market-card-kicker">0{i + 1} / {kicker[m.id]}</span><h3>{m.name}</h3><p>{h.models.fits[m.id]}</p><div className="market-price">{m.wasPrice != null ? <small className="market-was">{h.models.wasPrice} <del>{$(m.wasPrice)}</del></small> : <small>{h.models.from}</small>}<strong>{m.price === null ? common.catalog.priceOnRequest : $(m.price)}</strong><span>{h.models.exVat}</span></div><ul>{h.models.features[m.id].map((f) => <li key={f}>{f}</li>)}</ul><Link href={L(m.id === "primedic-y2" ? "/aed/yuwell-y2" : "/aed/primedic")} className="market-card-link" data-cta={`home_model_${m.id}`}>{h.models.detail} <span aria-hidden="true">↗</span></Link></div>
+        <div className="market-card-body"><span className="market-card-kicker">0{i + 1} / {h.models.kickers[m.id]}</span><h3>{m.name}</h3><p>{h.models.fits[m.id]}</p><div className="market-price">{m.wasPrice != null ? <small className="market-was">{h.models.wasPrice} <del>{$(m.wasPrice)}</del></small> : <small>{h.models.from}</small>}<strong>{m.price === null ? common.catalog.priceOnRequest : $(m.price)}</strong><span>{h.models.exVat}</span></div><ul>{h.models.features[m.id].map((f) => <li key={f}>{f}</li>)}</ul><Link href={L(m.id === "primedic-y2" ? "/aed/yuwell-y2" : "/aed/primedic")} className="market-card-link" data-cta={`home_model_${m.id}`}>{h.models.detail} <span aria-hidden="true">↗</span></Link></div>
       </article>)}</div>
       <p className="market-note">{common.catalog.y8Note} · <Link href={L("/aed/compare")} className="market-text-link">{h.models.compareAll}</Link></p>
       <p className="market-note">{h.models.priceNote} <Link href={L("/aed")} className="market-text-link">{h.models.specsLink}</Link></p>

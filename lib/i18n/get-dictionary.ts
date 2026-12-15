@@ -2,10 +2,14 @@ import { lang } from "next/root-params";
 import { notFound } from "next/navigation";
 import { hasLocale, type Locale } from "./config";
 import type { Dictionary } from "./dictionaries/th";
+import { deepMerge } from "./deep-merge";
 
 const dictionaries: Record<Locale, () => Promise<Dictionary>> = {
   th: () => import("./dictionaries/th").then((m) => m.default),
   en: () => import("./dictionaries/en").then((m) => m.default),
+  // Chinese: English with the (partial) Chinese overrides on top, until the translation is complete.
+  zh: () =>
+    Promise.all([import("./dictionaries/en"), import("./dictionaries/zh")]).then(([en, zh]) => deepMerge<Dictionary>(en.default, zh.default)),
 };
 
 export const getDictionaryFor = (locale: Locale): Promise<Dictionary> => dictionaries[locale]();

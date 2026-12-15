@@ -76,6 +76,7 @@ export const common: typeof ThCommon = {
     advertiser: "Jia Raksa Co., Ltd.",
   },
   lead: {
+    eyebrow: "LET’S GET READY",
     title: "Ready to choose an AED for your space?",
     description: "Send a question or request a quote right away. Our team will help you compare models before you decide.",
     quote: "Request a quote",

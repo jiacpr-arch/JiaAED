@@ -12,8 +12,8 @@
 import { listedPrimedicModels, yuwellGpsAed } from "./primedic";
 import { PRIMEDIC_REGULATORY } from "./regulatory";
 import { articles } from "./articles";
-import { articlesEn } from "./articles-en";
-import { EN_PUBLISHED, localizePath } from "@/lib/i18n/config";
+import { getArticles } from "./articles-en";
+import { localizePath, publishedAlternateLocales } from "@/lib/i18n/config";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://jiaaed.com";
 
@@ -73,16 +73,13 @@ export function pagesToCheck(): { path: string; jsonLd: string[] }[] {
     // First article stands in for the whole /articles/[slug] template.
     { path: `/articles/${articles[0].slug}`, jsonLd: ["Article", "BreadcrumbList"] },
   ];
-  // English counterparts are checked only once English is published (EN_PUBLISHED); the English article is the
-  // first translated one, which may differ from the first Thai article.
-  if (!EN_PUBLISHED) return pages;
-  return [
-    ...pages,
-    ...pages
-      .filter((p) => !p.path.startsWith("/articles/"))
-      .map((p) => ({ ...p, path: localizePath(p.path, "en") })),
-    { path: localizePath(`/articles/${articlesEn[0].slug}`, "en"), jsonLd: ["Article", "BreadcrumbList"] },
-  ];
+  // Each published non-Thai locale's counterparts are checked too (PUBLISHED); its article is the first one in
+  // that locale's content, which may differ from the first Thai article.
+  const extra = publishedAlternateLocales().flatMap((lang) => [
+    ...pages.filter((p) => !p.path.startsWith("/articles/")).map((p) => ({ ...p, path: localizePath(p.path, lang) })),
+    { path: localizePath(`/articles/${getArticles(lang)[0].slug}`, lang), jsonLd: ["Article", "BreadcrumbList"] },
+  ]);
+  return [...pages, ...extra];
 }
 
 /** Strings that must appear in the live llms.txt (current prices + อย. number). */

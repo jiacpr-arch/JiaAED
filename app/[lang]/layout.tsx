@@ -12,8 +12,9 @@ import { FloatingLineButton } from "@/app/components/FloatingLineButton";
 import { MobileContactBar } from "@/app/components/MobileContactBar";
 import { PublicOnly } from "@/app/components/PublicOnly";
 import { ScrollDepthTracker } from "@/app/components/ScrollDepthTracker";
+import { ZhFont } from "@/app/components/zh-font/ZhFont";
 import { PRIMEDIC_REGULATORY } from "@/lib/aed/regulatory";
-import { EN_PUBLISHED, defaultLocale, hasLocale, locales, type Locale } from "@/lib/i18n/config";
+import { LOCALE_META, defaultLocale, hasLocale, isPublished, localizePath, locales, type Locale } from "@/lib/i18n/config";
 import { getDictionaryFor } from "@/lib/i18n/get-dictionary";
 import type { Dictionary } from "@/lib/i18n/dictionaries/th";
 
@@ -27,7 +28,7 @@ const notoSansThai = Noto_Sans_Thai({
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://jiaaed.com";
 
-// The proxy only ever hands this layout "th" or "en", so an unknown value can
+// The proxy only ever hands this layout a known locale, so an unknown value can
 // only come from Next's internal 404 rendering (which may render the layout
 // without a `lang`). Fall back to Thai there rather than calling notFound()
 // from inside the layout.
@@ -51,7 +52,7 @@ type LangParams = { params: Promise<{ lang: string }> };
 export async function generateMetadata({ params }: LangParams): Promise<Metadata> {
   const lang = await resolveLang(params);
   const t = (await getDictionaryFor(lang)).meta;
-  const url = lang === "en" ? `${SITE_URL}/en` : SITE_URL;
+  const url = lang === defaultLocale ? SITE_URL : `${SITE_URL}${localizePath("/", lang)}`;
   return {
     metadataBase: new URL(SITE_URL),
     title: {
@@ -66,7 +67,7 @@ export async function generateMetadata({ params }: LangParams): Promise<Metadata
     authors: [{ name: t.authorName }],
     openGraph: {
       type: "website",
-      locale: lang === "en" ? "en_US" : "th_TH",
+      locale: LOCALE_META[lang].ogLocale,
       url,
       siteName: "JiaAED",
       title: t.ogTitle,
@@ -88,20 +89,21 @@ export async function generateMetadata({ params }: LangParams): Promise<Metadata
       description: t.twitterDescription,
       images: ["/images/og-cover.png"],
     },
-    // English isn't translated yet (phase 1): keep /en out of the index.
+    // Unpublished locales (English, Chinese: not translated yet) stay out of the index (see PUBLISHED).
     // hreflang alternates are emitted per page via alternatesFor() — not here,
     // because a layout-level alternates would leak onto pages without their own.
-    robots: lang === "en" && !EN_PUBLISHED ? { index: false, follow: true } : { index: true, follow: true },
+    robots: !isPublished(lang) ? { index: false, follow: true } : { index: true, follow: true },
   };
 }
 
 // fab:false — the footer's cookie-settings button reopens settings; no extra floating button.
-// Thai keeps the exact config it always had (the script's built-in Thai strings); English adds
-// `strings` (and an /en policy link) so every label the script renders is translated.
+// Thai keeps the exact config it always had (the script's built-in Thai strings); other locales add
+// `strings` (and a localized policy link, e.g. /en/privacy, /zh/privacy) so every label the script renders
+// is translated (Chinese uses the English strings from its dictionary until translated).
 function consentConfig(lang: Locale, cookie: Dictionary["common"]["cookie"], strings: Dictionary["common"]["consent"]) {
   const text = cookie.compactText.replace(/'/g, "\\'");
-  const base = `window.JIA_CONSENT={color:'#eb624b',onColor:'#ffffff',simple:true,compact:true,fab:false,bannerBottom:84,policyUrl:'${lang === "en" ? "/en/privacy" : "/privacy"}',compactText:'${text}'`;
-  return lang === "th" ? `${base}};` : `${base},strings:${JSON.stringify(strings)}};`;
+  const base = `window.JIA_CONSENT={color:'#eb624b',onColor:'#ffffff',simple:true,compact:true,fab:false,bannerBottom:84,policyUrl:'${localizePath("/privacy", lang)}',compactText:'${text}'`;
+  return lang === defaultLocale ? `${base}};` : `${base},strings:${JSON.stringify(strings)}};`;
 }
 
 export default async function RootLayout({
@@ -111,7 +113,7 @@ export default async function RootLayout({
   const lang = await resolveLang(params);
   const { common, chat } = await getDictionaryFor(lang);
   return (
-    <html lang={lang}>
+    <html lang={LOCALE_META[lang].htmlLang}>
       <head>
         {/* Shared JIA cookie consent (PDPA) — one compact bar on every JIA site.
             Loaded synchronously so Consent Mode defaults land before any tag;
@@ -124,6 +126,8 @@ export default async function RootLayout({
       <body
         className={`${notoSansThai.variable} antialiased`}
       >
+        {/* Simplified Chinese font (Noto Sans SC): code-split so its CSS is linked on /zh only. */}
+        {lang === "zh" && <ZhFont />}
         {/* PDPA: trackers (gtag / Meta Pixel / PostHog) live behind the consent gate */}
         <CookieConsent />
         <LineClickTracker t={common.lineModal} />

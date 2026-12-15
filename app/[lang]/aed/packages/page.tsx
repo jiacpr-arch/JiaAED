@@ -15,7 +15,7 @@ import { acquisitionPackages } from "@/lib/aed/packages";
 import { SURVIVOR_REWARD_ENABLED, survivorReward } from "@/lib/aed/promotion";
 import { LINE_OA, LINE_DISPLAY_ID } from "@/lib/aed/line";
 import { alternatesFor, robotsFor } from "@/lib/i18n/alternates";
-import { localizePath } from "@/lib/i18n/config";
+import { LOCALE_META, defaultLocale, localizePath } from "@/lib/i18n/config";
 import { tpl } from "@/lib/i18n/format";
 import { getDictionary, getLocale } from "@/lib/i18n/get-dictionary";
 import { packageFaqs } from "@/lib/i18n/products";
@@ -37,7 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
       url: localizePath("/aed/packages", lang),
       images: ["/images/og-cover.png"],
       type: "website",
-      ...(lang === "en" ? { locale: "en_US", siteName: "JiaAED" } : {}),
+      ...(lang !== defaultLocale ? { locale: LOCALE_META[lang].ogLocale, siteName: "JiaAED" } : {}),
     },
   };
 }

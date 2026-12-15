@@ -4,11 +4,13 @@
 // The article-gap cron splices new Thai articles into articles.ts only — an article without an entry here simply has no
 // English page (`findArticle(slug, "en")` → undefined → 404 under /en).
 
+import { usesEnglishContent } from "@/lib/i18n/pick";
 import { LINE_OA_ID } from "./line";
 import { CONSUMABLE_LIFETIME_YEARS, primedicModels } from "./primedic";
 import { RENTAL_PRICES, STANDARD_MONTHLY, THREE_YEAR_DISCOUNT, rentToOwnBreakdowns, rentToOwnTotal } from "./rental";
 import { PRIMEDIC_REGULATORY } from "./regulatory";
 import { articles, findArticle as findThaiArticle, type Article } from "./articles";
+import { articlesZh } from "./articles-zh";
 import { common as enCommon } from "@/lib/i18n/dictionaries/en/common";
 import type { Locale } from "@/lib/i18n/config";
 import { formatDate } from "@/lib/i18n/format";
@@ -331,12 +333,14 @@ Not sure whether your building is covered or how many points to place? [Ask for 
   },
 ];
 
-/** Articles available in a language. Thai = the full catalogue; English = only the translated ones. */
+/** Articles available in a language. Thai = the full catalogue; English / Chinese = only the translated ones. */
 export function getArticles(lang: Locale): Article[] {
-  return lang === "en" ? articlesEn : articles;
+  if (lang === "zh") return articlesZh;
+  return usesEnglishContent(lang) ? articlesEn : articles;
 }
 
 /** Look an article up in the page language; an English slug without a translation returns undefined (→ 404). */
 export function findArticle(slug: string, lang: Locale = "th"): Article | undefined {
-  return lang === "en" ? articlesEn.find((a) => a.slug === slug) : findThaiArticle(slug);
+  if (lang === "zh") return articlesZh.find((a) => a.slug === slug);
+  return usesEnglishContent(lang) ? articlesEn.find((a) => a.slug === slug) : findThaiArticle(slug);
 }

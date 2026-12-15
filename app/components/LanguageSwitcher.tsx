@@ -3,14 +3,17 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type MouseEvent } from "react";
-import { localeFromPathname, localizePath, stripLocale, type Locale } from "@/lib/i18n/config";
+import { LOCALE_META, localeFromPathname, localizePath, locales, stripLocale, type Locale } from "@/lib/i18n/config";
 
-const OPTIONS: { lang: Locale; label: string; name: string }[] = [
-  { lang: "th", label: "TH", name: "ภาษาไทย" },
-  { lang: "en", label: "EN", name: "English" },
-];
+// Short label and native name per locale. Every locale in config gets an entry (a new locale must add one here).
+const OPTION_TEXT: Record<Locale, { label: string; name: string }> = {
+  th: { label: "TH", name: "ภาษาไทย" },
+  en: { label: "EN", name: "English" },
+  zh: { label: "中文", name: "简体中文" },
+};
+const OPTIONS = locales.map((lang) => ({ lang, ...OPTION_TEXT[lang], code: LOCALE_META[lang].htmlLang, hreflang: LOCALE_META[lang].hreflang }));
 
-/** "TH | EN" toggle linking to the same page (query string and #hash included) in the other language. */
+/** "TH | EN | 中文" switch linking to the same page (query string and #hash included) in each language. */
 export function LanguageSwitcher({ className = "market-lang" }: { className?: string }) {
   const pathname = usePathname() || "/";
   const router = useRouter();
@@ -39,12 +42,12 @@ export function LanguageSwitcher({ className = "market-lang" }: { className?: st
         <span key={o.lang}>
           {i > 0 && <i aria-hidden="true">|</i>}
           {o.lang === current ? (
-            <b aria-current="true" lang={o.lang} title={o.name}>{o.label}</b>
+            <b aria-current="true" lang={o.code} title={o.name}>{o.label}</b>
           ) : (
             <Link
               href={localizePath(base, o.lang) + suffix}
-              hrefLang={o.lang}
-              lang={o.lang}
+              hrefLang={o.hreflang}
+              lang={o.code}
               title={o.name}
               prefetch={false}
               onClick={(e) => onClick(e, o.lang)}

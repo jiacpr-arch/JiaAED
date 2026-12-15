@@ -14,7 +14,7 @@ import { PRIMEDIC_REGULATORY } from "@/lib/aed/regulatory";
 import { lineOaUrl, LINE_DISPLAY_ID } from "@/lib/aed/line";
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/aed/contact";
 import { alternatesFor } from "@/lib/i18n/alternates";
-import { EN_PUBLISHED, localizePath, type Locale } from "@/lib/i18n/config";
+import { LOCALE_META, defaultLocale, isPublished, localizePath, type Locale } from "@/lib/i18n/config";
 import { money, tpl } from "@/lib/i18n/format";
 import { getDictionary, getDictionaryFor, getLocale } from "@/lib/i18n/get-dictionary";
 import { certifications, packageText, regLineText, sharedSpecs } from "@/lib/i18n/products";
@@ -42,7 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: tpl(m.description, vars),
     alternates: alternatesFor("/aed/yuwell-y2", lang),
     // Indexing follows the PRIMEDIC registration gate; English also stays out of the index until it is published.
-    robots: lang === "en" && !EN_PUBLISHED ? { index: false, follow: true } : { index: PRIMEDIC_REGULATORY.published, follow: true },
+    robots: !isPublished(lang) ? { index: false, follow: true } : { index: PRIMEDIC_REGULATORY.published, follow: true },
     // A page-level openGraph replaces the layout's, so it keeps its own image (as the Thai page always did).
     openGraph: {
       title: tpl(m.ogTitle, vars),
@@ -50,7 +50,7 @@ export async function generateMetadata(): Promise<Metadata> {
       url: localizePath("/aed/yuwell-y2", lang),
       images: [{ url: "/images/primedic-y2-open.jpg", width: 1254, height: 1254 }],
       type: "website",
-      ...(lang === "en" ? { locale: "en_US", siteName: "JiaAED" } : {}),
+      ...(lang !== defaultLocale ? { locale: LOCALE_META[lang].ogLocale, siteName: "JiaAED" } : {}),
     },
     twitter: { card: "summary_large_image" },
   };
@@ -141,7 +141,7 @@ export default async function YuwellY2Landing() {
           <div><p className="market-eyebrow">{t.eyebrow}</p>
             <h1>{t.h1a}<br /><em>{t.h1b}</em></h1>
             <p>{tpl(t.lead, { keyDiff: y2Text.keyDiff })}</p>
-            <div className="market-product-price">{wasPrice != null && <span className="market-was">{p.shared.wasPrice} <WasPriceI18n amount={wasPrice} lang={lang} label={p.shared.wasPrice} /></span>}<strong>{y2Price}</strong><span>{p.shared.exVat}</span></div>
+            <div className="market-product-price">{wasPrice != null && <span className="market-was">{p.shared.wasPrice} <WasPriceI18n amount={wasPrice} lang={lang} label={p.shared.wasPrice} /></span>}<strong style={lang === "zh" ? { whiteSpace: "nowrap" } : undefined}>{y2Price}</strong><span>{p.shared.exVat}</span></div>
             <p>{tpl(t.installment, { priceLabel: installment.priceLabel, months: y2InstallmentTerms.months, deposit: $(y2InstallmentTerms.deposit) })}</p>
             <BuyOnlineButton productId="primedic-y2" className="market-button market-button-primary market-buy" noteClassName="market-buy-note" lang={lang} />
             <div className="market-actions"><MarketButton href={LINE_Y2} lineCta="y2_hero" product="primedic-y2">{t.ctaAsk}</MarketButton><MarketButton href={PHONE_HREF} secondary>{tpl(t.call, { phone: PHONE_DISPLAY })}</MarketButton></div>
