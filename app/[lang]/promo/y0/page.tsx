@@ -11,6 +11,8 @@ import {
   PROMO_Y0_POSTER,
   PROMO_Y0_PRICE,
   PROMO_Y0_SEPARATE_INC_VAT,
+  PROMO_Y0_VIDEOS,
+  PROMO_Y0_VIDEOS_UPLOADED,
   isPromoY0Active,
 } from "@/lib/aed/promo-y0";
 
@@ -138,6 +140,48 @@ export default async function PromoY0Page() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="market-section">
+        <div className="market-container">
+          <p className="market-eyebrow">ดูคลิป</p>
+          <h2 className="mb-8 text-3xl font-extrabold">ทำไมต้องติดตู้และป้าย AED</h2>
+          <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:px-0">
+            {PROMO_Y0_VIDEOS.map((v) => (
+              <figure key={v.id} className="m-0 w-[72%] shrink-0 snap-center sm:w-auto">
+                <div className="relative mx-auto aspect-[9/16] w-full max-w-[320px] overflow-hidden rounded-2xl bg-black">
+                  <iframe
+                    src={`https://www.youtube-nocookie.com/embed/${v.id}?rel=0`}
+                    title={v.title}
+                    loading="lazy"
+                    allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                    className="absolute inset-0 h-full w-full border-0"
+                  />
+                </div>
+                <figcaption className="mx-auto mt-3 max-w-[320px] text-sm font-semibold text-slate-800">{v.title}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(
+                PROMO_Y0_VIDEOS.map((v) => ({
+                  "@context": "https://schema.org",
+                  "@type": "VideoObject",
+                  name: v.title,
+                  description: v.description,
+                  thumbnailUrl: `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`,
+                  uploadDate: PROMO_Y0_VIDEOS_UPLOADED,
+                  contentUrl: `https://www.youtube.com/shorts/${v.id}`,
+                  embedUrl: `https://www.youtube.com/embed/${v.id}`,
+                })),
+              ),
+            }}
+          />
         </div>
       </section>
 

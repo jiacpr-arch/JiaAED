@@ -15,3 +15,11 @@ export const PROMO_Y0_POSTER = "/images/promo-y0-poster.webp";
 export function isPromoY0Active(now: number = Date.now()): boolean {
   return now <= PROMO_Y0_END.getTime();
 }
+
+/** The three promo Shorts on the Jia1669 YouTube channel (uploaded 16 ธ.ค. 2026). */
+export const PROMO_Y0_VIDEOS = [
+  { id: "7pxZ_CzFzpM", title: "คนล้มต่อหน้า AED อยู่ไหน? ชุด AED Y0 พร้อมตู้และป้าย", description: "ติดตู้ ติดป้าย ใครก็หยิบเครื่อง AED ได้ทันทีเมื่อมีคนหมดสติ" },
+  { id: "L6Q7AXTtgyA", title: "หัวใจหยุดเต้น ไม่กี่นาทีแรกตัดสินทุกอย่าง", description: "ยิ่งได้ใช้เครื่อง AED เร็ว โอกาสรอดยิ่งสูง" },
+  { id: "Kh_hWVbHVQc", title: "เรื่องเข้าใจผิดเกี่ยวกับ AED ที่หลายคนยังเชื่อ", description: "AED ต้องอยู่ที่เห็นชัด และ Y0 แผ่นเดียวใช้ได้ทั้งเด็กและผู้ใหญ่" },
+] as const;
+export const PROMO_Y0_VIDEOS_UPLOADED = "2026-12-16T22:00:00+07:00";
