@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { MarketButton, MarketHero, MarketLead, MarketPage } from "@/app/components/MarketShell";
 import { BuyOnlineButton } from "@/app/components/BuyOnlineButton";
+import { PromoY0Banner } from "@/app/components/PromoY0Banner";
 import { PriceViewTracker } from "@/app/components/PriceViewTracker";
 import { bundleCompareAt, bundles } from "@/lib/aed/bundles";
 import { checkoutEnabled } from "@/lib/aed/checkout";
@@ -52,6 +53,8 @@ export default async function AedSetsPage() {
           {t.hero.ctaQuote}
         </MarketButton>
       </MarketHero>
+
+      <PromoY0Banner placement="sets" />
 
       <section id="sets" className="market-section market-section-cream">
         <div className="market-container">

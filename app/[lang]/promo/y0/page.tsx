@@ -6,6 +6,13 @@ import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/aed/contact";
 import { LINE_DISPLAY_ID, LINE_OA } from "@/lib/aed/line";
 import { alternatesFor, robotsFor } from "@/lib/i18n/alternates";
 import { getLocale } from "@/lib/i18n/get-dictionary";
+import {
+  PROMO_Y0_END_LABEL,
+  PROMO_Y0_POSTER,
+  PROMO_Y0_PRICE,
+  PROMO_Y0_SEPARATE_INC_VAT,
+  isPromoY0Active,
+} from "@/lib/aed/promo-y0";
 
 // Ad landing for the Dec 2026 "ชุด AED Y0 พร้อมตู้และป้าย" video campaign
 // (Reel1–3, owner 16 ธ.ค. 2026). Copy and price match the clips. Thai only.
@@ -19,16 +26,9 @@ import { getLocale } from "@/lib/i18n/get-dictionary";
 // points to /aed/sets, so ads or shared links never land on a dead offer.
 export const revalidate = 3600;
 
-const PROMO_PRICE = 44_199; // incl. VAT
-const SEPARATE_EX_VAT = 39_999 + 5_900;
-const SEPARATE_INC_VAT = Math.round(SEPARATE_EX_VAT * 1.07); // 49,112
-const PROMO_END = new Date("2026-12-31T23:59:59+07:00");
-const PROMO_END_LABEL = "31 ธ.ค. 2569";
-
-/** Checked per request (page revalidates hourly), so the page flips by itself after PROMO_END. */
-function isPromoActive(): boolean {
-  return Date.now() <= PROMO_END.getTime();
-}
+const PROMO_PRICE = PROMO_Y0_PRICE;
+const SEPARATE_INC_VAT = PROMO_Y0_SEPARATE_INC_VAT;
+const PROMO_END_LABEL = PROMO_Y0_END_LABEL;
 
 const baht = (n: number) => `฿${n.toLocaleString("en-US")}`;
 
@@ -54,7 +54,7 @@ const myths = [
 ];
 
 export default async function PromoY0Page() {
-  const active = isPromoActive();
+  const active = isPromoY0Active();
   const save = SEPARATE_INC_VAT - PROMO_PRICE;
 
   return (
@@ -112,10 +112,10 @@ export default async function PromoY0Page() {
 
           <div className="rounded-2xl bg-white/5 p-4">
             <Image
-              src="/images/promo-y0-set.webp"
+              src={PROMO_Y0_POSTER}
               alt="ชุด AED Y0 ประกอบด้วย ตู้เก็บ AED ป้ายมุม AED และเครื่อง AED Y0"
-              width={960}
-              height={430}
+              width={1122}
+              height={1058}
               priority
               sizes="(max-width: 768px) 100vw, 50vw"
               className="h-auto w-full rounded-xl"

@@ -1,3 +1,4 @@
+import { PromoY0Banner } from "@/app/components/PromoY0Banner";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { dashboardImage } from "@/lib/aed/gps";
@@ -76,6 +77,7 @@ export default async function Home() {
       <MarketButton href={LINE_OA} lineCta="hero_line" secondary>{tpl(h.hero.ctaLine, { id: LINE_DISPLAY_ID })}</MarketButton>
       <p className="market-hero-price">{h.hero.rentFrom} <strong>{$(standardMonthly)}</strong>{h.hero.perMonth} · {h.hero.buyFrom} {$(Math.min(...primedicModels.map((m) => m.price)))} {h.hero.exVat}</p>
     </MarketHero>
+    <PromoY0Banner placement="home" />
     <div className="market-trust"><div className="market-container market-trust-inner">
       <span><b>✓</b> {PRIMEDIC_REGULATORY.published ? tpl(h.trust.fda, { fda: PRIMEDIC_REGULATORY.fda ?? "" }) : PRIMEDIC_REGULATORY.pendingNote}</span>
       <span><b>✓</b> {h.trust.backup}</span><span><b>✓</b> {h.trust.consumables}</span><span><b>✓</b> {h.trust.taxInvoice}</span>
