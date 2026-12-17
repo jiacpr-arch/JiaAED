@@ -54,7 +54,7 @@ export default async function ComparePage() {
     { label: r.shock, y0: true, y8: true, y2: true, gps: true },
     { label: r.child, y0: true, y8: true, y2: true, gps: true },
     { label: r.pads.label, y0: r.pads.y0, y8: r.pads.y8, y2: r.pads.y2, gps: r.pads.gps },
-    { label: r.feedback.label, y0: false, y8: r.feedback.y8, y2: r.feedback.y2, gps: r.feedback.gps },
+    { label: r.feedback.label, y0: p.shared.optional, y8: r.feedback.y8, y2: r.feedback.y2, gps: r.feedback.gps },
     { label: r.live, y0: false, y8: false, y2: true, gps: false },
     { label: r.ekg, y0: false, y8: false, y2: true, gps: false },
     { label: r.gps, y0: false, y8: false, y2: false, gps: true },

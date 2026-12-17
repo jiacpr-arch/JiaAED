@@ -30,7 +30,7 @@ export const products: typeof Th = {
   shared: {
     exVat: "ex VAT",
     yes: "Yes",
-    optional: "Optional",
+    optional: "With compatible feedback pads (not included)",
     y8Status: "no longer sold",
     years: "{n} years",
     wasPrice: "Previous price",
@@ -128,7 +128,7 @@ export const products: typeof Th = {
     "primedic-y0": {
       title: "Choose the HeartSave Y0 if…",
       pick: ["You want a ready-to-use AED on a limited budget", "Offices, shops and condominiums with people trained in CPR"],
-      skip: ["The included pads have no CPR feedback (not sold separately) — if you want it, choose the Y2"],
+      skip: ["Standard pads do not provide CPR feedback; the device supports compatible feedback pads. Confirm kit availability; the Y2 also has a CPR display."],
     },
     "yuwell-gps": {
       title: "Choose the Y8 GPS if…",
@@ -216,7 +216,7 @@ export const products: typeof Th = {
         sub: "Economy, good value",
         imageAlt: "PRIMEDIC HeartSave Y0 AED",
         yes: ["Can deliver a shock", "Thai voice guidance", "Suitable for children"],
-        no: ["No CPR feedback", "No tracking (GPS)", "No CPR display screen"],
+        no: ["No feedback pads in the standard kit", "No tracking (GPS)", "No CPR display screen"],
         cta: "Request a quote",
       },
       "primedic-y8": {
@@ -269,7 +269,7 @@ export const products: typeof Th = {
       standardPads: "Standard pads",
       feedbackPads: "CPR feedback pads",
       gpsTracking: "GPS tracking",
-      footnote: "CPR feedback pads are not sold separately — they are available as replacement pads for customers who already use a Y8 / Y8 GPS",
+      footnote: "Y0 supports CPR feedback with compatible pads (not included). Ask the team about kit availability. Feedback pads are not sold separately, except as replacements for existing Y8 / Y8 GPS customers.",
     },
     fitsTitle: "{name} suits",
     fits: {
@@ -459,7 +459,7 @@ export const products: typeof Th = {
     semi: "semi-automatic",
     semiAfter: " (with a Shock button)",
     rowY2: "⭐ Recommended — colour EKG screen to see CPR quality live (rate/depth/full recoil)",
-    rowY0: "Economy model — shock + Thai voice guidance (no feedback pads / screen)",
+    rowY0: "Economy model — shock + Thai voice guidance (standard kit excludes feedback pads; no CPR display)",
     rowDetail: "See details of this model →",
     ask: "💬 Ask about price / launch date",
     whyTitle: "Why choose the Yuwell HeartSave Y2",
@@ -577,7 +577,7 @@ export const products: typeof Th = {
         },
         {
           q: "Can I buy feedback pads to use with a Y0?",
-          a: "CPR feedback pads are not sold separately — they are available only as replacement pads for customers who already use a Y8. If you want feedback, choose the Y2, which has both feedback pads and a built-in screen.",
+          a: "Y0 supports compatible CPR feedback pads, but the standard kit does not include them. Pads are not sold separately except as replacements for existing Y8 customers. Ask the team about kit options, or choose Y2 with included feedback pads and a built-in display.",
         },
         {
           q: "How does the Y8 GPS differ from the other models?",

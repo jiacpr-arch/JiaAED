@@ -45,7 +45,7 @@ export function diffSpecRows(t: P["specs"], shared: P["shared"], lang: Locale): 
   return [
     { label: d.shockVoice, values: all(true) },
     { label: d.child, values: all(true) },
-    { label: d.feedback, values: { "primedic-y0": false, "primedic-y8": d.voiceOnly, "primedic-y2": d.voiceAndScreen } },
+    { label: d.feedback, values: { "primedic-y0": "optional", "primedic-y8": d.voiceOnly, "primedic-y2": d.voiceAndScreen } },
     { label: d.live, values: { "primedic-y0": false, "primedic-y8": false, "primedic-y2": true } },
     { label: d.ekg, values: { "primedic-y0": false, "primedic-y8": false, "primedic-y2": true } },
     { label: d.warranty, values: perModel((m) => tpl(shared.years, { n: m.warrantyYears })) },
