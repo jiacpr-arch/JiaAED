@@ -64,7 +64,7 @@ export const home: typeof ThHome = {
       "primedic-y2": "Recommended — has a screen showing chest-compression quality during CPR",
     },
     features: {
-      "primedic-y0": ["Shock button + step-by-step Thai-language voice guidance", "Economy model, no feedback pads / screen"],
+      "primedic-y0": ["Shock button + step-by-step Thai-language voice guidance", "Standard kit excludes CPR feedback pads; compatible feedback pads enable feedback. No CPR display; confirm availability."],
       "yuwell-gps": ["Built-in GPS location tracking", "Our team can see device status online"],
       "primedic-y8": ["Semi-automatic with CPR feedback pads", "The Y2 adds a screen showing CPR quality"],
       "primedic-y2": [

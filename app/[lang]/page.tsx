@@ -1,3 +1,5 @@
+import { HomeEvidence, HomeSectors } from "@/app/components/HomeEvidence";
+import { CostComparison } from "@/app/components/CostComparison";
 import { PromoY0Banner } from "@/app/components/PromoY0Banner";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -82,6 +84,7 @@ export default async function Home() {
       <span><b>✓</b> {PRIMEDIC_REGULATORY.published ? tpl(h.trust.fda, { fda: PRIMEDIC_REGULATORY.fda ?? "" }) : PRIMEDIC_REGULATORY.pendingNote}</span>
       <span><b>✓</b> {h.trust.backup}</span><span><b>✓</b> {h.trust.consumables}</span><span><b>✓</b> {h.trust.taxInvoice}</span>
     </div></div>
+    <HomeEvidence lang={lang} stats={common.trust.stats} />
     <section className="market-section market-section-cream" id="rental"><div className="market-container">
       <PriceViewTracker targetId="rental" />
       <div className="market-section-head"><div><p className="market-eyebrow">{h.rental.eyebrow}</p><h2>{h.rental.title1}<br /><em>{h.rental.title2}</em></h2></div><p>{h.rental.intro}</p></div>
@@ -98,11 +101,13 @@ export default async function Home() {
       <div className="market-section-head"><div><p className="market-eyebrow">{h.models.eyebrow}</p><h2>{h.models.title1}<br /><em>{h.models.title2}</em></h2></div><p>{h.models.intro}</p></div>
       <div className="market-grid-3">{buyCards.map((m, i) => <article className={`market-card ${m.id === "primedic-y2" ? "market-card-featured" : ""}`} key={m.id}>
         <div className="market-card-photo"><Image src={m.image} alt={tpl(h.models.cardAlt, { name: m.name })} width={500} height={400} sizes="(max-width: 700px) 100vw, 33vw" />{m.id === "primedic-y2" && <span className="market-card-tag">{h.models.recommendedTag}</span>}</div>
-        <div className="market-card-body"><span className="market-card-kicker">0{i + 1} / {h.models.kickers[m.id]}</span><h3>{m.name}</h3><p>{h.models.fits[m.id]}</p><div className="market-price">{m.wasPrice != null ? <small className="market-was">{h.models.wasPrice} <del>{$(m.wasPrice)}</del></small> : <small>{h.models.from}</small>}<strong>{m.price === null ? common.catalog.priceOnRequest : $(m.price)}</strong><span>{h.models.exVat}</span></div><ul>{h.models.features[m.id].map((f) => <li key={f}>{f}</li>)}</ul><Link href={L(m.id === "primedic-y2" ? "/aed/yuwell-y2" : "/aed/primedic")} className="market-card-link" data-cta={`home_model_${m.id}`}>{h.models.detail} <span aria-hidden="true">↗</span></Link></div>
+        <div className="market-card-body"><span className="market-card-kicker">0{i + 1} / {h.models.kickers[m.id]}</span><h3>{m.name}</h3><p>{h.models.fits[m.id]}</p><div className="market-price">{m.wasPrice != null ? <small className="market-was">{h.models.wasPrice} <del>{$(m.wasPrice)}</del></small> : <small>{h.models.from}</small>}<strong>{m.price === null ? common.catalog.priceOnRequest : $(m.price)}</strong>{m.price !== null && <span>{h.models.exVat}</span>}</div><ul>{h.models.features[m.id].map((f) => <li key={f}>{f}</li>)}</ul><Link href={L(m.id === "primedic-y2" ? "/aed/yuwell-y2" : m.id === "yuwell-gps" ? "/aed/gps-rental" : "/aed/primedic")} className="market-card-link" data-cta={`home_model_${m.id}`}>{h.models.detail} <span aria-hidden="true">↗</span></Link></div>
       </article>)}</div>
       <p className="market-note">{common.catalog.y8Note} · <Link href={L("/aed/compare")} className="market-text-link">{h.models.compareAll}</Link></p>
       <p className="market-note">{h.models.priceNote} <Link href={L("/aed")} className="market-text-link">{h.models.specsLink}</Link></p>
     </div></section>
+    <CostComparison lang={lang} />
+    <HomeSectors lang={lang} />
     <div className="market-help"><div className="market-container market-help-inner"><strong>{h.help.title}</strong><p>{h.help.text}</p><a href={LINE_OA} target="_blank" rel="noopener noreferrer" data-line-cta="home_model_help">{h.help.cta}</a></div></div>
     <section className="market-section"><div className="market-container market-split"><div className="market-split-photo"><Image src="/images/training-bls-1.jpg" alt={h.more.photoAlt} fill sizes="(max-width: 700px) 100vw, 45vw" /></div><div><p className="market-eyebrow">{h.more.eyebrow}</p><h2>{h.more.title1}<br /><em>{h.more.title2}</em></h2><p>{h.more.body}</p><div className="market-step-list">{h.more.steps.map((s) => <div className="market-step" key={s.n}><b>{s.n}</b><strong>{s.title}</strong><span>{s.text}</span></div>)}</div><Link className="market-text-link" href={L("/aed/rental#why")}>{h.more.link}</Link></div></div></section>
     <section className="market-section market-section-cream"><div className="market-container market-section-head"><div><p className="market-eyebrow">{h.start.eyebrow}</p><h2>{h.start.title1}<br /><em>{h.start.title2}</em></h2></div><div><p className="market-muted">{h.start.body}</p><div className="market-mini-nav"><Link href={L("/quote")}>{h.start.form}</Link><a href={PHONE_HREF} data-cta="home_phone">{tpl(h.start.call, { phone: PHONE_DISPLAY })}</a><Link href={L("/aed/packages")}>{h.start.compare}</Link></div></div></div></section>

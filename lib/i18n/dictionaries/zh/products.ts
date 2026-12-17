@@ -33,7 +33,7 @@ export const products: DeepPartial<typeof Th> = {
   shared: {
     exVat: "不含增值税",
     yes: "有",
-    optional: "选配",
+    optional: "搭配兼容反馈电极片（标准套装不含）",
     y8Status: "已停售",
     years: "{n}年",
     wasPrice: "原价",
@@ -130,7 +130,7 @@ export const products: DeepPartial<typeof Th> = {
     "primedic-y0": {
       title: "何时选HeartSave Y0",
       pick: ["希望以有限预算配备一台随时可用的AED", "办公室、商铺、公寓等已有人员接受过CPR培训的场所"],
-      skip: ["随机电极片不带CPR反馈功能（不单独销售），如需此功能请选择Y2"],
+      skip: ["标准电极片不提供CPR反馈；主机支持兼容的反馈电极片。套装供货请咨询；Y2另带CPR显示屏。"],
     },
     "yuwell-gps": {
       title: "何时选Y8 GPS",
@@ -196,7 +196,7 @@ export const products: DeepPartial<typeof Th> = {
         sub: "经济实惠型",
         imageAlt: "PRIMEDIC HeartSave Y0 AED",
         yes: ["可电击除颤", "泰语语音提示", "适用于儿童"],
-        no: ["无CPR反馈", "无追踪功能（GPS）", "无CPR显示屏"],
+        no: ["标准套装不含CPR反馈电极片", "无追踪功能（GPS）", "无CPR显示屏"],
         cta: "获取报价",
       },
       "primedic-y8": {
@@ -243,7 +243,7 @@ export const products: DeepPartial<typeof Th> = {
       standardPads: "标准电极片",
       feedbackPads: "CPR反馈电极片",
       gpsTracking: "GPS追踪",
-      footnote: "CPR反馈电极片不单独销售，仅作为替换电极片提供给已在使用Y8 / Y8 GPS的客户",
+      footnote: "Y0搭配兼容电极片可支持CPR反馈（标准套装不含），套装请咨询团队。反馈电极片不单独销售，现有Y8 / Y8 GPS客户更换电极片仍按原条款办理。",
     },
     fitsTitle: "{name}适用于",
     fits: {
@@ -426,7 +426,7 @@ export const products: DeepPartial<typeof Th> = {
     semi: "半自动",
     semiAfter: "（配电击按钮）",
     rowY2: "⭐ 推荐型号：彩色EKG屏幕，实时查看CPR质量（速率 / 深度 / 胸廓回弹）",
-    rowY0: "经济型号：电击除颤 + 泰语语音提示（无反馈电极片 / 屏幕）",
+    rowY0: "经济型号：电击除颤 + 泰语语音提示（标准套装不含反馈电极片；无CPR显示屏）",
     rowDetail: "查看该型号详情 →",
     ask: "💬 咨询价格 / 供货时间",
     whyTitle: "为什么选择鱼跃HeartSave Y2",
@@ -539,7 +539,7 @@ export const products: DeepPartial<typeof Th> = {
         },
         {
           q: "可以单独购买反馈电极片配合Y0使用吗？",
-          a: "CPR反馈电极片不单独销售，仅作为替换电极片提供给已在使用Y8的客户。如需反馈功能，请选择同时配备反馈电极片和内置屏幕的Y2。",
+          a: "Y0主机支持兼容的CPR反馈电极片，但标准套装不含。反馈电极片不单独销售，现有Y8客户替换除外。套装请咨询团队；也可选择配备反馈电极片与内置显示屏的Y2。",
         },
         {
           q: "Y8 GPS与其他型号有何不同？",

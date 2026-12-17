@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { sectorIds, sectorPath } from "@/lib/aed/home-sectors";
 import { articles } from "@/lib/aed/articles";
 import { getArticles } from "@/lib/aed/articles-en";
 import { PRIMEDIC_REGULATORY } from "@/lib/aed/regulatory";
@@ -149,7 +150,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
-  const entries = [...sectionEntries, ...docsEntry, ...articleEntries];
+  const sectorEntries: MetadataRoute.Sitemap = sectorIds.map(id => ({ url: SITE + sectorPath(id), changeFrequency: "monthly", priority: 0.8 }));
+  const entries = [...sectionEntries, ...docsEntry, ...sectorEntries, ...articleEntries];
   // Other locales are a switch each (PUBLISHED in lib/i18n/config.ts): while none is published the output is
   // exactly the Thai list above. Once one is, every Thai URL gets hreflang alternates and a matching entry per
   // published locale — except articles with no version in that locale's content (they get no entry there).

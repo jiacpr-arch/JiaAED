@@ -117,3 +117,33 @@ html:lang(zh-Hans) .market-hero h1{line-height:1.22}
 html:lang(zh-Hans) .market-content :is(h1,h2,h3,h4){letter-spacing:0}
 html:lang(zh-Hans) .market-product-price{flex-wrap:wrap;row-gap:4px}
 html:lang(zh-Hans) .market-product-price span{white-space:nowrap}
+
+
+/* Home trust evidence and published-price calculator: use the existing market palette. */
+.market-evidence{padding-block:42px}
+.market-evidence-top{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:24px;margin-bottom:18px}
+.market-evidence h2{font-size:clamp(26px,3vw,38px);line-height:1.3;font-weight:800;margin:0}
+.market-evidence h3{font-weight:800;font-size:18px;margin:26px 0 12px}
+.market-review{background:var(--m-cream);border:1px solid var(--m-line);padding:18px 20px}
+.market-review p{font-size:13px;margin:0 0 4px}.market-review strong{font-size:25px;color:var(--m-ink)}
+.market-review .market-note{font-size:12px;margin:4px 0 8px}.market-evidence .market-note{font-size:12px}
+.market-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;gap:12px}
+.market-stat-grid>div{background:var(--m-cream);border:1px solid var(--m-line);display:flex;flex-direction:column-reverse;padding:14px;text-align:center}
+.market-stat-grid dt{font-size:12px;color:var(--m-muted)}.market-stat-grid dd{font-weight:800;font-size:clamp(22px,3vw,34px);margin:0;color:var(--m-ink)}
+.market-evidence-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.market-evidence-grid figure{margin:0;min-width:0;background:var(--m-cream);border:1px solid var(--m-line)}
+.market-evidence-photo{position:relative;aspect-ratio:16/10;overflow:hidden;background:#e9eee8}
+.market-evidence-photo img{object-fit:cover}.market-evidence-dashboard img{object-fit:contain}
+.market-evidence-grid figcaption{padding:9px 12px;font-size:12px;color:var(--m-muted)}
+.market-calc-controls{display:flex;gap:20px;flex-wrap:wrap;margin:0 0 18px}
+.market-calc-controls label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;min-width:130px}
+.market-calc-controls select{border:1px solid #a9b7a9;color:var(--m-ink);background:white;padding:9px 12px;font:inherit;min-height:44px}
+.market-calc-controls select:focus-visible{outline:3px solid var(--m-coral);outline-offset:2px}
+.market-calc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.market-calc-grid article{border:1px solid var(--m-line);background:#fff;padding:22px;min-width:0}
+.market-calc-grid article:first-child{border-color:#81a68b}
+.market-calc-grid h3{font-size:14px;font-weight:800;margin:0 0 8px}
+.market-calc-grid strong{font-size:clamp(24px,3vw,32px);line-height:1.2;overflow-wrap:anywhere}
+.market-calc-grid p{font-size:12px;color:var(--m-muted);margin:6px 0 0}
+#sectors .market-feature span{display:inline-block;margin-top:12px}
+@media(max-width:700px){.market-evidence-top,.market-evidence-grid,.market-calc-grid{grid-template-columns:1fr}.market-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.market-evidence-photo{aspect-ratio:16/9}.market-calc-controls label{flex:1}}
