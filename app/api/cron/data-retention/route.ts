@@ -4,6 +4,7 @@
 // would be deleted without deleting anything.
 import { NextResponse } from "next/server";
 import { isCronAuthorized } from "@/lib/aed/cron-auth";
+import { paidChannelOperation } from "@/lib/aed/paid-channel-delivery";
 import { runDataRetention } from "@/lib/aed/data-retention";
 import { notifyAnalyticsAlert } from "@/lib/aed/notify-owner";
 
@@ -19,6 +20,7 @@ export async function GET(req: Request) {
 
   try {
     const deleted = await runDataRetention(new Date(), dryRun);
+    if(!dryRun) await paidChannelOperation("cleanup",{});
     return NextResponse.json({ ok: true, dryRun, [dryRun ? "wouldDelete" : "deleted"]: deleted });
   } catch (e) {
     console.error("[data-retention] failed:", e);

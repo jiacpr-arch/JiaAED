@@ -149,6 +149,7 @@ export async function GET(req: Request) {
       .limit(10),
   ]);
 
+  const {data: paidData,error: paidError} = await supabase.rpc("aed_paid_channel_summary",{since_ts:from});
   const digestLogs = (alertsRes.data ?? []) as DigestLogRow[];
 
   const eventCounts: Record<string, number> = {};
@@ -189,6 +190,8 @@ export async function GET(req: Request) {
   return NextResponse.json({
     ok: true,
     range: { days, from, to: new Date(now).toISOString() },
+    paid: paidError ? null : paidData,
+    paid_config: { google: !!process.env.GOOGLE_ADS_ONLINE_PURCHASE_ACTION_ID, meta: !!(process.env.NEXT_PUBLIC_META_PIXEL_ID && process.env.META_CAPI_TOKEN) && !process.env.META_TEST_EVENT_CODE, ga4: !!process.env.GA4_API_SECRET, openai: process.env.OPENAI_ADS_CAPI_ENABLED === "true" && !!process.env.OPENAI_ADS_CAPI_KEY },
     kpis: {
       visitors: visitorsCount,
       visitors_prev: prevVisitorsCount,

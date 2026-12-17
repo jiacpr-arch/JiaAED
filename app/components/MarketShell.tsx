@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 import { LINE_OA, LINE_DISPLAY_ID } from "@/lib/aed/line";
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/aed/contact";
 import type { Locale } from "@/lib/i18n/config";
+import { sectorCopy,sectorIds,sectorPath } from "@/lib/aed/home-sectors";
+import { getLocale } from "@/lib/i18n/get-dictionary";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { tpl } from "@/lib/i18n/format";
 import { footerDeviceLine } from "@/lib/i18n/regulatory-text";
@@ -36,11 +38,12 @@ export async function MarketFooter({ lang }: { lang?: Locale } = {}) {
   const { common } = await getDictionary(lang);
   const f = common.footer;
   const r = common.regulatory;
+  const locale=lang??await getLocale();
   return (
     <footer className="market-footer">
       <div className="market-container market-footer-grid">
         <div><LocaleLink href="/" className="market-brand"><span>JIA</span><b>AED</b></LocaleLink><p>{f.tagline1}<br />{f.tagline2}</p></div>
-        <div><strong>{f.exploreHeading}</strong><LocaleLink href="/aed">{f.explore.buy}</LocaleLink><LocaleLink href="/aed/sets">{f.explore.sets}</LocaleLink><LocaleLink href="/aed/packages">{f.explore.packages}</LocaleLink><LocaleLink href="/aed/rental">{f.explore.rental}</LocaleLink><LocaleLink href="/aed/gps-rental">{f.explore.gpsRental}</LocaleLink><LocaleLink href="/aed/subscription">{f.explore.subscription}</LocaleLink><LocaleLink href="/aed/monitoring">{f.explore.monitoring}</LocaleLink><LocaleLink href="/training">{f.explore.training}</LocaleLink><LocaleLink href="/about">{f.explore.about}</LocaleLink><LocaleLink href="/docs">{f.explore.docs}</LocaleLink></div>
+        <div><strong>{f.exploreHeading}</strong><LocaleLink href="/aed">{f.explore.buy}</LocaleLink><LocaleLink href="/aed/sets">{f.explore.sets}</LocaleLink><LocaleLink href="/aed/packages">{f.explore.packages}</LocaleLink><LocaleLink href="/aed/rental">{f.explore.rental}</LocaleLink><LocaleLink href="/aed/gps-rental">{f.explore.gpsRental}</LocaleLink><LocaleLink href="/aed/subscription">{f.explore.subscription}</LocaleLink><LocaleLink href="/aed/monitoring">{f.explore.monitoring}</LocaleLink><LocaleLink href="/training">{f.explore.training}</LocaleLink><LocaleLink href="/about">{f.explore.about}</LocaleLink><LocaleLink href="/docs">{f.explore.docs}</LocaleLink>{sectorIds.map(id=><LocaleLink key={id} href={sectorPath(id)}>{sectorCopy(locale,id).title}</LocaleLink>)}</div>
         <div><strong>{f.contactHeading}</strong><LocaleLink href="/quote">{f.quote}</LocaleLink><a href={LINE_OA} data-line-cta="market_footer" target="_blank" rel="noopener noreferrer">{tpl(f.line, { id: LINE_DISPLAY_ID })}</a><a href={PHONE_HREF} data-cta="tel_market_footer">{PHONE_DISPLAY}</a><LocaleLink href="/articles">{f.articles}</LocaleLink><LocaleLink href="/news">{f.news}</LocaleLink><LocaleLink href="/privacy">{f.privacy}</LocaleLink><CookieSettingsLink className="market-footer-button" label={common.cookie.settings} /></div>
       </div>
       <div className="market-container market-footer-bottom"><span>{tpl(f.copyright, { year: new Date().getFullYear(), company: common.brand.company })}</span><span>{footerDeviceLine(f, common.regulatory)}</span></div>
