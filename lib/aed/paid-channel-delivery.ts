@@ -79,6 +79,7 @@ async function deliverToPlatform(channel:Channel,attr:Record<string,string>,sess
     body:JSON.stringify({client_id:attr.clientId,timestamp_micros:event.timestamp_ms*1000,
       consent:{ad_user_data:"GRANTED",ad_personalization:"GRANTED"},
       events:[{name:"purchase",params:{transaction_id:event.id,currency:"THB",value:net,tax,
+        ...(attr.sessionCookie ? {session_id:attr.sessionCookie} : {}),
         items:[{item_id:session.metadata?.product_id??"aed",price:net,quantity:1}]}}]}),signal:AbortSignal.timeout(10000)});
   // HTTP receipt is not a guarantee of GA4 processing/attribution.
   return response.ok?"accepted":"failed";
