@@ -31,7 +31,7 @@ export type MetaLeadInput = {
 export type MetaLeadResult =
   | { ok: true; sent: true; eventsReceived?: number }
   | { ok: true; sent: false; reason: string }
-  | { ok: false; sent: false; error: string };
+  | { ok: false; sent: false; error: string; httpStatus?: number; errorCode?: number; errorSubcode?: number };
 
 export function isMetaConfigured(): boolean {
   return Boolean(process.env.NEXT_PUBLIC_META_PIXEL_ID && process.env.META_CAPI_TOKEN);
@@ -120,10 +120,10 @@ export async function sendMetaLeadEvent(input: MetaLeadInput): Promise<MetaLeadR
     );
     const json = (await res.json().catch(() => ({}))) as {
       events_received?: number;
-      error?: { message?: string };
+      error?: { message?: string; code?: number; error_subcode?: number };
     };
     if (!res.ok || json.error) {
-      return { ok: false, sent: false, error: json.error?.message || `http_${res.status}` };
+      return { ok: false, sent: false, error: json.error?.message || `http_${res.status}`, httpStatus:res.status, errorCode:typeof json.error?.code==="number"?json.error.code:undefined, errorSubcode:typeof json.error?.error_subcode==="number"?json.error.error_subcode:undefined };
     }
     return { ok: true, sent: true, eventsReceived: json.events_received };
   } catch (e) {

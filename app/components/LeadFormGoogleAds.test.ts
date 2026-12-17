@@ -17,6 +17,7 @@ vi.mock("@/lib/aed/fb-tracking", () => ({
   readFbTracking: () => ({}), newEventId: () => "local-test-event", fireMetaLead: vi.fn(),
 }));
 
+const persistedLeadId = "12345678-abcd-1234-abcd-123456789abc";
 const gtag = vi.fn();
 const fetchMock = vi.fn();
 let consent: string | null;
@@ -40,7 +41,7 @@ beforeEach(() => {
   vi.stubGlobal("FormData", class {
     get(key: string) { return key === "phone" ? "local-only-test" : ""; }
   });
-  fetchMock.mockResolvedValue({ ok: true, json: async () => ({ ok: true }) });
+  fetchMock.mockResolvedValue({ ok: true, json: async () => ({ ok: true, leadId: persistedLeadId }) });
 });
 
 afterEach(() => vi.unstubAllGlobals());
@@ -61,11 +62,12 @@ describe.each([
     fetchMock.mockReturnValue(new Promise((done) => { resolve = done; }));
     const pending = submit(render);
     expect(gtag).not.toHaveBeenCalled();
-    resolve({ ok: true, json: async () => ({ ok: true }) });
+    resolve({ ok: true, json: async () => ({ ok: true, leadId: persistedLeadId }) });
     await pending;
     expect(gtag.mock.calls.filter((args) => args[1] === "conversion")).toEqual([
       ["event", "conversion", { send_to: "AW-873507669/-UU0CKTs79gcENXWwqAD", value: 0, currency: "THB" }],
     ]);
+    expect(gtag.mock.calls.filter((args) => args[1] === "generate_lead")).toHaveLength(1);
   });
 
   it.each([null, "denied"])("does not send when consent is %s, even if gtag already exists", async (choice) => {
@@ -83,7 +85,7 @@ describe.each([
   it("rechecks consent when the successful response arrives", async () => {
     fetchMock.mockImplementation(async () => {
       consent = "denied";
-      return { ok: true, json: async () => ({ ok: true }) };
+      return { ok: true, json: async () => ({ ok: true, leadId: persistedLeadId }) };
     });
     await submit(render);
     expect(gtag).not.toHaveBeenCalled();
@@ -93,7 +95,9 @@ describe.each([
     { ok: false, body: { ok: false } },
     { ok: true, body: { ok: false } },
     { ok: true, body: { ok: true, skipped: "honeypot" } },
-    { ok: true, body: { ok: true, skipped: "duplicate" } },
+    { ok: true, body: { ok: true, skipped: "duplicate", leadId: persistedLeadId } },
+    { ok: true, body: { ok: true } },
+    { ok: true, body: { ok: true, leadId: "not-a-persisted-uuid" } },
   ])("does not count failed or skipped submissions: %j", async ({ ok, body }) => {
     fetchMock.mockResolvedValue({ ok, json: async () => body });
     await submit(render);

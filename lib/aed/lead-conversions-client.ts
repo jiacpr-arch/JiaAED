@@ -18,11 +18,14 @@ import { fireMetaLead } from "./fb-tracking";
 import { GADS_LEAD_CONVERSION_LABEL, gadsConversionParams } from "./google-ads-tag";
 
 export function fireLeadConversions(opts: { variant: string; productId?: string; leadId?: string; eventId: string }) {
-  pixelLeadCreated(opts.leadId);
+  // A backend success must include the new persisted lead ID, not just a 2xx.
+  if (typeof opts.leadId !== "string" || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(opts.leadId)) return;
   trackEvent("lead_form_submit", { variant: opts.variant, product_id: opts.productId ?? "none" });
 
+  if (!hasMarketingConsent()) return;
+  pixelLeadCreated(opts.leadId);
   const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
-  if (hasMarketingConsent() && typeof gtag === "function") {
+  if (typeof gtag === "function") {
     gtag("event", "lead_form_submit", { variant: opts.variant });
     gtag("event", "generate_lead", { lead_source: opts.variant, currency: "THB" });
     const conv = gadsConversionParams(GADS_LEAD_CONVERSION_LABEL);

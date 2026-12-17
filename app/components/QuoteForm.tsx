@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { pixelLeadCreated } from "../openai-ads";
 import { trackEvent } from "@/lib/aed/analytics-client";
-import { readFbTracking, newEventId, fireMetaLead } from "@/lib/aed/fb-tracking";
+import { readFbTracking, newEventId } from "@/lib/aed/fb-tracking";
+import { fireLeadConversions } from "@/lib/aed/lead-conversions-client";
 import { hasMarketingConsent } from "@/lib/aed/consent";
 import { readGaClientId } from "@/lib/aed/ga4";
-import { GADS_LEAD_CONVERSION_LABEL, gadsConversionParams } from "@/lib/aed/google-ads-tag";
 
 import { LINE_OA, LINE_DISPLAY_ID } from "@/lib/aed/line";
 import { localeFromPathname } from "@/lib/i18n/config";
@@ -190,17 +189,7 @@ export function QuoteForm({
 
       submittedRef.current = true;
       if (!json.skipped) {
-        pixelLeadCreated(json.leadId);
-        trackEvent("lead_form_submit", { variant, product_id: productId || "none" });
-        const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
-        if (hasMarketingConsent() && typeof gtag === "function") {
-          gtag("event", "lead_form_submit", { product_id: productId || null });
-          const conv = gadsConversionParams(GADS_LEAD_CONVERSION_LABEL);
-          if (conv) {
-            gtag("event", "conversion", conv);
-          }
-        }
-        fireMetaLead(eventId);
+        fireLeadConversions({ variant, productId, leadId: json.leadId, eventId });
       }
 
       setState("success");

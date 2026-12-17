@@ -286,7 +286,7 @@ export async function POST(req: Request) {
         const { error: logError } = await supabase.from("aed_analytics_events").insert({
           event_name: "meta_capi_delivery",
           page_url: pageUrl ? pageUrl.split("?")[0].split("#")[0] : null,
-          properties: { lead_id: data.id, status, events_received: result.sent ? result.eventsReceived ?? null : null },
+          properties: { lead_id: data.id, status, events_received: result.sent ? result.eventsReceived ?? null : null, ...(!result.ok ? { http_status:result.httpStatus??null, error_code:result.errorCode??null, error_subcode:result.errorSubcode??null } : {}) },
         });
         if (logError) console.warn("[AED] meta capi delivery log failed", logError.code);
       }).catch(() => console.error("[AED] meta capi delivery failed")),
