@@ -21,6 +21,7 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { reportPaidChannels } from "@/lib/aed/paid-channel-delivery";
 import { reportVerifiedPurchase } from "@/lib/aed/purchase-receipt";
 import { getStripe } from "@/lib/aed/stripe";
 import { pushToOwner } from "@/lib/aed/notify-owner";
@@ -33,6 +34,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { langFromMetadata, totalLabel } from "@/lib/aed/checkout-locale";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 const HANDLED: Record<string, (s: Stripe.Checkout.Session) => OrderStatus> = {
   "checkout.session.completed": (s) => (s.payment_status === "paid" ? "paid" : "pending"),
@@ -101,9 +103,13 @@ export async function POST(req: Request): Promise<NextResponse> {
   }
 
   const result = await recordOrder(stripe, session, status);
-  if (result.ok && status === "paid" && session.metadata?.openai_delivery === "webhook_v1") {
-    try { await reportVerifiedPurchase(session); }
-    catch { return NextResponse.json({received:false,error:"measurement_retry"},{status:503}); }
+  if (result.ok && status === "paid") {
+    // Do not let one ad platform prevent the others from being attempted.
+    const deliveries = await Promise.allSettled([
+      session.metadata?.openai_delivery === "webhook_v1" ? reportVerifiedPurchase(session) : Promise.resolve(),
+      reportPaidChannels(session),
+    ]);
+    if (deliveries.some(r=>r.status==="rejected")) return NextResponse.json({received:false,error:"measurement_retry"},{status:503});
   }
   return result;
 }

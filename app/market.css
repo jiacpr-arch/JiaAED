@@ -147,3 +147,8 @@ html:lang(zh-Hans) .market-product-price span{white-space:nowrap}
 .market-calc-grid p{font-size:12px;color:var(--m-muted);margin:6px 0 0}
 #sectors .market-feature span{display:inline-block;margin-top:12px}
 @media(max-width:700px){.market-evidence-top,.market-evidence-grid,.market-calc-grid{grid-template-columns:1fr}.market-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.market-evidence-photo{aspect-ratio:16/9}.market-calc-controls label{flex:1}}
+
+/* Keep every header control inside 320–480px viewports, including language and menu. */
+@media(max-width:700px){.market-header-inner{gap:12px}.market-lang{margin-left:0}.market-menu summary{display:grid;place-items:center;min-width:40px;min-height:44px}.market-menu>div{top:44px}}
+@media(max-width:480px){.market-header-inner{gap:8px}.market-header-cta span{display:none}.market-header-cta{padding:10px 8px}.market-menu{flex-shrink:0}}
+@media(max-width:360px){.market-header-cta{display:none}.market-lang{margin-left:auto}.market-menu{margin-left:0}}

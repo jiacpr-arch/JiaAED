@@ -5,6 +5,8 @@ import { AdminShell, Notice, useAdmin } from "../ui";
 
 type DashboardData = {
   range: { days: number; from: string; to: string };
+  paid: { paid_orders:number; paid_thb:number; crm_payments:number; crm_thb:number; channels:Array<{channel:string;status:string;orders:number;thb:number}> } | null;
+  paid_config: Record<string,boolean>;
   kpis: {
     visitors: number;
     visitors_prev: number;
@@ -71,6 +73,7 @@ function Analytics() {
       try {
         const res = await fetch(`/api/admin/analytics?days=${currentDays}`);
         if (res.status === 401) return expire();
+        if (!res.ok) throw new Error("โหลดข้อมูลไม่สำเร็จ");
         setData((await res.json()) as DashboardData);
       } catch (e) {
         setError(String(e));
@@ -112,6 +115,7 @@ function Analytics() {
 
         {data && (
           <>
+            <PaidRevenue data={data} />
             <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <Kpi label="👥 คนเข้าเว็บ" value={data.kpis.visitors.toLocaleString()} change={data.kpis.visitors_change_pct} />
               <Kpi label="💬 กดปุ่ม LINE" value={data.kpis.line_clicks.toLocaleString()} suffix={` (${data.kpis.line_ctr}%)`} />
@@ -273,4 +277,35 @@ function TopList({ title, items, emptyText }: { title: string; items: Array<{ la
       )}
     </div>
   );
+}
+
+function PaidRevenue({data}:{data:DashboardData}) {
+  const p=data.paid;
+  const thb=(value:number)=>new Intl.NumberFormat("th-TH",{style:"currency",currency:"THB",maximumFractionDigits:2}).format(value);
+  if(!p) return <Notice kind="error">ยังโหลดข้อมูลยอดชำระจริงไม่ได้ — ไม่ใช่ยอด 0</Notice>;
+  const platforms=[["google","Google Ads"],["meta","Meta"],["ga4","GA4"],["openai","OpenAI"]];
+  return <section className="space-y-3">
+    <h2 className="text-lg font-bold">ยอดรับชำระจริงและการส่ง Conversion</h2>
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <Kpi label="Stripe ออเดอร์ Live ที่ชำระแล้ว" value={String(p.paid_orders)} />
+      <Kpi label="ยอดรับผ่าน Stripe (รวม VAT)" value={thb(p.paid_thb)} />
+      <Kpi label="Lead ที่บันทึกรับเงิน" value={String(p.crm_payments)} />
+      <Kpi label="ยอดรับที่บันทึกใน CRM" value={thb(p.crm_thb)} />
+    </div>
+    <p className="text-sm text-gray-400">ยอด Stripe และ CRM แสดงแยกกัน อาจเป็นลูกค้าคนเดียวกัน จึงไม่รวมเป็นยอดขายรวม และยังไม่หักคืนเงินหรือค่าธรรมเนียม</p>
+    <div className="overflow-x-auto rounded-xl border border-gray-800">
+      <table className="w-full text-sm text-left min-w-[540px]">
+        <thead className="text-gray-400 border-b border-gray-800"><tr><th className="p-3">ช่องทาง</th><th className="p-3">ตั้งค่า</th><th className="p-3">API ตอบรับ</th><th className="p-3">รอตรวจ / ล้มเหลว</th><th className="p-3">ขาด ID / ยกเลิก / หมดอายุ</th></tr></thead>
+        <tbody>{platforms.map(([key,name])=>{
+          const rows=p.channels.filter(r=>r.channel===key);
+          const count=(statuses:string[])=>rows.filter(r=>statuses.includes(r.status)).reduce((n,r)=>n+Number(r.orders),0);
+          return <tr key={key} className="border-b border-gray-800"><td className="p-3 font-medium">{name}</td>
+            <td className="p-3">{data.paid_config[key]?"มีค่าเชื่อมต่อ":"ยังไม่ครบ"}</td>
+            <td className="p-3">{count(["accepted"])}</td><td className="p-3">{count(["pending","failed","not_configured"])}</td>
+            <td className="p-3">{count(["no_attribution","revoked","expired"])}</td></tr>;
+        })}</tbody>
+      </table>
+    </div>
+    <p className="text-sm text-gray-400">API ตอบรับไม่ใช่ยอดที่แพลตฟอร์มระบุว่ามาจากโฆษณา ออเดอร์ที่ไม่ยินยอม/ไม่มีข้อมูลผูกอาจไม่ปรากฏในตาราง ยอด ROAS ต้องใช้ค่าโฆษณาและยอด attributed purchase ในช่วงเดียวกัน</p>
+  </section>;
 }

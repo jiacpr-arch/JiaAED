@@ -68,6 +68,22 @@ export function CookieConsent() {
     return () => window.removeEventListener("jia-consent", onChange);
   }, []);
 
+  useEffect(() => {
+    if(consent !== "granted") return;
+    const capture = (event: FormDataEvent) => {
+      const form=event.target;
+      if(!(form instanceof HTMLFormElement) || new URL(form.action).pathname!=="/api/checkout") return;
+      try {
+        for(const key of ["gclid","gbraid","wbraid"]){
+          const value=window.localStorage.getItem("jiaaed_"+key);
+          if(value) event.formData.set(key,value);
+        }
+      } catch { /* Payment still works without storage. */ }
+    };
+    document.addEventListener("formdata",capture);
+    return ()=>document.removeEventListener("formdata",capture);
+  },[consent]);
+
   // Admin pages handle lead PII; keep third-party scripts off them entirely.
   if (pathname?.startsWith("/admin")) return null;
   if (consent !== "granted") return null;

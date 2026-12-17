@@ -19,7 +19,8 @@ export async function generateMetadata({params}:Props):Promise<Metadata> {
   if (!isSector(sector)) return {};
   const lang=await getLocale();
   const s=sectorCopy(lang,sector);
-  return {title:s.title,description:s.description,alternates:alternatesFor(sectorPath(sector),lang),...robotsFor(lang)};
+  const title=lang==="th"?"เช่าและซื้อ "+s.title:lang==="zh"?s.title+" · 租赁与购买":s.title+" · rental and purchase";
+  return {title,description:s.description,openGraph:{title,description:s.description},alternates:alternatesFor(sectorPath(sector),lang),...robotsFor(lang)};
 }
 export default async function SectorPage({params}:Props) {
   const {sector}=await params;
