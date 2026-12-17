@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isAuthorized } from "@/lib/aed/admin-auth";
 import { fetchAllRows } from "@/lib/aed/paging";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isReportableLead,leadEvidence,summarizeLeadConversions,type LeadReportRow } from "@/lib/aed/lead-report";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,13 +22,11 @@ type VisitRow = {
   created_at: string;
 };
 
-type LeadRow = {
-  id: string;
+type LeadRow = LeadReportRow & {
   full_name: string | null;
   phone: string | null;
   email: string | null;
   product_id: string | null;
-  gclid: string | null;
   created_at: string;
 };
 
@@ -135,13 +134,13 @@ export async function GET(req: Request) {
     fetchAllRows<LeadRow>((a, b) =>
       supabase
         .from("aed_leads")
-        .select("id, full_name, phone, email, product_id, gclid, created_at")
+        .select("id, full_name, phone, email, product_id, gclid, fbclid, utm_source, source, status, marketing_consent, created_at")
         .gte("created_at", from)
         .not("source", "like", "partial%")
         .order("created_at")
         .order("id")
         .range(a, b),
-    ).then((rows) => rows.reverse()), // paged oldest-first (new rows append), shown newest-first
+    ).then((rows) => rows.filter(isReportableLead).reverse()), // verified reported leads, newest-first
     supabase
       .from("aed_analytics_digest_log")
       .select("digest_date, kind, payload, created_at")
@@ -190,6 +189,7 @@ export async function GET(req: Request) {
   return NextResponse.json({
     ok: true,
     range: { days, from, to: new Date(now).toISOString() },
+    lead_summary: summarizeLeadConversions(leads,events),
     paid: paidError ? null : paidData,
     paid_config: { google: !!process.env.GOOGLE_ADS_ONLINE_PURCHASE_ACTION_ID, meta: !!(process.env.NEXT_PUBLIC_META_PIXEL_ID && process.env.META_CAPI_TOKEN) && !process.env.META_TEST_EVENT_CODE, ga4: !!process.env.GA4_API_SECRET, openai: process.env.OPENAI_ADS_CAPI_ENABLED === "true" && !!process.env.OPENAI_ADS_CAPI_KEY },
     kpis: {
@@ -229,7 +229,8 @@ export async function GET(req: Request) {
       phone: l.phone,
       email: l.email,
       product_id: l.product_id,
-      from_ads: !!l.gclid,
+      from_ads: Boolean(l.marketing_consent && (l.gclid || l.fbclid)),
+      source_evidence: leadEvidence(l),
       created_at: l.created_at,
     })),
     recent_alerts: digestLogs

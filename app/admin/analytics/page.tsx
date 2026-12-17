@@ -5,6 +5,7 @@ import { AdminShell, Notice, useAdmin } from "../ui";
 
 type DashboardData = {
   range: { days: number; from: string; to: string };
+  lead_summary: { total:number; consented:number; sources:Array<{label:string;n:number}>; evidence:Array<{label:string;n:number}>; meta:Array<{label:string;n:number}> };
   paid: { paid_orders:number; paid_thb:number; crm_payments:number; crm_thb:number; channels:Array<{channel:string;status:string;orders:number;thb:number}> } | null;
   paid_config: Record<string,boolean>;
   kpis: {
@@ -39,6 +40,7 @@ type DashboardData = {
     email: string | null;
     product_id: string | null;
     from_ads: boolean;
+    source_evidence: string;
     created_at: string;
   }>;
   recent_alerts: Array<{ date: string; kind: string; alerts: string[] }>;
@@ -115,6 +117,7 @@ function Analytics() {
 
         {data && (
           <>
+            <LeadSummary data={data.lead_summary} />
             <PaidRevenue data={data} />
             <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <Kpi label="👥 คนเข้าเว็บ" value={data.kpis.visitors.toLocaleString()} change={data.kpis.visitors_change_pct} />
@@ -181,7 +184,7 @@ function Analytics() {
                           <td className="pr-3">{l.phone ? <a className="text-yellow-400 hover:underline" href={`tel:${l.phone}`}>{l.phone}</a> : "-"}</td>
                           <td className="pr-3">{l.email ? <a className="text-yellow-400 hover:underline" href={`mailto:${l.email}`}>{l.email}</a> : "-"}</td>
                           <td className="pr-3">{l.product_id ?? "-"}</td>
-                          <td className="pr-3 text-xs">{l.from_ads ? <span className="bg-green-400/10 text-green-400 px-2 py-0.5 rounded">Ads</span> : <span className="text-gray-500">organic</span>}</td>
+                          <td className="pr-3 text-xs">{l.from_ads ? <span className="bg-green-400/10 text-green-400 px-2 py-0.5 rounded">{l.source_evidence}</span> : <span className="text-gray-500">{l.source_evidence}</span>}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -277,6 +280,22 @@ function TopList({ title, items, emptyText }: { title: string; items: Array<{ la
       )}
     </div>
   );
+}
+
+function LeadSummary({data}:{data:DashboardData["lead_summary"]}) {
+  return <section className="space-y-3">
+    <h2 className="text-lg font-bold">Lead Conversion — ข้อมูลติดต่อที่บันทึกจริง</h2>
+    <div className="grid grid-cols-2 gap-3">
+      <Kpi label="Lead จริง (ไม่รวม Spam/ฟอร์มค้าง)" value={String(data.total)} />
+      <Kpi label="ยินยอมการตลาด" value={String(data.consented)} />
+    </div>
+    <div className="grid md:grid-cols-3 gap-3">
+      <TopList title="ช่องทางรับ Lead" items={data.sources} />
+      <TopList title="หลักฐานที่มา (ไม่ใช่ยอดที่ Ads รับรอง)" items={data.evidence} />
+      <TopList title="Meta CAPI: สถานะ Lead ที่ยินยอม" items={data.meta} emptyText="ยังไม่มี Lead ที่ยินยอม" />
+    </div>
+    <p className="text-sm text-gray-400">คลิก LINE/โทรไม่ใช่ Lead; ไม่นับ Lead และ CompleteRegistration บวกกัน รายงาน API ตอบรับไม่ใช่หลักฐานว่าโฆษณาได้รับเครดิต Conversion</p>
+  </section>;
 }
 
 function PaidRevenue({data}:{data:DashboardData}) {
