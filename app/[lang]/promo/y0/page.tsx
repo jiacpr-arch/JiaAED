@@ -146,7 +146,7 @@ export default async function PromoY0Page() {
         <div className="market-container">
           <p className="market-eyebrow">ดูคลิป</p>
           <h2 className="mb-8 text-3xl font-extrabold">ทำไมต้องติดตู้และป้าย AED</h2>
-          <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 lg:grid-cols-4 sm:overflow-visible sm:px-0">
+          <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-6 lg:grid-cols-5 sm:overflow-visible sm:px-0">
             {PROMO_Y0_VIDEOS.map((v) => (
               <figure key={v.id} className="m-0 w-[72%] shrink-0 snap-center sm:w-auto">
                 <div className="relative mx-auto aspect-[9/16] w-full max-w-[320px] overflow-hidden rounded-2xl bg-black">
