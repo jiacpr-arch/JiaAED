@@ -20,14 +20,17 @@ export function retryKeyFor(id: number): string {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-${((parseInt(h[16], 16) & 3) | 8).toString(16)}${h.slice(17, 20)}-${h.slice(20, 32)}`;
 }
 
-export async function flushCustomerNotify(): Promise<{ sent: number; failed: number; dropped: number }> {
+/** With `urgentOnly`, sends only rows marked urgent (an AED being used right now). */
+export async function flushCustomerNotify(
+  opts: { urgentOnly?: boolean } = {},
+): Promise<{ sent: number; failed: number; dropped: number }> {
   const supabase = createAdminClient();
-  const { data, error } = await supabase
+  let query = supabase
     .from("aed_customer_notify")
     .select("id, line_user_id, text, created_at, attempts")
-    .eq("sent", false)
-    .order("created_at", { ascending: true })
-    .limit(MAX_ROWS_PER_RUN);
+    .eq("sent", false);
+  if (opts.urgentOnly) query = query.eq("urgent", true);
+  const { data, error } = await query.order("created_at", { ascending: true }).limit(MAX_ROWS_PER_RUN);
   if (error) throw error;
   const rows = (data ?? []) as Row[];
   if (rows.length === 0) return { sent: 0, failed: 0, dropped: 0 };

@@ -14,7 +14,7 @@ vi.mock("@/lib/aed/notify-owner", async (importOriginal) => ({
 import { flushNotifyQueue, groupMessages, packRows } from "./notify-queue";
 import { chunkForLine, LINE_TEXT_LIMIT } from "./notify-owner";
 
-type Row = { id: number; text: string; created_at: string; sent: boolean; sent_at: string | null };
+type Row = { id: number; text: string; created_at: string; sent: boolean; sent_at: string | null; urgent?: boolean };
 
 // Minimal stand-in for the PostgREST builder calls flushNotifyQueue makes.
 function fakeQueue(rows: Row[]) {
@@ -23,7 +23,7 @@ function fakeQueue(rows: Row[]) {
     from() {
       const q = { update: null as Partial<Row> | null, ids: null as number[] | null, sent: undefined as boolean | undefined };
       const run = () => {
-        if (!q.update) return { data: rows.filter((r) => !r.sent).map(({ id, text, created_at }) => ({ id, text, created_at })), error: null };
+        if (!q.update) return { data: rows.filter((r) => !r.sent).map(({ id, text, created_at, urgent }) => ({ id, text, created_at, urgent })), error: null };
         const hit = rows.filter((r) => q.ids!.includes(r.id) && (q.sent === undefined || r.sent === q.sent));
         hit.forEach((r) => Object.assign(r, q.update));
         if (q.update.sent === false) releases.push([...q.ids!]);
@@ -114,6 +114,54 @@ describe("flushNotifyQueue", () => {
     expect(rows.find((r) => r.id === 1)!.sent).toBe(true);
     expect(rows.find((r) => r.id === 2)!.sent).toBe(false);
     expect(rows.find((r) => r.id === 9)!.sent).toBe(false);
+  });
+});
+
+describe("flushNotifyQueue — urgent AED alerts", () => {
+  beforeEach(() => mocks.pushTextsToOwner.mockReset());
+
+  it("sends at once when an urgent row is waiting, without the quiet-window debounce", async () => {
+    const rows = [row(1, 10, minutesAgo(1)), { ...row(2, 10, minutesAgo(0)), urgent: true }];
+    const q = fakeQueue(rows);
+    mocks.client = q.client;
+    mocks.pushTextsToOwner.mockResolvedValue(true);
+
+    const res = await flushNotifyQueue();
+
+    expect(res).toMatchObject({ flushed: true, count: 2, reason: "urgent" });
+    expect(rows.every((r) => r.sent)).toBe(true);
+  });
+
+  it("still debounces fresh rows when none is urgent", async () => {
+    const rows = [row(1, 10, minutesAgo(0))];
+    mocks.client = fakeQueue(rows).client;
+
+    const res = await flushNotifyQueue();
+
+    expect(res).toMatchObject({ flushed: false, reason: "debouncing" });
+    expect(mocks.pushTextsToOwner).not.toHaveBeenCalled();
+  });
+
+  it("with urgentOnly, sends the urgent rows and leaves the rest queued", async () => {
+    const rows = [row(1, 10, minutesAgo(30)), { ...row(2, 10, minutesAgo(0)), urgent: true }];
+    mocks.client = fakeQueue(rows).client;
+    mocks.pushTextsToOwner.mockResolvedValue(true);
+
+    const res = await flushNotifyQueue({ urgentOnly: true });
+
+    expect(res).toMatchObject({ flushed: true, count: 1, reason: "urgent" });
+    expect(rows.find((r) => r.id === 2)!.sent).toBe(true);
+    expect(rows.find((r) => r.id === 1)!.sent).toBe(false);
+  });
+
+  it("with urgentOnly and nothing urgent, sends nothing", async () => {
+    const rows = [row(1, 10, minutesAgo(30))];
+    mocks.client = fakeQueue(rows).client;
+
+    const res = await flushNotifyQueue({ urgentOnly: true });
+
+    expect(res).toMatchObject({ flushed: false, reason: "empty" });
+    expect(mocks.pushTextsToOwner).not.toHaveBeenCalled();
   });
 });
 

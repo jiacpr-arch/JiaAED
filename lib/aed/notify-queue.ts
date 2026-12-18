@@ -13,7 +13,7 @@ const QUIET_WINDOW_MS = 3 * 60 * 1000;
 // Force-send even if messages are still trickling in, so a steady stream
 // never delays delivery indefinitely.
 const MAX_WAIT_MS = 15 * 60 * 1000;
-type QueueRow = { id: number; text: string; created_at: string };
+type QueueRow = { id: number; text: string; created_at: string; urgent?: boolean | null };
 
 /**
  * The LINE messages for one group — never more than one push request's worth,
@@ -58,22 +58,30 @@ export function packRows<T extends { text: string }>(rows: T[], limit = LINE_TEX
   return groups;
 }
 
-export async function flushNotifyQueue(): Promise<{
+/**
+ * Send what's waiting in the owner queue. Rows marked `urgent` (an AED being
+ * used: power-on, pads on a patient, a shock) skip the debounce and go out at
+ * once; with `urgentOnly` only those rows are sent and the rest keep waiting
+ * for the normal cron run.
+ */
+export async function flushNotifyQueue(opts: { urgentOnly?: boolean } = {}): Promise<{
   flushed: boolean;
   count: number;
-  reason: "empty" | "debouncing" | "quiet" | "max_wait";
+  reason: "empty" | "debouncing" | "quiet" | "max_wait" | "urgent";
 }> {
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("aed_notify_queue")
-    .select("id, text, created_at")
+    .select("id, text, created_at, urgent")
     .eq("sent", false)
     .order("created_at", { ascending: true });
 
   if (error) throw error;
 
-  const rows = (data ?? []) as QueueRow[];
+  const pending = (data ?? []) as QueueRow[];
+  const rows = opts.urgentOnly ? pending.filter((r) => r.urgent) : pending;
   if (rows.length === 0) return { flushed: false, count: 0, reason: "empty" };
+  const urgent = rows.some((r) => r.urgent);
 
   const now = Date.now();
   const newest = new Date(rows[rows.length - 1].created_at).getTime();
@@ -81,7 +89,7 @@ export async function flushNotifyQueue(): Promise<{
   const quietMs = now - newest;
   const waitingMs = now - oldest;
 
-  if (quietMs < QUIET_WINDOW_MS && waitingMs < MAX_WAIT_MS) {
+  if (!urgent && quietMs < QUIET_WINDOW_MS && waitingMs < MAX_WAIT_MS) {
     return { flushed: false, count: rows.length, reason: "debouncing" };
   }
 
@@ -128,5 +136,9 @@ export async function flushNotifyQueue(): Promise<{
     );
   }
 
-  return { flushed: true, count: mine.length, reason: waitingMs >= MAX_WAIT_MS ? "max_wait" : "quiet" };
+  return {
+    flushed: true,
+    count: mine.length,
+    reason: urgent ? "urgent" : waitingMs >= MAX_WAIT_MS ? "max_wait" : "quiet",
+  };
 }
