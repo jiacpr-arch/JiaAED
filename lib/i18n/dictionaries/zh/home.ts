@@ -83,6 +83,7 @@ export const home: DeepPartial<typeof Th> = {
     body:
       "AED的设计使用者是受过培训的人员。JiaAED与JIA TRAINER CENTER培训中心、在线课程及器材商店同属一个集团，让您的团队从第一天起就做好准备。",
     photoAlt: "讲师现场教授心肺复苏实操",
+    videoTitle: "不会用AED？开机、贴电极片、跟着语音提示做（泰语）",
     steps: [
       { n: "01", title: "选择合适的设备", text: "根据场所、预算和团队情况比较型号与功能" },
       { n: "02", title: "配送与安装", text: "将设备安置在醒目、便于取用的位置" },

@@ -85,6 +85,7 @@ export const home: typeof ThHome = {
     body:
       "The AED is designed to be used by people who have been trained. JiaAED belongs to the same group as JIA TRAINER CENTER, online courses and an equipment shop, so your team is ready from day one.",
     photoAlt: "Instructors teaching hands-on CPR",
+    videoTitle: "Never used an AED? Turn it on, attach the pads, follow the voice (Thai)",
     steps: [
       { n: "01", title: "Choose the right device", text: "Compare models and functions by location, budget and team" },
       { n: "02", title: "Delivery and installation", text: "We prepare a spot where the unit is visible and easy to grab" },
