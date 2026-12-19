@@ -48,6 +48,7 @@ export const common: typeof ThCommon = {
     line: "LINE {id} ↗",
     articles: "Articles",
     news: "News",
+    videos: "Videos",
     privacy: "Privacy policy",
     copyright: "© {year} JiaAED · {company}",
     deviceLine: "AED HeartSave Y0 / Y2 / Y8 / Y8 GPS · Thai FDA reg. {fda} · {adLicense}",
