@@ -46,6 +46,7 @@ export const common = {
     line: "LINE {id} ↗",
     articles: "บทความ",
     news: "ข่าว",
+    videos: "คลิปวิดีโอ",
     privacy: "นโยบายความเป็นส่วนตัว",
     copyright: "© {year} JiaAED · {company}",
     deviceLine: "เครื่อง AED HeartSave Y0 / Y2 / Y8 / Y8 GPS · อย. {fda} · {adLicense}",

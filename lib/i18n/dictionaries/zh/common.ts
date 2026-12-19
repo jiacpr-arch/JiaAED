@@ -47,6 +47,7 @@ export const common: DeepPartial<typeof Th> = {
     line: "LINE {id} ↗",
     articles: "文章",
     news: "新闻",
+    videos: "视频",
     privacy: "隐私政策",
     copyright: "© {year} JiaAED · {company}",
     deviceLine: "AED HeartSave Y0 / Y2 / Y8 / Y8 GPS · 泰国FDA注册号：{fda} · {adLicense}",

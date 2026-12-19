@@ -1,6 +1,8 @@
 import { HomeEvidence, HomeSectors } from "@/app/components/HomeEvidence";
 import { CostComparison } from "@/app/components/CostComparison";
 import { PromoY0Banner } from "@/app/components/PromoY0Banner";
+import { ShortVideo, ShortVideoRow } from "@/app/components/ShortVideo";
+import { HOME_FAQ_VIDEOS, HOME_VIDEO_ROW, VIDEO_COPY } from "@/lib/aed/aed-videos";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { dashboardImage } from "@/lib/aed/gps";
@@ -69,7 +71,9 @@ export default async function Home() {
     question: f.question,
     answer: tpl(f.answer, { price: $(standardMonthly) }),
     link: f.link && homeFaqLinks[i] ? { href: homeFaqLinks[i], label: f.link } : undefined,
+    video: HOME_FAQ_VIDEOS[i] ?? null,
   }));
+  const vt = VIDEO_COPY[lang];
   return <MarketPage>
     <ProductStructuredData include="homepage" lang={lang} />
     <FaqStructuredData lang={lang} items={homeFaqs.map((f) => ({ question: f.question, answer: f.link ? `${f.answer} ${f.link.label}` : f.answer }))} />
@@ -111,7 +115,8 @@ export default async function Home() {
     <div className="market-help"><div className="market-container market-help-inner"><strong>{h.help.title}</strong><p>{h.help.text}</p><a href={LINE_OA} target="_blank" rel="noopener noreferrer" data-line-cta="home_model_help">{h.help.cta}</a></div></div>
     <section className="market-section"><div className="market-container market-split"><div className="market-split-photo"><Image src="/images/training-bls-1.jpg" alt={h.more.photoAlt} fill sizes="(max-width: 700px) 100vw, 45vw" /></div><div><p className="market-eyebrow">{h.more.eyebrow}</p><h2>{h.more.title1}<br /><em>{h.more.title2}</em></h2><p>{h.more.body}</p><div className="market-step-list">{h.more.steps.map((s) => <div className="market-step" key={s.n}><b>{s.n}</b><strong>{s.title}</strong><span>{s.text}</span></div>)}</div><figure className="m-0 mt-6 w-full max-w-[260px]"><div className="relative aspect-[9/16] w-full overflow-hidden rounded-2xl bg-black"><iframe src="https://www.youtube-nocookie.com/embed/ecBmx7YUlaM?rel=0" title={h.more.videoTitle} loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen className="absolute inset-0 h-full w-full border-0" /></div><figcaption className="mt-3 text-sm font-semibold text-slate-800">{h.more.videoTitle}</figcaption></figure><Link className="market-text-link" href={L("/aed/rental#why")}>{h.more.link}</Link></div></div></section>
     <section className="market-section market-section-cream"><div className="market-container market-section-head"><div><p className="market-eyebrow">{h.start.eyebrow}</p><h2>{h.start.title1}<br /><em>{h.start.title2}</em></h2></div><div><p className="market-muted">{h.start.body}</p><div className="market-mini-nav"><Link href={L("/quote")}>{h.start.form}</Link><a href={PHONE_HREF} data-cta="home_phone">{tpl(h.start.call, { phone: PHONE_DISPLAY })}</a><Link href={L("/aed/packages")}>{h.start.compare}</Link></div></div></div></section>
-    <section className="market-section"><div className="market-container market-faq"><div><p className="market-eyebrow">{h.faq.eyebrow}</p><h2>{h.faq.title}</h2><p className="market-muted">{h.faq.text}</p></div><div>{homeFaqs.map((f) => <details key={f.question}><summary>{f.question}</summary><p>{f.answer}{f.link && <> <Link href={L(f.link.href)} className="market-text-link">{f.link.label}</Link></>}</p></details>)}</div></div></section>
+    <section className="market-section market-section-cream" id="videos"><div className="market-container"><div className="market-section-head"><div><p className="market-eyebrow">{vt.homeEyebrow}</p><h2>{vt.homeTitle}</h2></div><p>{vt.homeText}</p></div><ShortVideoRow videos={HOME_VIDEO_ROW} /><div className="mt-6"><Link className="market-text-link" href={L("/videos")}>{vt.homeAll}</Link></div></div></section>
+    <section className="market-section"><div className="market-container market-faq"><div><p className="market-eyebrow">{h.faq.eyebrow}</p><h2>{h.faq.title}</h2><p className="market-muted">{h.faq.text}</p></div><div>{homeFaqs.map((f) => <details key={f.question}><summary>{f.question}</summary><p>{f.answer}{f.link && <> <Link href={L(f.link.href)} className="market-text-link">{f.link.label}</Link></>}</p>{f.video && <div className="mb-4"><p className="market-muted mb-2 text-xs font-semibold">{vt.faqWatch}</p><ShortVideo video={f.video} className="w-full max-w-[220px]" /></div>}</details>)}</div></div></section>
     <section className="market-section market-section-cream" id="contact"><div className="market-container market-form-section"><div><p className="market-eyebrow">{h.contact.eyebrow}</p><h2>{h.contact.title1}<br />{h.contact.title2}</h2><p>{h.contact.text}</p></div><div><MiniLeadForm t={dict.quote.mini} variant="home_purchase_redesign" theme="light" title={h.contact.formTitle} subtitle={h.contact.formSubtitle} /></div></div></section>
     <MarketLead />
   </MarketPage>;
