@@ -66,7 +66,7 @@ export const VIDEO_COPY: Record<Locale, VideoCopy> = {
     homeAll: "ดูคลิปทั้งหมด ↗",
     faqWatch: "ดูคลิปตอบเรื่องนี้",
     meta: {
-      title: "คลิปวิดีโอ AED | ไอ้กล่อง เฝ้าตู้ · JiaAED",
+      title: "คลิปวิดีโอ AED | ไอ้กล่อง เฝ้าตู้",
       description: "รวมคลิปสั้นเรื่องเครื่อง AED: เช่าหรือซื้อ ติดตั้งตรงไหน ใช้เครื่องยังไง และเจอคนล้มต้องทำอะไรก่อน จากช่อง Jia1669",
     },
     hero: {
@@ -92,7 +92,7 @@ export const VIDEO_COPY: Record<Locale, VideoCopy> = {
     homeAll: "See all clips ↗",
     faqWatch: "Watch a clip on this (Thai)",
     meta: {
-      title: "AED video clips · JiaAED",
+      title: "AED video clips",
       description: "Short AED clips in Thai: rent or buy, where to install, how to use the device and what to do first when someone collapses.",
     },
     hero: {
@@ -118,7 +118,7 @@ export const VIDEO_COPY: Record<Locale, VideoCopy> = {
     homeAll: "查看全部视频 ↗",
     faqWatch: "观看相关视频（泰语）",
     meta: {
-      title: "AED 视频 · JiaAED",
+      title: "AED 视频",
       description: "泰语 AED 短视频：租还是买、装在哪里、如何使用设备，以及有人倒下时先做什么。",
     },
     hero: {
