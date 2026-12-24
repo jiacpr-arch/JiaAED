@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { trackEvent } from "@/lib/aed/analytics-client";
 import { readFbTracking, newEventId, fireMetaContact } from "@/lib/aed/fb-tracking";
+import { clipLineTarget, currentClip } from "@/lib/aed/clip-visitor";
 import { hasMarketingConsent } from "@/lib/aed/consent";
 import {
   GADS_CALL_CLICK_CONVERSION_LABEL,
@@ -28,6 +29,8 @@ export function LineClickTracker({ t }: { t: Dictionary["common"]["lineModal"] }
   const [showLineHelp, setShowLineHelp] = useState(false);
 
   useEffect(() => {
+    currentClip(); // remember the clip before the visitor moves to another page
+
     const handler = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
@@ -36,9 +39,12 @@ export function LineClickTracker({ t }: { t: Dictionary["common"]["lineModal"] }
       if (lineAnchor) {
         const location = lineAnchor.dataset.lineCta || "unknown";
         const productId = lineAnchor.dataset.product || null;
+        const clip = currentClip();
+        const salesLine = clipLineTarget(clip, window.location.pathname);
         trackEvent("line_click", {
           location,
           product_id: productId ?? "none",
+          ...(salesLine && clip ? { clip, target: "sales" } : {}),
         });
 
         // Report to the verified Jia1669.com "ไลน์" conversion (AW-873507669).
@@ -77,6 +83,13 @@ export function LineClickTracker({ t }: { t: Dictionary["common"]["lineModal"] }
             }),
             keepalive: true,
           }).catch(() => {});
+        }
+
+        // Visitors from a LINE clip go to the salesperson's own LINE. That page
+        // shows its own QR on desktop, so the OA fallback modal is not needed.
+        if (salesLine) {
+          lineAnchor.href = salesLine;
+          return;
         }
 
         // On desktop, line.me add-friend links open a dead page (they only work
