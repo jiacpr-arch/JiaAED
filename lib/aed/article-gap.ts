@@ -94,8 +94,8 @@ export async function proposeArticle(sample: QuestionSample): Promise<ProposedAr
   ].join("\n");
 
   const response = await anthropic.messages.create({
-    model: "claude-sonnet-5-5",
-    max_tokens: 4096,
+    model: "claude-sonnet-5-6",
+    max_tokens: 8000,
     system: SYSTEM_PROMPT,
     messages: [{ role: "user", content: prompt }],
   });

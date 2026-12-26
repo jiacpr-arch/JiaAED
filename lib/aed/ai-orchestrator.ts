@@ -208,8 +208,8 @@ export async function runAI(
       try {
         return await anthropic.messages.create(
           {
-            model: "claude-sonnet-5-5",
-            max_tokens: 1024,
+            model: "claude-sonnet-5-6",
+            max_tokens: 3000,
             system: systemPrompt,
             tools: AED_TOOLS,
             messages,

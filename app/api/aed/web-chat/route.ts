@@ -9,7 +9,7 @@ import { sanitizeChatHistory } from "@/lib/aed/web-chat-guard";
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
-const MODEL = "claude-sonnet-5-5";
+const MODEL = "claude-sonnet-5-6";
 // Per-visitor and site-wide budgets, counted from the server-written
 // transcript (aed_messages) so they hold across serverless instances.
 const SESSION_MAX_PER_10_MIN = 20;
@@ -173,7 +173,8 @@ export async function POST(req: Request) {
   try {
     const res = await client.messages.create({
       model: MODEL,
-      max_tokens: 600,
+      max_tokens: 1800,
+      output_config: { effort: "low" },
       system: webChatSystemBlocks(parseLang(body.lang)),
       messages,
     });

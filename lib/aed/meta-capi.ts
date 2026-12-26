@@ -9,7 +9,7 @@ import { phoneE164Digits } from "./phone";
 // Safe no-op until NEXT_PUBLIC_META_PIXEL_ID + META_CAPI_TOKEN are configured —
 // callers can fire it unconditionally even before a pixel exists.
 
-const GRAPH_VERSION = "v21.0";
+const GRAPH_VERSION = "v27.0";
 
 export type MetaLeadInput = {
   /** "Lead" (default — sends Lead + CompleteRegistration) or "Contact" for a LINE click. */

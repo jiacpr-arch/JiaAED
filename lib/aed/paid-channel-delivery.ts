@@ -59,7 +59,7 @@ async function deliverToPlatform(channel:Channel,attr:Record<string,string>,sess
     const token=process.env.META_CAPI_TOKEN;
     if(!pixel || !token || process.env.META_TEST_EVENT_CODE) return "not_configured";
     if(!attr.fbc && !attr.fbp) return "no_attribution";
-    const response=await fetch("https://graph.facebook.com/v21.0/"+encodeURIComponent(pixel)+"/events",{
+    const response=await fetch("https://graph.facebook.com/v27.0/"+encodeURIComponent(pixel)+"/events",{
       method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},
       body:JSON.stringify({data:[{event_name:"Purchase",event_id:event.id,event_time:seconds,action_source:"website",
         event_source_url:"https://jiaaed.com/aed/checkout/success",user_data:attr,custom_data:{currency:"THB",value}}]}),
